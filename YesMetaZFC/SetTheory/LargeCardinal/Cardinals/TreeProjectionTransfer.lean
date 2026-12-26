@@ -415,7 +415,7 @@ theoremₛ bfamily_exhaustive_tp_pair_l
     (hZF)
     {ω B A J H}
     (hw hB hA ha hJ)
-    (hH : Bfam_d (kp_pair_l (ZF.modelsKP hZF)) ω A A H) :
+    (hH : Bfam_d (kp_pair_l (ZF.modelsKP hZF)) ω ω A A H) :
     ∃ P F S P' F' S' c,
       Bcode_d (kp_pair_l (ZF.modelsKP hZF)) ω A A c ∧
       M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω ∧

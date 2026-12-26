@@ -1,5 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinExtender
 import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LReal
+import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LRealPlus
+import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.BoundedPlus
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
 import YesMetaZFC.Model.Forcing.Ground.GenericTree
 import YesMetaZFC.Model.Forcing.Order.GenericTreeGround
@@ -73,9 +75,11 @@ import YesMetaZFC.Model.Forcing.Collapse.NameCode
 
 /-! # 大基数与 L(A, ℝ) 的决定性
 
-`wd_ub_lar_ad_d` 从 ZFC、一列严格递增的 ω 个 Woodin 及其上一个可测基数
-推导 `Axioms.ub_lar_ad`。对任意内部泛 Baire 集 A，`wd_gamma_lar_ad_l`
-给出 L(A, ℝ) 满足 AD。空谓词的推论 `wd_lr_ad_l` 给出原句子 `Axioms.lr_ad`。
+`wd_ub_lar_ad_plus_d` 从 ZFC、一列严格递增的 ω 个 Woodin 及其上一个可测基数
+推导 `Axioms.ub_lar_ad_plus`。对任意内部泛 Baire 集 A，`wd_gamma_lar_ad_plus_l`
+给出 L(A, ℝ) 满足 AD⁺。空谓词给出 `wd_lr_ad_plus_d`。原 AD 推导 `wd_ub_lar_ad_d` 保留。
+`wd_tc_lar_ad_plus_l` 只要求每个坐标分别有一对通过坍缩检验的树。
+`wd_bounded_lar_ad_plus_d` 进一步给出一个对所有谓词都足够的 Woodin 坐标。
 
 本入口汇总 Cardinals、Extender、Iteration、Types、Game、Demand、Absorption、Determinacy。
 同一个配对名字在查询树吸收和正规尾迭代中返回实数迹及其上的 A。

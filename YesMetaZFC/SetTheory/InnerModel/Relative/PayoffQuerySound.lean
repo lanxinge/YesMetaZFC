@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.Relative.LarAssertion
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffModelMinimum
@@ -18,64 +19,22 @@ open Definitional.Project Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-private theoremₛ la_ad_sat_l (S : M.Domain) (hS : M.TransitiveSet S) {d}
-    (ρ : Env M d) (T : Term d) (hT : T.eval ρ = S) :
-    Formula.satisfies ρ (la_rel_m (ad_m kpair_convention_l) T Fin.elim0) ↔
-      (la_model_l S (ZF.models_kpi_l hZF)).SatisfiesSentence Axioms.ad_axiom := by
-  let η : Env (la_model_l S (ZF.models_kpi_l hZF)) 0 :=
-    ⟨Fin.elim0, fun _ => ⟨S, la_seed_l S (ZF.models_kpi_l hZF)⟩⟩
-  have h := la_rel_sat_l (ZF.models_kpi_l hZF) S hS (ad_m kpair_convention_l) ad_closed_l η ρ T Fin.elim0 hT (fun i => Fin.elim0 i)
-  exact h.trans ((ad_sat_l (kp_pair_l (ZF.modelsKP (la_model_zf_l S hZF hS)))
-    (la_model_ext_l S (ZF.models_kpi_l hZF) hS) η).trans (ad_axiom_sat_l (ZF.modelsKP (la_model_zf_l S hZF hS))).symm)
+noncomputable def lr_ad_m : Formula 1 0 := lr_assert_m (ad_m kpair_convention_l)
 
-noncomputable def lr_ad_m : Formula 1 0 := .existsE (.existsE (.existsE
-  (.conj (baire_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
-    (.conj (tc_m (.bound 1) .newest)
-      (la_rel_m (ad_m kpair_convention_l) .newest Fin.elim0)))))
-
-theoremₛ lr_ad_closed_l : lr_ad_m.FreeClosed := by
-  simp only [lr_ad_m, Definitional.Formula.FreeClosed]
-  exact ⟨baire_free_l _ _ rfl rfl, tc_m_freeClosed _ _ rfl rfl,
-    la_rel_closed_l _ ad_closed_l _ _ rfl (fun i => Fin.elim0 i)⟩
+theoremₛ lr_ad_closed_l : lr_ad_m.FreeClosed := lr_assert_closed_l ad_closed_l
 
 theoremₛ lr_ad_sat_l (ρ : Env M 0) : Formula.satisfies ρ lr_ad_m ↔
-    (InnerModel.Relative.lr_model_l hZF).SatisfiesSentence Axioms.ad_axiom := by
-  simp only [lr_ad_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    baire_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1, tc_sat_l]
-  constructor
-  · rintro ⟨ω, B, S, hB, hS, ht⟩
-    have h : Lr_seed_d hZF ω B S := ⟨hB, hS⟩
-    rw [lr_model_eq_l hZF h]
-    balance [Iff.mp, la_ad_sat_l, hS.1, Eq.refl]
-  · intro ht
-    haveₛ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
-    rw [lr_model_eq_l hZF h] at ht
-    exact_pack ⟨ω, B, S, h.1, h.2, (la_ad_sat_l hZF S h.2.1 _ .newest rfl).mpr ht⟩
+    (InnerModel.Relative.lr_model_l hZF).SatisfiesSentence Axioms.ad_axiom :=
+  lr_assert_sat_l hZF ad_closed_l ρ
 
 /-- 一个自由槽位指向地面谓词 A，其余对象由一阶量词绑定。 -/
-noncomputable def lar_ad_m : Formula 1 1 := .existsE (.existsE (.existsE
-  (.conj (baire_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
-    (.conj (lar_tc_m (.bound 3) (.bound 1) .newest)
-      (la_rel_m (ad_m kpair_convention_l) .newest Fin.elim0)))))
+noncomputable def lar_ad_m : Formula 1 1 := lar_assert_m (ad_m kpair_convention_l)
 
-theoremₛ lar_ad_closed_l : lar_ad_m.FreeClosed := by
-  simp only [lar_ad_m,Definitional.Formula.FreeClosed]
-  exact ⟨baire_free_l _ _ rfl rfl,lar_tc_m_freeClosed _ _ _ rfl rfl rfl,
-    la_rel_closed_l _ ad_closed_l _ _ rfl (fun i => Fin.elim0 i)⟩
+theoremₛ lar_ad_closed_l : lar_ad_m.FreeClosed := lar_assert_closed_l ad_closed_l
 
 theoremₛ lar_ad_sat_l (ρ : Env M 1) : Formula.satisfies ρ lar_ad_m ↔
-    (lar_model_l hZF (ρ.bound 0)).SatisfiesSentence Axioms.ad_axiom := by
-  simp only [lar_ad_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    baire_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,lar_tc_sat_l]
-  constructor
-  · rintro ⟨ω,B,S,space,tc,truth⟩
-    have seed : Lar_seed_d hZF ω (ρ.bound 0) B S := ⟨space,tc⟩
-    rw [lar_model_eq_l hZF seed]
-    exact (la_ad_sat_l hZF S seed.2.1 (((ρ.push ω).push B).push S) .newest rfl).mp truth
-  · intro h
-    obtain ⟨ω,B,S,seed⟩ := lar_seed_exists_l hZF (ρ.bound 0)
-    rw [lar_model_eq_l hZF seed] at h
-    exact ⟨ω,B,S,seed.1,seed.2,(la_ad_sat_l hZF S seed.2.1 (((ρ.push ω).push B).push S) .newest rfl).mpr h⟩
+    (lar_model_l hZF (ρ.bound 0)).SatisfiesSentence Axioms.ad_axiom :=
+  lar_assert_sat_l hZF ad_closed_l ρ
 
 /-! 固定任意一个合法种子后，`L(ℝ)` 的 AD 目标精确降为同一载体上的 `L[A]` 目标。 -/
 theoremₛ lr_ad_iff_seed_l {ω B S} (h : Lr_seed_d hZF ω B S) :

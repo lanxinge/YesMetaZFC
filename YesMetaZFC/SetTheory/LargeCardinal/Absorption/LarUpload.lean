@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.Realization
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.TestRun
 import YesMetaZFC.Model.SetTheory.Reflection.ReflectedRankReals
-import YesMetaZFC.Model.Forcing.Ground.BaireReturn
+import YesMetaZFC.Model.Forcing.Collapse.ProductRegular
 import YesMetaZFC.SetTheory.InnerModel.Relative.LarTruth
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 open scoped YesMetaZFC.Tactic.Slim
@@ -66,7 +66,7 @@ theoremₛ Ab_run_d.lar_row_l {ω T₀ β V₀ d₀ S₀ P c R π : M.Domain} {m
     {dY V W θ} (target : Smem_d I dY V W) (rank : V_d I θ V)
     (nativeV : (smdl_structure_l I (R := W) target.1.2.1).Models ZF)
     (yy : Rd_entry_d Y.val V π) (ss : Rd_entry_d S.val W π)
-    {B₀ τ U₀ U₁ j} (top : Ds_baire_top_d I ω B₀ τ) (ub : Ub_top_d hZF ω B₀ τ U₀)
+    {B₀ U₀ U₁ j} (baire : Baire_d I ω B₀) (sub : M.MemberSubset U₀ B₀)
     {i r} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r)
     (source : M.mem U₁ (v 1)) (point : Rd_entry_d U₁ U₁ π) (image : Rd_entry_d (v 3) j π)
     (pred : Rd_entry_d U₁ U₀ j) (fj : M.IsSetFunction I j) :
@@ -79,6 +79,7 @@ theoremₛ Ab_run_d.lar_row_l {ω T₀ β V₀ d₀ S₀ P c R π : M.Domain} {m
     let t : N.Domain := ⟨v 6,data.inside.2.2.2.1⟩
     let b : N.Domain := ⟨v 8,data.inside.2.2.2.2.2.1⟩
     ∀ (s : N.Domain) (x : Fin n → M.Domain), Rp_lar_d hN w a p t ⟨U₁,source⟩ s →
+      Rp_ready_d hN w a p t ⟨U₁,source⟩ →
       Fp_row_d hN (Subtype.val : N.Domain → M.Domain) w p t b s (fun q => M.mem q.val (v 11))
         (fp_pair_truth_m φ) x → Dr_lar_truth_d U₀ B₀ φ x := by
   let ω' : (smdl_structure_l I (R := R) test.model.1.2.1).Domain := ⟨ω,hω⟩
@@ -155,10 +156,10 @@ theoremₛ Ab_run_d.lar_row_l {ω T₀ β V₀ d₀ S₀ P c R π : M.Domain} {m
   have targetU : (l (e u)).val = U₀ := ret.1.1.1.2 _ _ _ (rl _) ((compose.2 _ _).mpr
     ⟨_,step,(cut.2 _ _).mpr ⟨hU',uU⟩⟩)
   obtain ⟨B',bb,complete⟩ := test.real_image_l hZF hw hω (test.transitive Y.val Y.property B.val B.property) reals
-  have eqB := baire_unique_l I hZF.1 complete ub.baire
+  have eqB := baire_unique_l I hZF.1 complete baire
   subst B'
-  have trace := test.pred_trace_l hZF hw hω uU bb reals ub.sub
-  intro k x name truth
+  have trace := test.pred_trace_l hZF hw hω uU bb reals sub
+  intro k x name ready truth
   have prod := fp_product_image_l hN hL e elem product
   have named : Rp_lar_d hL (e w) (e a) (e p) (e t) (e u) (e k) := by
     transferₛ from name via elem using [hN,hL] reading rp_lar_sat_l
@@ -177,10 +178,11 @@ theoremₛ Ab_run_d.lar_row_l {ω T₀ β V₀ d₀ S₀ P c R π : M.Domain} {m
     (congrArg Subtype.val ew).symm ▸ ((reals s).mp (realSet ▸ hs)).2
   have clock' : L.IsOmega (e w) := ew.symm ▸ lim.clock
   have eω : (e w).val = ω := congrArg Subtype.val ew
-  have active : Ub_top_d hZF (e w).val B₀ τ (l (e u)).val := by rw [eω,targetU]; exact ub
+  have active := (rp_ready_image_l hN hL e elem).mp ready
+  have decide := active r' nr₁
   have eqA : f D₁ = U' := hZF.1.eq_of_same_members _ _ fun z => by
     have aligned := ap_background_image_l hZF lim.model lim.transitive target rank hL nativeV
-      (eω.symm ▸ hw) (by rw [eω]; exact ret) l pl rl hL (eω.symm ▸ top) active clock' (prod.order_l hL)
+      (eω.symm ▸ hw) (by rw [eω]; exact ret) l pl rl hL decide clock' (prod.order_l hL)
       nr.name na id (fun _ _ _ => Iff.rfl) (fun a b => ⟨fun h => ⟨b,h,rfl⟩,fun ⟨_,h,eq⟩ => eq ▸ h⟩)
       H g (fun _ => Iff.rfl) vb va f fi ff base real z
     rw [realSet,targetU] at aligned

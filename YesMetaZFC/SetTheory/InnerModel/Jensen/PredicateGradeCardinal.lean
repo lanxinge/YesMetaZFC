@@ -54,7 +54,7 @@ theoremₛ Rth_level_d.card_l (ob : M.IsOrdinal β) (lv : Ja_value_d A β V)
 theoremₛ Rth_level_d.initial_l (cl : Ra_closed_d B X)
     (old : Rs_def_d hs (n := 2) (fun v => Ra_cut_d A (v 0) (v 1)))
     (first : Ra_pr1_d k ω c X τ) (sub : M.MemberSubset ρ τ) :
-    ∃ β V, M.IsLimitOrdinal β ∧ Ja_value_d A β V ∧ Ra_height_d ρ V ∧ M.MemberSubset V X := by
+    (ρ = θ ∨ Ra_card_d ρ X) ∧ ∃ β V, M.IsLimitOrdinal β ∧ Ja_value_d A β V ∧ Ra_height_d ρ V ∧ M.MemberSubset V X := by
   have wt := sub _ wr
   have tr := ja_value_trans_l K lx
   haveₛ⟨_,pr,low⟩ := ra_pr1_exists_l Z hw hs tr
@@ -63,11 +63,15 @@ theoremₛ Rth_level_d.initial_l (cl : Ra_closed_d B X)
   have lim := first.limit_index_l Z hw oa lx hs cl old wt og lw high ga
   have ord := lev.unfold_l.2.1.ordinal_l (ht.nonempty_limit_l Z oa lx (tx _ wt)).1
   rcases KP.ordinal_trichotomy_l k ord first.1 with eq | lt | gt
-  · exact ⟨γ,W,lim,lw,eq.symm ▸ high,wx⟩
+  · refine ⟨?_,γ,W,lim,lw,eq.symm ▸ high,wx⟩
+    rcases lev.unfold_l.2.1.1 with top | ⟨rt,_⟩
+    · exact .inl top
+    subst ρ
+    exact .inr (first.card_l Z hw oa lx hs cl ((ht _).mp rt).1)
   · haveₛ⟨i,ig,U,lu,ru⟩ := (ja_limit_l K lim lw _).mp ((high _).mp lt).1
     have card := lev.card_l Z hw oa lx ht hs wr (og.mem ig) lu (wx _ (ja_value_mem_l K ig lu lw)) ru
     haveₛ⟨β,V,ba,lb,lv,hv⟩ := card.level_l Z hw oa lx wr
-    exact ⟨β,V,lb,lv,hv,ja_value_mono_l K (oa.transitive _ ba) lv lx⟩
+    exact ⟨.inr card,β,V,lb,lv,hv,ja_value_mono_l K (oa.transitive _ ba) lv lx⟩
   exact (KP.mem_irrefl_d k τ (sub _ gt)).elim
 
 end YesMetaZFC.SetTheory.InnerModel

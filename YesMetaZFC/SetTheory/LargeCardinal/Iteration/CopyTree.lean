@@ -147,31 +147,31 @@ theoremₛ Ic_agree_d.mem_read_l
   intro n D' E E' hn space hE subE image
   exact h.points E E' E image ((fixed E E).mpr ⟨(low n D' E hn space subE).mpr hE,rfl⟩)
 
-/-- 指定原活动步自动读取其两源及历史交换，不另要求源理论或规范化假设。 -/
-theoremₛ Ic_history_d.fixed_read_l
-    {ω c₀ T Q G E L m H ST QT GT i n X A π z Z α Y B σ u U β c d b j p κ ρ F}
-    (nice : It_pnice_d hZF ω c₀ ω T Q G E L)
+/-- 两个原站已有传递呈示时，临界点相合与有限幂上的复制只用原图和已有历史。
+树长和历史长度都不必等于 ω。 -/
+theoremₛ Ic_history_d.literal_read_l
+    {ω θ T Q G E L m H ST QT GT i n X A π z Z α Y B σ u U β c d b j p κ ρ F}
+    (graph : It_diagram_d I ω θ T Q G)
     (hist : Ic_history_d hZF ω T Q G E L m H ST QT GT)
     (old : Ic_at_d H i X A π z Z α) (top : Ic_at_d H n Y B σ u U β)
-    (hn : M.mem n ω) (before : i = n ∨ M.mem i n)
-    (qd : Rd_entry_d i d Q) (qc : Rd_entry_d n c Q) (event : Rd_entry_d n p E)
+    (parentCode : It_mem_d I d) (ownerCode : It_mem_d I c) (before : i = n ∨ M.mem i n)
+    (qd : Rd_entry_d i d Q) (qc : Rd_entry_d n c Q)
     (payload : It_payload_d p κ ρ F) (active : It_active_d hZF ω c d b j p) :
     Ea_maps_d ω κ X π σ ∧ ∃ κ', Rd_entry_d κ κ' π ∧ Rd_entry_d κ κ' σ ∧ Ea_agree_d ω κ' Z U := by
-  have level := (nice.levels n ρ).mpr ⟨p,κ,F,event,payload⟩
   haveₛ⟨d',qd',_,row⟩ := hist.row_l hZF old
-  have eq := nice.tree.diagram.model_function.2 i d' d qd' qd
+  have eq := graph.model_function.2 i d' d qd' qd
   subst d'
   haveₛ⟨c',qc',_,own⟩ := hist.row_l hZF top
-  have eq := nice.tree.diagram.model_function.2 n c' c qc' qc
+  have eq := graph.model_function.2 n c' c qc' qc
   subst c'
   have data := row
   haveₛ⟨R,RA,RZ,a,KA,KZ,mx₀,ma,mz,sa,az,hA,ra,hα,copy⟩ := data
   have data := own
   haveₛ⟨S,RB,RU,a',KB,KU,my₀,mb,mu,sb,bu,hB,rb,hβ,map⟩ := data
-  haveₛ⟨X',R',mx,xt⟩ := nice.active_prefix_l via []
+  haveₛ⟨X',R',mx,xt⟩ := parentCode
   haveₛ⟨eqX,eqR⟩ := smdl_unique_l I mx.1 mx₀
   subst X' R'
-  haveₛ⟨Y',S',my,yt⟩ := nice.active_prefix_l via [Or.inl rfl]
+  haveₛ⟨Y',S',my,yt⟩ := ownerCode
   haveₛ⟨eqY,eqS⟩ := smdl_unique_l I my.1 my₀
   subst Y' S'
   haveₛ⟨X',R',K,mx',parent⟩ := (row.source_l hZF).mem_l hZF ⟨X,R,mx,xt⟩
@@ -208,9 +208,9 @@ theoremₛ Ic_history_d.fixed_read_l
   rcases (fillₛ hist.past via []).prior_l with
       ⟨_,_,_,_,eqA,eqπ⟩ | ⟨μ,l,φ,V,W,D,t,d',c',R',S',qd',qc',mx',my',common⟩
   · balance [same]
-  have eq := nice.tree.diagram.model_function.2 i d' d qd' qd
+  have eq := graph.model_function.2 i d' d qd' qd
   subst d'
-  have eq := nice.tree.diagram.model_function.2 n c' c qc' qc
+  have eq := graph.model_function.2 n c' c qc' qc
   subst c'
   have eq := (smdl_unique_l I mx' mx.1).2
   subst R'
@@ -235,6 +235,22 @@ theoremₛ Ic_history_d.fixed_read_l
   have small : Ea_agree_d ω κ' A B := fun n D C hn space sub =>
     (left n D C hn space sub).symm.trans (right n D C hn space sub)
   balance via []
+
+/-- 指定原活动步自动读取其两源及历史交换，不另要求源理论或规范化假设。 -/
+theoremₛ Ic_history_d.fixed_read_l
+    {ω c₀ T Q G E L m H ST QT GT i n X A π z Z α Y B σ u U β c d b j p κ ρ F}
+    (nice : It_pnice_d hZF ω c₀ ω T Q G E L)
+    (hist : Ic_history_d hZF ω T Q G E L m H ST QT GT)
+    (old : Ic_at_d H i X A π z Z α) (top : Ic_at_d H n Y B σ u U β)
+    (hn : M.mem n ω) (before : i = n ∨ M.mem i n)
+    (qd : Rd_entry_d i d Q) (qc : Rd_entry_d n c Q) (event : Rd_entry_d n p E)
+    (payload : It_payload_d p κ ρ F) (active : It_active_d hZF ω c d b j p) :
+    Ea_maps_d ω κ X π σ ∧ ∃ κ', Rd_entry_d κ κ' π ∧ Rd_entry_d κ κ' σ ∧ Ea_agree_d ω κ' Z U := by
+  have level := (nice.levels n ρ).mpr ⟨p,κ,F,event,payload⟩
+  exact hist.literal_read_l hZF nice.tree.diagram old top
+    (nice.active_prefix_l hZF hn level i d before qd)
+    (nice.active_prefix_l hZF hn level n c (.inl rfl) qc)
+    before qd qc payload active
 
 end
 

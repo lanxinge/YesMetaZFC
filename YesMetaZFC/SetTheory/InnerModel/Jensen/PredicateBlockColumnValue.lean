@@ -37,9 +37,7 @@ theoremₛ Ra_delta_map_d.column_l (hw : M.IsOmega ω)
   exact ⟨t,map.fixed_pair_l Z cx (fixed _ iw) ss tag,(read tx cx wx sx).2.2 src,(read ty cy wy sy).2.2 dst⟩
 
 /-- 将任意有限记录的像逐坐标认回。 -/
-theoremₛ Spred_s0map_d.record_l (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (map : Spred_s0map_d I c R e S j sx.1 sy.1)
+theoremₛ Ra_delta_map_d.record_l (tx : M.TransitiveSet X) (map : Ra_delta_map_d k X Y j)
     {l : Nat} {v w : Fin (l+1) → M.Domain} (val : ∀ i, Rd_entry_d (v i) (w i) j)
     (tag : Rt_tuple_d v p) (pq : Rd_entry_d p q j) : Rt_tuple_d w q := by
   have fn := map.inject.1
@@ -52,6 +50,7 @@ theoremₛ Spred_s0map_d.record_l (sx : Spred_d I c X A R) (sy : Spred_d I e Y B
     haveₛ⟨r,key,rest⟩ := tag
     have rx := (key.mem_l M tx (fn.input_mem_of_pairMember pq)).2
     chaseₛ [fn] at r as ⟨s,_,rs⟩
-    exact ⟨s,(map.kpair_l k sx sy tx ty (val 0) rs pq).mp key,ih (fun i => val i.succ) rest rs⟩
+    refine ⟨s,?_,ih (fun i => val i.succ) rest rs⟩
+    transferₛ from key via map.delta using [pq,val 0,rs,kpair0_delta_l] reading kpair0_sat_l
 
 end YesMetaZFC.SetTheory.InnerModel

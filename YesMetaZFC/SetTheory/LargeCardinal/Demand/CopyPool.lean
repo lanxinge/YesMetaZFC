@@ -385,23 +385,20 @@ theoremₛ Td_mark_work_d.agree_l {L h₀ h₁ H₀ W₀ J₀ T₀ Q₀ G₀ E�
 
 /-- 用实际地面秩模型固定一次背景根。在选取任何无限标记枝之前生成共用复制表。 -/
 theoremₛ Td_mark_pool_d.rank_work_l (CM) {ω o c X C V A π α R a S}
-    {μ} (p hw)
+    {μ P τ η W} (p)
     (mx : Smdl_d I c X R) (ma : Smem_d I a A S) (map : Smap_d I ω c a X A π)
-    (rank : V_d I α A) (lim : M.IsLimitOrdinal α) :
-    ∃ P τ η W z t L, Ic_rank_budget_d Z ω P τ η W ∧ Td_work_pool_d Z μ o X A π z W α t L := by
+    (rank : V_d I α A) (lim : M.IsLimitOrdinal α)
+    (budget : Ic_rank_budget_d Z ω P τ η W) (aw : M.mem A W) :
+    ∃ z t L, Td_work_pool_d Z μ o X A π z W α t L := by
   haveₛ⟨v,tuple,_,_,_,ec,_⟩ := p.copy_base
   have st := p.choice.initial.read_l Z tuple
   have first : It_source_d Z ω c := by
     simpa only [p.time,ec] using st.tree.sources (v 5) (v 2) st.node
-  obtainₛ P, power := ⟪𝒫(ω)⟫
-  obtain ⟨τ,pc⟩ := ZFC.cardinal_rep_l I CM P
-  haveₛ⟨D,_,read⟩ := ZF.finite_params_l I Z hw (fun j : Fin 3 => [A,α,τ].get j)
-  haveₛ⟨η,W,budget,dW⟩ := ic_rank_budget_l via [(read τ).mpr ⟨2,rfl⟩]
-  have inW j : M.mem ([A,α,τ].get j) W := v_transitive_l I budget.rank D dW _ ((read _).mpr ⟨j,rfl⟩)
-  have αη := ZF.v_ordinal_height_l Z budget.rank lim.1 (inW 1)
+  have αη := ZF.v_ordinal_height_l Z budget.rank lim.1
+    (v_subset_mem_l I budget.rank aw (ZF.v_ordinal_subset_l I Z rank))
   haveₛ⟨B,F,bW,fW,levels,_⟩ := vr_source_l Z budget.rank budget.regular.isLimitOrdinal αη rank
   have rel : Vr_d W α A := ⟨B,F,bW,fW,fun i _ => levels i⟩
-  haveₛ⟨z,row⟩ := ic_initial_row_l CM first mx ma map budget.omega budget.regular budget.rank (inW 0) rel lim
+  haveₛ⟨z,row⟩ := ic_initial_row_l CM first mx ma map budget.omega budget.regular budget.rank aw rel lim
   balance via [p.work_pool_l Z CM row]
 
 end YesMetaZFC.SetTheory.LargeCardinal

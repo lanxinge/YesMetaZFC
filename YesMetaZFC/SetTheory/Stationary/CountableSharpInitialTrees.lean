@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpTreeRoot
+import YesMetaZFC.SetTheory.Stationary.QueryShell
 import YesMetaZFC.Model.SetTheory.Relations.RankImage
 import YesMetaZFC.SetTheory.LargeCardinal.Game.ShiftedProjection
 import YesMetaZFC.SetTheory.Stationary.CountableSharpGenericHull
@@ -45,34 +46,16 @@ theoremₛ cr_tree_sound_l {s}
     (projected : Tp_projection_d I ω.val ω.val Yn Fn Aq x) :
     if s then ∃ z, Rc_read_d I ω.val x z ∧ M.mem z D
     else ¬ ∃ z, Rc_read_d I ω.val x z ∧ M.mem z D := by
-  haveₛ⟨q,fq,branch,proj⟩ := projected
-  haveₛ⟨x',h,t,z,q₀,u₀,v,w,N,cN,RN,H,B,π,j,cB,RB,P',Q',G,fx,cols,_,_,hull,count,closed,collapse,
-    constants,hwB,σ',a',τ',b',p',σπ,aπ,hb,hp,force,named⟩ :=
-    tree.sound_l Z (cr_tree_root_closed_l s) src tr ω P Q σ a₀ hw cert O sh gn joint link params σC aC fq branch
-  have col : Fseq_recode_d I dx q x := by
-    refine ⟨proj.1.1.1,fun i y => ?_⟩
-    constructor
-    · intro edge
-      haveₛ⟨v,p,iv,pair⟩ := (proj.2 i y).mp edge
-      exact ⟨v,iv,(link.tree.letters.read v y p (by chaseₛ) pair).1⟩
-    · rintro ⟨v,iv,vy⟩
-      chaseₛ as vY : M.mem v Yn
-      haveₛ⟨a,_,p,_,pair⟩ := (link.tree.letters.product v).mp vY
-      have eq := link.tree.letters.query.1.2 v y a vy (link.tree.letters.read v a p vY pair).1
-      subst a
-      balance [proj.2]
-  have eq := cols.query.unique_l I Z.1 col
-  subst x'
+  obtain ⟨N,cN,H,B,π,j,cB,RB,P',Q',G,fx,hN,count,fs,collapse,constants,hwB,σ',a',τ',b',p',
+    aπ,hb,hp,O₀,n₀,force,named⟩ := qs_projected_shell_l Z (cr_tree_root_closed_l s)
+    src tr ω P Q σ a₀ cert hw O name sh gn joint link tree params σC aC label op projected
   have contains {a : M.Domain} (h : ∃ i, Rd_entry_d i a C) : ∃ a', Rd_entry_d a a' π ∧ Rd_entry_d a' a j := by
     balance [constants] via [h]
   haveₛ⟨κ,χπ,κj⟩ := contains χC
   haveₛ⟨V',vπ,vj⟩ := contains vC
   haveₛ⟨_,_,wπ,_⟩ := collapse.numbers_l Z hw src tr
-  have fs : Fs_closed_d I ω.val f N := fun n v y hn fv vy => by
-    haveₛ⟨p,pair⟩ := I.total t₀ v
-    exact closed y ⟨n,v,t₀,p,hn,fv,label,pair,(op v p y pair).mpr vy⟩
-  have Vx := hull.submodel.subset V (collapse.collapse.function.bound_l vπ).1
-  have χx := hull.submodel.subset χ (collapse.collapse.function.bound_l χπ).1
+  have Vx := hN.subset_l I V (collapse.collapse.function.bound_l vπ).1
+  have χx := hN.subset_l I χ (collapse.collapse.function.bound_l χπ).1
   have v'B := (collapse.collapse.function.bound_l vπ).2
   have κB := (collapse.collapse.function.bound_l χπ).2
   have raw := (rr_rank_mem_l I (ZF.modelsKP Z) src tr χx Vx).mpr rel
@@ -91,23 +74,6 @@ theoremₛ cr_tree_sound_l {s}
   let P₀ : N₀.Domain := ⟨P',(collapse.collapse.function.bound_l collapse.conditions).2⟩
   let Q₀ : N₀.Domain := ⟨Q',(collapse.collapse.function.bound_l collapse.order).2⟩
   let w : N₀.Domain := ⟨ω.val,hwB⟩
-  haveₛ⟨g,elem,values⟩ := collapse.embedding.project_l I Z hw collapse.model.1 src.1
-  have point (z : N₀.Domain) (y : M.Domain) (edge : Rd_entry_d y z.val π) : (g z).val = y :=
-    collapse.embedding.1.1.1.2 _ _ _ (values z) ((collapse.inverse_entries y z.val).mpr edge)
-  have pEq : g P₀ = P := Subtype.ext (point P₀ P.val collapse.conditions)
-  have qEq : g Q₀ = Q := Subtype.ext (point Q₀ Q.val collapse.order)
-  have sEq : g σ' = σ := Subtype.ext (point σ' σ.val σπ)
-  let η := envₛ[P₀, Q₀, P₀]
-  have ext := (ZFC.models_zf_l (cert.native_l I Z hw)).1
-  have O₀ : Cond_order_d N₀ P₀ Q₀ P₀ := by
-    apply (cond_order_sat_l native.1 η (.bound 0) (.bound 1) (.bound 2)).mp
-    apply (elem (cond_order_m (.bound 0) (.bound 1) (.bound 2)) (by closedₛ) η).mpr
-    apply (cond_order_sat_l ext (image_env_l g η) (.bound 0) (.bound 1) (.bound 2)).mpr
-    change Cond_order_d _ (g P₀) (g Q₀) (g P₀)
-    simpa only [pEq,qEq] using O
-  have n₀ : Name_d N₀ P₀ σ' :=
-    (em_name_l native.1 ext g elem).mpr (by simpa only [pEq,sEq] using name)
-  have hN : Bh_elem_d I ω.val X N := ⟨c,R,cN,RN,src,hull.submodel,hull.elementary⟩
   have wN := (collapse.collapse.function.bound_l wπ).1
   have χN := (collapse.collapse.function.bound_l χπ).1
   have aN := (collapse.collapse.function.bound_l aπ).1
@@ -248,7 +214,7 @@ theoremₛ cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ
   let W := extension_l M Z P Q P G
   let ZW := preserves_zf_l O Z gen
   haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZW]
-  have cover := cr_signed_extension_cover_l CM src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
+  have cover := qs_signed_extension_cover_l CM cr_tree_root_closed_l rfl src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
     joint link params pos neg gen j ground
   have dc := ZFC.dc_l I CM hw
   exact ⟨j,ground,cover,tp_disjoint_image_l Z ZW j ji jf hw hw' dc pair pair space space pos.tree neg.tree disjoint⟩

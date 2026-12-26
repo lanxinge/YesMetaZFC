@@ -38,8 +38,8 @@ theoremₛ bbasic_unique_l (hE : Extensional M) {s c d} (h : Bbasic_d I s c) (k 
   subst F'
   balance [bpack_ext_l]
 
-theoremₛ bbasic_correct_l (hZF : M.Models ZF) {ω A S s c} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hs : M.mem s S) (h) :
+theoremₛ bbasic_correct_l (hZF : M.Models ZF) {ω Γ A S s c} (hω : M.IsOmega ω)
+    (hA : Fseq_space_d I ω Γ A) (hs : M.mem s S) (h) :
     Bcode_d I ω A S c ∧ ∀ x, Bsat_d I ω A S c x ↔ M.MemberSubset s x := by
   haveₛ⟨z, T, p, F, hz, hT, hp, hF, hc⟩ := h
   haveₛ⟨e, he, heω⟩ := hω.1.1
@@ -79,7 +79,7 @@ theoremₛ bcode_basic_l (hZF) .. (hω hA hs) :
 
 end YesMetaZFC.SetTheory.Descriptive
 
-/-! ## 可数并交的规范码算子
+/-! ## 任意指标并交的规范码算子
 
 规范性是语法码的唯一性，因而递归中逐行构造码族不需要选择公理。
 -/
@@ -97,8 +97,8 @@ theoremₛ bsup_unique_l (hE : Extensional M) {ω H c d} (h : Bsup_d I ω H c) (
   have e := hE.eq_of_same_members w z (fun x => iff_of_false (hw x) (hz x))
   subst w
   balance [bjoin_unique_l]
-theoremₛ bsup_exists_l (hZF : M.Models ZF) {ω A S H} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω A S H) :
+theoremₛ bsup_exists_l (hZF : M.Models ZF) {ω Γ A S H} (hω : M.IsOmega ω)
+    (hA : Fseq_space_d I ω Γ A) (hH : Bfam_d I ω Γ A S H) :
     ∃ c, Bsup_d I ω H c ∧ Bcode_d I ω A S c ∧ ∀ x,
       Bsat_d I ω A S c x ↔ ∃ i d, M.PairMember I i d H ∧ Bsat_d I ω A S d x := by
   haveₛ⟨z, hz, hzω⟩ := hω.1.1
@@ -113,15 +113,15 @@ set_predicate Bdual_d / bdual_m (ω H G) in M using I :=
 theoremₛ bdual_unique_l (hE) {ω H G F} (h : Bdual_d I ω H G) (k : Bdual_d I ω H F) : G = F :=
   h.1.eq_of_pairMember_iff hE k.1 (fun i d => (h.2 i d).trans (k.2 i d).symm)
 
-theoremₛ bdual_exists_l (hZF) .. (hω hA hH) :
-    ∃ G, Bdual_d I ω H G ∧ Bfam_d I ω A S G ∧ ∀ x,
+theoremₛ bdual_exists_l (hZF) .. (hω hA hH) (inc : M.MemberSubset ω Γ) :
+    ∃ G, Bdual_d I ω H G ∧ Bfam_d I ω Γ A S G ∧ ∀ x,
       (∃ i d, M.PairMember I i d G ∧ Bsat_d I ω A S d x) ↔
         ¬ ∀ i c, M.PairMember I i c H → Bsat_d I ω A S c x := by
   classical
   haveₛ⟨D, _, hD⟩ := family_domain_l I hZF (fun i c hc => (hH.2 i c hc).1)
   obtainₛ C, hC, G, hg, eg := ⟪i ∈ D ↦ d | ∃ c, ⟨i, c⟩[_] ∈ H ∧ Bneg_d(ω, c, d)⟫ using I
   case total =>
-    exact fun i hi => ((hD i).mp hi).elim fun c hc => (bneg_exists_l I hZF hω hA (hH.2 i c hc).2).imp
+    exact fun i hi => ((hD i).mp hi).elim fun c hc => (bneg_exists_l I hZF hω hA inc (hH.2 i c hc).2).imp
       fun d hd => ⟨c, hc, hd.1⟩
   case unique =>
     intro i _ c d hc hd
@@ -132,7 +132,7 @@ theoremₛ bdual_exists_l (hZF) .. (hω hA hH) :
   have value i d (hd : M.PairMember I i d G) : ∃ c, M.PairMember I i c H ∧ Bcode_d I ω A S d ∧
       ∀ x, Bsat_d I ω A S d x ↔ ¬ Bsat_d I ω A S c x := by
     haveₛ⟨c, hc, hn⟩ := (dual.2 i d).mp hd
-    haveₛ⟨e, he, he', hev⟩ := bneg_exists_l I hZF hω hA (hH.2 i c hc).2
+    haveₛ⟨e, he, he', hev⟩ := bneg_exists_l I hZF hω hA inc (hH.2 i c hc).2
     exact ⟨c, hc, bneg_unique_l I hZF.1 he hn ▸ he', bneg_unique_l I hZF.1 he hn ▸ hev⟩
   refine ⟨G, dual, ⟨hg.1, fun i d hd => (value i d hd).elim fun c hc => ⟨(hH.2 i c hc.1).1, hc.2.1⟩⟩, fun x => ?_⟩
   constructor
@@ -143,7 +143,7 @@ theoremₛ bdual_exists_l (hZF) .. (hω hA hH) :
     obtain ⟨i, c, hc, hx⟩ : ∃ i c, M.PairMember I i c H ∧ ¬ Bsat_d I ω A S c x := by
       exact Classical.byContradiction (fun h => hn (fun i c hc =>
         Classical.byContradiction (fun hx => h ⟨i, c, hc, hx⟩)))
-    haveₛ⟨d, hd, _, hv⟩ := bneg_exists_l I hZF hω hA (hH.2 i c hc).2
+    haveₛ⟨d, hd, _, hv⟩ := bneg_exists_l I hZF hω hA inc (hH.2 i c hc).2
     balance [dual.2]
 
 set_predicate Binf_d / binf_m (ω H c) in M using I :=
@@ -155,20 +155,21 @@ theoremₛ binf_unique_l (hE) {ω H c d} (h : Binf_d I ω H c) (k : Binf_d I ω 
   have e := bdual_unique_l I hE hf hg
   subst F
   exact bneg_unique_l I hE hc (bsup_unique_l I hE hv hu ▸ hd)
-theoremₛ binf_exists_l (hZF) .. (hω hA hH) :
+theoremₛ binf_exists_l (hZF) .. (hω hA hH inc) :
     ∃ c, Binf_d I ω H c ∧ Bcode_d I ω A S c ∧ ∀ x,
       Bsat_d I ω A S c x ↔ ∀ i d, M.PairMember I i d H → Bsat_d I ω A S d x := by
-  haveₛ⟨G, hg, hf, hv⟩ := bdual_exists_l I hZF hω hA hH
+  haveₛ⟨G, hg, hf, hv⟩ := bdual_exists_l I hZF hω hA hH inc
   haveₛ⟨u, hu, hf, uv⟩ := bsup_exists_l I hZF hω hA hf
-  haveₛ⟨c, hc, hf, cv⟩ := bneg_exists_l I hZF hω hA hf
+  haveₛ⟨c, hc, hf, cv⟩ := bneg_exists_l I hZF hω hA inc hf
   exact ⟨c, ⟨G, u, hg, hu, hc⟩, hf, fun x => (cv x).trans
     ((not_congr ((uv x).trans (hv x))).trans Classical.not_not)⟩
 
 /-- 可数交的解释直接由规范交码给出。 -/
-theoremₛ bcode_countable_inter_l (hZF) .. (hω hA hH) :
+theoremₛ bcode_countable_inter_l (hZF : M.Models ZF) {ω A S H} (hω : M.IsOmega ω)
+    (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω ω A S H) :
     ∃ c, Bcode_d I ω A S c ∧ ∀ x, Bsat_d I ω A S c x ↔
       ∀ i d, M.PairMember I i d H → Bsat_d I ω A S d x := by
-  balance via [binf_exists_l I hZF hω hA hH]
+  balance via [binf_exists_l I hZF hω hA hH (fun _ h => h)]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -199,7 +200,7 @@ theoremₛ bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
     haveₛ⟨s, hs, hi, hu, hc⟩ := h
     exact_pack ⟨(hW i).mpr (Or.inl (by chaseₛ)),
       (hW c).mpr (Or.inr ((hC c).mpr ⟨s, hs, hc⟩)), s, hs, hi, hu, hc⟩
-  have family : Bfam_d I ω A S H := by
+  have family : Bfam_d I ω ω A S H := by
     refine ⟨⟨hH.1, ?_⟩, ?_⟩
     · intro i c d hc hd
       haveₛ⟨s, _, hi, _, hc⟩ := (pair i c).mp hc
@@ -331,7 +332,7 @@ theoremₛ bcode_universe_l (hZF : M.Models ZF) (ω A S : M.Domain) :
 theoremₛ bf_defined_l (hZF) {ω A S} {n} (φ : BinarySchema n) (ρ : Env M n)
     (unique : ∀ i c d, φ.denote ρ i c → φ.denote ρ i d → c = d)
     (bound : ∀ i c, φ.denote ρ i c → M.mem i ω ∧ Bcode_d I ω A S c) :
-    ∃ H, Bfam_d I ω A S H ∧ ∀ i c, M.PairMember I i c H ↔ φ.denote ρ i c := by
+    ∃ H, Bfam_d I ω ω A S H ∧ ∀ i c, M.PairMember I i c H ↔ φ.denote ρ i c := by
   obtainₛ C from bcode_universe_l I hZF ω A S
   letₛ V := ⟪ω ∪ C⟫
   haveₛ⟨H, hh, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ V

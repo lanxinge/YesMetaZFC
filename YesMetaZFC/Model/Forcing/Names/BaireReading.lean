@@ -103,6 +103,14 @@ theoremₛ ap_decide_l (hZF : M.Models ZF) {ω B σ A P R}
   exact ⟨q,hq,qp,side.imp (fun pos => ⟨L,lab,pos⟩)
     (fun neg => ⟨C,fun x hx => ((hC x).mp hx).2,L,lab,neg⟩)⟩
 
+/-- 只判定实数名族内实际出现的条目，而且只需在该条目的条件以下稠密。 -/
+set_predicate Ap_ready_d / ap_ready_m (ω A P R r) in M :=
+  ⟪∀ τ p, entry_sat_l(τ,p,r) → ∀ b ∈ P, Rd_entry_d(b,p,R) → ∃ q ∈ P, Rd_entry_d(q,b,R) ∧
+    (Ap_side_d(ω,A,P,R,τ,q) ∨ Ap_out_d(ω,A,P,R,τ,q))⟫
+
+theoremₛ Ap_decide_d.ready_l {ω A P R r : M.Domain} (h : Ap_decide_d ω A P R) :
+    Ap_ready_d ω A P R r := fun τ _ _ b hb _ => h τ b hb
+
 /-- 返回图固定全部自然数和有限列。K 是泛型像的上闭包，
 不要求它遇到目标模型中任意新增的稠密集。 -/
 structure Ap_return_d (e : M.Domain → V.Domain) (ω P R : M.Domain)
@@ -191,15 +199,13 @@ include hM hV ret
 
 /-- 正侧条件恰好刻画返回后的谓词成员性。反向用原泛型遇到判定集，
 不能仅由真实点落在某个开集推出它已满足一切稠密要求。 -/
-theoremₛ Ap_return_d.entry_l (decide : Ap_decide_d (e ω) (e A) (e P) (e R))
+theoremₛ Ap_return_d.entry_l (decide : Ap_ready_d ω A P R r)
     (name : Ap_name_d ω A P R r α) (nr : Name_d M P r)
     (gp : G p) (entry : Entry_d M τ p r) (real : Fn0_d (e ω) (e ω) x)
     (read : ∀ n s, M.mem n ω → Fn0_d n ω s →
       (V.MemberSubset (e s) x ↔ ∃ q, G q ∧ Ap_tag_d P R τ q s)) :
     (∃ q, G q ∧ Entry_d M τ q α) ↔ V.mem x (e A) := by
   have nt := (name_entry_l M nr entry).1
-  have localDec : Ap_decide_d ω A P R := by
-    transferₛ from decide via ret.elem using [hM.1,hV.1] reading ap_decide_sat_l
   constructor
   · rintro ⟨q,gq,qa⟩
     exact ret.side_l hM hV nt gq real read ((name.2 τ q).mp qa).2.2.2
@@ -207,7 +213,7 @@ theoremₛ Ap_return_d.entry_l (decide : Ap_decide_d (e ω) (e A) (e P) (e R))
   letₛ D := ⟪q ∈ P | Rd_entry_d(q, p, R) ∧ (Ap_side_d(ω, A, P, R, τ, q) ∨ Ap_out_d(ω, A, P, R, τ, q))⟫
   obtain ⟨q,gq,hd⟩ := ret.generic.meets p gp D (by
     intro b hb
-    obtain ⟨a,hp,ab,side⟩ := localDec τ b hb.1
+    obtain ⟨a,hp,ab,side⟩ := decide τ p entry b hb.1 hb.2.2
     exact ⟨a,⟨hp,fun eq => KP.mem_irrefl_d (ZF.modelsKP hM) P (eq ▸ hp),ab⟩,(hD a).mpr
       ⟨hp,ret.order.trans a b p hp hb.1 (ret.generic.proper p gp).1 ab hb.2.2,side⟩⟩)
   obtain ⟨hp,qp,pos | ⟨C,disj,neg⟩⟩ := (hD q).mp hd
@@ -232,7 +238,7 @@ theoremₛ Ap_return_d.value_l (hN : N.Models ZF)
     (full : ∀ a y, N.mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
     {H : N.Domain → Prop} (gen : Generic_d N (j P) (j R) (j P) H)
     (pull : ∀ p, G p ↔ H (j p))
-    (decide : Ap_decide_d (e ω) (e A) (e P) (e R))
+    (decide : Ap_ready_d ω A P R r)
     (name : Ap_name_d ω A P R r α) (nr : Name_d M P r)
     {Z W y : (extension_l N hN (j P) (j R) (j P) H).Domain}
     (base : Qval_d N (j P) (j R) (j P) H (j r) Z)

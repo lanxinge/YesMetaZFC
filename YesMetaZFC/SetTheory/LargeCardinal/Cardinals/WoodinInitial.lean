@@ -342,7 +342,8 @@ theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega �
     ∃ w A' μ' o' κ b P V σ : N.Domain, w.val = Ω ∧ b.val = a ∧ Rd_entry_d a a π ∧
       N.IsOmega w ∧ Bc_binary_d w b ∧ Wd_sequence_d J w A' ∧
       N.IsSetFunctionFromTo J A' w μ' ∧ Rd_entry_d μ'.val μ π ∧ (∀ x, ¬ N.mem x o') ∧ Entry_d N o' κ A' ∧
-      Rd_entry_d κ.val K π ∧ Fp_product_d native w A' P V ∧ Rp_name_d native w A' P σ ∧
+      Rd_entry_d κ.val K π ∧ Rd_entry_d A'.val A π ∧
+      Fp_product_d native w A' P V ∧ Rp_name_d native w A' P σ ∧
       ∃ H, Gset_d P.val V.val P.val X H := by
   have transY := v_transitive_l I rank
   have hY := ZFC.models_zf_l (theory.native_l I hZF hw)
@@ -411,7 +412,7 @@ theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega �
   haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,H,_,_,_,_,_,_,_,sub,_,generic⟩ :=
     gn_source_branch_l hZF hw (ZFC.dc_l I hZFC hw) source trans native count P V o' (product.order_l native) base
   have coded := (source.generic_code_l I hZF.1 trans (ZF.modelsKP native) P V P H).mpr ⟨sub,generic⟩
-  exact_pack ⟨w,A',μ',o',κ',b,P,V,σ,rfl,rfl,eqa ▸ fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,H,coded⟩
+  exact_pack ⟨w,A',μ',o',κ',b,P,V,σ,rfl,rfl,eqa ▸ fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,aA,product,name,H,coded⟩
 
 theoremₛ wd_initial_rank_l .. (hw binary rank) (above : M.mem Ω θ)
     (regular : M.IsRegularCardinal I θ) (strong : M.IsStrongLimitCardinal I θ)
@@ -471,7 +472,7 @@ theoremₛ wd_initial_rank_l .. (hw binary rank) (above : M.mem Ω θ)
     (hw.transitive (ZF.modelsKP hZF)) (fun n hn => preimage n ((union n).mpr (Or.inl hn)))
   have sameω : w₀ = Ω := by balance [map.fixed_preimage_l hZF]
   have hΩ := sameω ▸ map.1.1.input_mem_of_pairMember wΩ
-  haveₛ⟨w,A',μ',o',κ',b,P,V,σ,ew,eb,fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,H,coded⟩ :=
+  haveₛ⟨w,A',μ',o',κ',b,P,V,σ,ew,eb,fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,_,product,name,H,coded⟩ :=
     wd_prepare_rank_l via [regular.isLimitOrdinal]
   have extra i : ∃ y : N.Domain, Rd_entry_d y.val (t i) π := by
     obtainₛ y from parameter (Fin.natAdd 6 i)

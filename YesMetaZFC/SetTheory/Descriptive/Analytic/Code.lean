@@ -39,7 +39,7 @@ set_predicate Coan_d / coan_m (ω A B J K) in M using I :=
 
 /-- 可数并直接合并 Borel 关系码，再交换指标与实数见证的存在量词。 -/
 theoremₛ an_union_l (hZF) {ω A B J H} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω A A H) : ∃ K, An_d I ω A B J K ∧
+    (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω ω A A H) : ∃ K, An_d I ω A B J K ∧
       ∀ x, M.mem x K ↔ ∃ i c L, M.PairMember I i c H ∧ Aden_d I ω A B J c L ∧ M.mem x L := by
   haveₛ⟨c, hc, hv⟩ := bcode_union_l I hZF hω hA hH
   haveₛ⟨K, hK, _⟩ := aden_exists_unique_l I hZF ω A B J c

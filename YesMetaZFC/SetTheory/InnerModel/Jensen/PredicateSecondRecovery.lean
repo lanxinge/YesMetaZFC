@@ -65,7 +65,7 @@ theoremₛ Rth_reflect_d.recover_l (on : M.IsOrdinal ν) (sub : M.MemberSubset �
     · exact (KP.mem_irrefl_d k α (ba _ gt)).elim
   haveₛ⟨δ,p',od,dy,pp,read⟩ := ref.pull_l via [f, fix a an]
   have ny : M.MemberSubset N Y := fun x h => f.inject.1.input_mem_of_pairMember (fix x h)
-  apply ja_inner_second_l Z hw ob ly sy oa lx (ja_value_mem_l K lt ly lx)
+  apply ja_inner_second_l Z hw ob ly sy (ja_value_closed_l K ob ly) oa lx (ja_value_mem_l K lt ly lx)
     (ja_value_trans_l K lx _ nx _ mark) od dy (ny _ an) (f.inject.1.input_mem_of_pairMember pp) nx ny
   balance via []
 

@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ qs_tree_truth_l {φ} (hc : φ.FreeClosed) {sign}
+theoremₛ qs_tree_truth_l {φ : Qs_program_l} (hc : φ.Closed) {sign}
     {c X R θ u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq x}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω A₀ P V σ a₀ U : (smdl_structure_l I (R := R) source.1.2.1).Domain)
@@ -22,22 +22,23 @@ theoremₛ qs_tree_truth_l {φ} (hc : φ.FreeClosed) {sign}
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) ω A₀)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V)
     (name : Rp_lar_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V U σ)
-    {B₀ τ₀} (top : Ds_baire_top_d I ω.val B₀ τ₀) (ub : Ub_top_d hZF ω.val B₀ τ₀ U.val)
+    {B₀} (baire : Baire_d I ω.val B₀) (sub : M.MemberSubset U.val B₀)
+    (ready : Rp_ready_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V U)
     (fa : Fn0_d ω.val ω.val a₀.val)
     (sh : Sh_tree_d hZF ω.val c X R u S L T E K Wₛ D J Ys ds hs Fs As)
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (tree : Qs_tree_d hZF (dq_signed_m φ sign) link.tree σ.val a₀.val Aq)
+    (tree : Qs_tree_d hZF (qs_answer_m φ sign) link.tree σ.val a₀.val Aq)
     (params : Jt_params_d ω.val X P.val V.val C)
     (AC : ∃ i, Rd_entry_d i A₀.val C) (σC : ∃ i, Rd_entry_d i σ.val C) (aC : ∃ i, Rd_entry_d i a₀.val C)
     (UC : ∃ i, Rd_entry_d i U.val C)
     (projected : Tp_projection_d I ω.val ω.val Yn Fn Aq x) :
-    Relative.Lq_signed_d hZF φ sign ω.val U.val a₀.val x := by
+    Lq_answer_d hZF φ sign ω.val U.val a₀.val x := by
   haveₛ⟨q',fq',branch',projection⟩ := projected
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   haveₛ⟨x',h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols,_,_,_,_,_,collapse,constants,
-      hwB,σ',a',τ',b',p',imageσ,imagea,hb,hp,force,named⟩ := tree.sound_l hZF (dq_signed_closed_l hc sign) source trans ω P V σ a₀ hw certificate
+      hwB,σ',a',τ',b',p',imageσ,imagea,hb,hp,force,named⟩ := tree.sound_l hZF (qs_answer_closed_l hc sign) source trans ω P V σ a₀ hw certificate
         (product.order_l native) sh gn joint link params σC aC fq' branch'
   haveₛ⟨i,iA⟩ := AC
   haveₛ⟨A',imageA,_⟩ := constants i A₀.val iA
@@ -60,7 +61,7 @@ theoremₛ qs_tree_truth_l {φ} (hc : φ.FreeClosed) {sign}
   have eq := cols.query.unique_l I hZF.1 col
   subst x'
   exact gh_query_upload_l hZFC hc source trans rank ω A₀ P V σ a₀ U hw certificate
-    sequence product name top ub fa fx collapse hwB ⟨A',(collapse.collapse.function.bound_l imageA).2⟩ σ' a' τ' b' p'
+    sequence product name baire sub ready fa fx collapse hwB ⟨A',(collapse.collapse.function.bound_l imageA).2⟩ σ' a' τ' b' p'
     ⟨U',(collapse.collapse.function.bound_l imageU).2⟩ imageA imageσ imagea imageU hb hp force named
 
 end YesMetaZFC.SetTheory.LargeCardinal

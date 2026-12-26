@@ -23,10 +23,12 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν)
+/-- 可接受性提供下降时的低子集一致性，此时关系只需支撑在旧层的一个集合上。 -/
+theoremₛ Ra_first_power_d.support_club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν)
     (lu : Ja_value_d A ν U) (ht : Ra_height_d ν U) (kn : M.mem κ ν)
     (num : Ra_local_size_d κ ν U) (first : Ra_first_power_d A ν U κ α X T)
-    (inn : M.mem i ν) (rel : M.IsSetRelationOn I A i) :
+    (du : M.mem D U) (rel : M.IsSetRelationOn I A D)
+    (support : Ra_acceptable_d k A α ∨ ∃ i, M.mem i ν ∧ M.IsSetRelationOn I A i) :
     ∃ C, Ra_approach_d k κ ν U C := by
   apply Classical.byContradiction
   intro no
@@ -35,14 +37,14 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
   have ux := ja_value_mono_l K first.above lu lx
   have cu := ja_value_closed_l K lim.1 lu
   have ku := ((ht κ).mp kn).1
-  have au := cu.relation_l k ((ht i).mp inn).1 rel
+  have au := cu.relation_l k du rel
   haveₛ⟨q,qu,tag⟩ := cu.1.pair_l k ku au
   haveₛ⟨N,nu,tn,qn⟩ := ja_transitive_enclosure_l Z lu qu
   obtain ⟨kn',an⟩ := tag.mem_l M tn qn
   have nx := ja_value_trans_l K lx _ (ux _ nu)
   haveₛ⟨W,wt,wk,out⟩ := first.fresh
   have wu : ¬ M.mem W U := fun h => out (ux _ h)
-  haveₛ⟨c₀,R₀,σ,p,src,hp,sx,ns⟩ := (fillₛ first.relation_l via [((ht i).mp inn).1]).resolve_left no
+  haveₛ⟨c₀,R₀,σ,p,src,hp,sx,ns⟩ := (fillₛ first.relation_l via [du]).resolve_left no
   haveₛ⟨τ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
   haveₛ hx := ja_height_l via []
   have nt := (hx ν).mpr ⟨sx _ ns,lim.1⟩
@@ -77,7 +79,15 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
     · balance via []
     · exact (KP.mem_irrefl_d k θ ((height θ).mpr ⟨sub _ gt,ot⟩)).elim
   haveₛ⟨E,e,S,σ,good,pr,lt⟩ := smaller
-  haveₛ⟨γ,gb,bad⟩ := (fillₛ good.descend_l via [first.toRa_power_cut_d]).resolve_left no
+  haveₛ⟨γ,gb,bad⟩ := (fillₛ good.descend_l via [first.toRa_power_cut_d,support]).resolve_left no
   exact min γ ((read γ).mpr ⟨(step γ).mpr (.inl (ba γ gb)),bad⟩) gb
+
+/-- 关系支撑在旧序数上时可省去可接受性。 -/
+theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν)
+    (lu : Ja_value_d A ν U) (ht : Ra_height_d ν U) (kn : M.mem κ ν)
+    (num : Ra_local_size_d κ ν U) (first : Ra_first_power_d A ν U κ α X T)
+    (inn : M.mem i ν) (rel : M.IsSetRelationOn I A i) :
+    ∃ C, Ra_approach_d k κ ν U C :=
+  first.support_club_l Z hw lim lu ht kn num ((ht _).mp inn).1 rel (.inr ⟨i,inn,rel⟩)
 
 end YesMetaZFC.SetTheory.InnerModel

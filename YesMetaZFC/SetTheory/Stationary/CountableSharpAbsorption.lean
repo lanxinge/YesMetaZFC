@@ -252,9 +252,11 @@ structure Cr_absorb_measured_d (Ω Y F T S P τ χ κ H₂ Y₂ F₂ T₂ S₂ U
     在同一字母表上分别给出原正负投影，并共用实际可数标签测度池。
     背景良基枝上的正负投影分别与地面精确等价。对每个实数构造这样的实际共尾枝。 -/
 theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
-    (hw) (ready : Cr_generic_source_d CM hw c W P U H Y F T S κ δ) :
-    ∃ P' τ χ H₂ Y₂ F₂ T₂ S₂ U_t,
+    (hw) (ready : Cr_generic_source_d CM hw c W P U H Y F T S κ δ)
+    {P' τ η W₀} (budget : Ic_rank_budget_d Z Ω P' τ η W₀) (inside : M.mem W W₀) :
+    ∃ χ H₂ Y₂ F₂ T₂ S₂ U_t,
       Cr_absorb_measured_d CM Ω Y F T S P' τ χ κ H₂ Y₂ F₂ T₂ S₂ U_t ∧
+      (∃ A B, M.CardinalLessOrEqual I A Ω ∧ M.mem B W₀ ∧ M.IsCartesianProduct I H₂ A B) ∧
     ∃ α R, V_d I α W ∧ M.IsLimitOrdinal α ∧ Smem_d I c W R ∧
     ∃ X d E i, M.TransitiveSet X ∧ M.CardinalLessOrEqual I X Ω ∧
       ∃ (src : Smem_d I d X E) (cert : Zc_model_d I Ω d X E), Smap_d I Ω d c X W i ∧
@@ -264,18 +266,18 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
         (∀ k, Rd_entry_d (a k).val ([Ω,P,U,H,Y,F,T,S,κ,δ].get k) i) ∧ (a 0).val = Ω ∧
         ∃ (p : Ag_forcing_d native (a 0) (a 8) (a 9) (a 0)) (s : Ag_system_d native p),
         ∃ h z σ C V ν, ∃ μ : Td_mark_context_m M, ∃ ξ : M.Domain, ∃ q₀ : Td_sync_tables_m M,
-        ∃ n₁ H₀ Y₀ F₀ T₁ S₁ η W' z' t' L' Bad A' F' Θ β₀ e S₀ A₀ J₀ U₁ H₁ J₁ Uₑ U₂ : M.Domain, (∀ x, ¬ M.mem x z) ∧ M.MemberSubset h p.Q.val ∧
+        ∃ n₁ H₀ Y₀ F₀ T₁ S₁ z' t' L' Bad A' F' Θ β₀ e S₀ A₀ J₀ U₁ H₁ J₁ Uₑ U₂ : M.Domain, (∀ x, ¬ M.mem x z) ∧ M.MemberSubset h p.Q.val ∧
           Generic_d N p.Q p.T p.Q (fun q => M.mem q.val h) ∧ Gt_strategy_d Z false Ω s.A.val s.R₀.val σ ∧
           Td_mark_pool_d Z Ω z d X C V μ ∧ M.IsSetInjectionFromTo I ν V Ω ∧
           M.IsSetInjectionFromTo I ξ μ.Y Ω ∧
           Td_sync_tables_d Z Ω z (a 4).val (a 6).val C ν q₀ ∧
           Td_sync_tables_d Z Ω z (a 4).val (a 7).val C ν { q₀ with N := n₁ } ∧
           Td_sync_tree_d Z Ω μ q₀ H₀ Y₀ F₀ T₁ ∧ Td_sync_tree_d Z Ω μ { q₀ with N := n₁ } H₀ Y₀ F₀ S₁ ∧
-          Ic_rank_budget_d Z Ω P' τ η W' ∧ Td_work_pool_d Z μ z X W i z' W' α t' L' ∧
+          Td_work_pool_d Z μ z X W i z' W₀ α t' L' ∧
           Td_bad_marks_d Z Ω L' Bad μ ∧ Td_bad_descents_d Z Ω L' Bad A' F' Θ μ ∧
-          M.mem β₀ η ∧ Td_root_bound_d Z Ω z L' F' β₀ X W i z' W' α μ ∧
+          M.mem β₀ η ∧ Td_root_bound_d Z Ω z L' F' β₀ X W i z' W₀ α μ ∧
           M.IsSetInjectionFromTo I e Bad P' ∧ Td_seed_table_d Z Bad e F' Θ S₀ A₀ J₀ μ ∧
-          Td_seed_alphabet_d Z Ω J₀ β₀ W' U₁ H₁ ∧
+          Td_seed_alphabet_d Z Ω J₀ β₀ W₀ U₁ H₁ ∧
           M.IsHartogsNumber I χ τ ∧ Td_measure_pool_d Z Ω χ z L' μ.Y J₀ U₁ β₀ S₀ J₁ Uₑ U₂ ∧
           (∀ h₀, M.IsSetFunctionFromTo I h₀ Ω μ.Y → Branch_d μ.B μ.T h₀ →
             (Td_thread_complete_d Z Ω z μ.Y U₁ H₁ h₀ J₁ Uₑ ↔ ¬ M.mem h₀ Bad)) ∧
@@ -336,7 +338,7 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
   haveₛ⟨q₀,n₁,H₀,Y₀,F₀,T₁,S₁,tables₀,tables₁,sync₀,sync₁⟩ :=
     (td_finite_tables_l Z hw (pool.history.countable count).1).trees_l Z (o := z) (A := (a 4).val)
       (ν := ν) hw μ (a 6).val (a 7).val
-  haveₛ⟨P',τ,η,W₀,z₀,t₀,L₀,budget,work⟩ := pool.rank_work_l Z CM hw src.1 dst map rW lim
+  haveₛ⟨z₀,t₀,L₀,work⟩ := pool.rank_work_l Z CM src.1 dst map rW lim budget inside
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
   haveₛ⟨Bad,bad⟩ := td_bad_mark_set_l Z hw (pool.time ▸ pool.tree) lf
   haveₛ⟨A',F',Θ,descent⟩ := bad.descents_l via [budget.regular, budget.omega, budget.rank]
@@ -483,9 +485,9 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
   have output : Cr_absorb_measured_d CM Ω Y F T S P' τ χ κ H₂ Y₂ F₂ T₂ S₂ U_t :=
     ⟨budget.power,budget.cardinal,succ,pY,w₂,pt,nt,tags.countable,fun U hU => tags.members_l Z measures hU,
       fun U hU => tags.members_l Z measuresκ hU,fun x fx => (each x fx).1⟩
-  exact_pack ⟨P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,output,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,p,s,h,z,σ,C,V₀,ν,μ,ξ,q₀,n₁,
-    H₀,Y₀,F₀,T₁,S₁,η,W₀,z₀,t₀,L₀,Bad,A',F',Θ,β₀,e₀,S₀,A₀,J₀,U₁,H₁,J₁,Uₑ,U₂,empty,subH,smallG,strategy,pool,number,marks,
-    tables₀,tables₁,sync₀,sync₁,budget,work,bad,descent,βη,rootBound,numberBad,seeds,letters,succ,measures,classify,
+  exact_pack ⟨χ,H₂,Y₂,F₂,T₂,S₂,U_t,output,⟨H₀,U₁,countH,letters.carrier,pH⟩,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,p,s,h,z,σ,C,V₀,ν,μ,ξ,q₀,n₁,
+    H₀,Y₀,F₀,T₁,S₁,z₀,t₀,L₀,Bad,A',F',Θ,β₀,e₀,S₀,A₀,J₀,U₁,H₁,J₁,Uₑ,U₂,empty,subH,smallG,strategy,pool,number,marks,
+    tables₀,tables₁,sync₀,sync₁,work,bad,descent,βη,rootBound,numberBad,seeds,letters,succ,measures,classify,
     C_f,G_f,P_f,F_f,T_f,S_f,j,K_t,G_t,fiber,pair_f,words_f,product₀,product₁,pH,pY,w₂,bj,graph,pull₀,pull₁,
     pt,nt,tags,each⟩
 

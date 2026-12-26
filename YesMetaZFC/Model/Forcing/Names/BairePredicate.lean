@@ -90,7 +90,8 @@ private theoremₛ ap_tag_move_l (aut : Aut_d M P R P F) (nt : Name_d M P τ)
     (Fin.cases check (Fin.cases nt (fun i => Fin.elim0 i)))
     (Fin.cases (aut_check_l hZF aut bb ct ct') (Fin.cases move (fun i => Fin.elim0 i))) pp).mp force
 
-private theoremₛ ul_filter_pull_l (aut : Aut_d M P R P F) {H}
+/-- 自同构下拉任意实际滤子，逐点保留其条件成员关系。 -/
+theoremₛ ul_filter_pull_l (aut : Aut_d M P R P F) {H}
     (filter : Ul_filter_d P R H) :
     ∃ K, Ul_filter_d P R K ∧ ∀ q, M.mem q K ↔ ∃ b, M.mem b H ∧ Entry_d M q b F := by
   letₛ K := ⟪q ∈ P | ∃ b ∈ H, Rd_entry_d(q, b, F)⟫

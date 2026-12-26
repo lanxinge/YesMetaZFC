@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.ShiftMeasures
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateEvaluationImage
 
 /-! # 用供体图逐点移动支撑
 
@@ -21,30 +22,31 @@ variable {ρ σ τ γ₀ Y₀ S₀ W₀ D₀ U₀ A₀ X₀ V₀ H₀ d₀ b₀ 
 variable {J' r' ζ' π κ ν θ τ' h' L' N' ι G' T₀ α' δ' C' R' p' q' : M.Domain}
 variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ C₀ C₁ r₁ e₀ e₁ G₀ G₁ J₀ J₁ : M.Domain}
 
-variable (tw : M.TransitiveSet W) (donor : Ra_delta_map_d k W W' h) (zz : Rd_entry_d ζ ζ' h)
-include tw donor zz
+variable (donor : Ra_delta_map_d k W W' h)
+include donor
 
-theoremₛ ew_coordinates_l : ∃ s, Co_inj0_d ζ ζ' s ∧ M.IsRestrictionOf I s h ζ := by
-  chaseₛ [donor.inject.1] as zw : M.mem ζ W
+/-- 支撑界可以等于源的高度，只需每个坐标的像低于新界。 -/
+theoremₛ ew_coordinates_l (sub : M.MemberSubset ζ W)
+    (bound : ∀ x y, M.mem x ζ → Rd_entry_d x y h → M.mem y ζ') :
+    ∃ s, Co_inj0_d ζ ζ' s ∧ M.IsRestrictionOf I s h ζ := by
   obtainₛ s,res := ⟪h ↾ ζ⟫ using I
-  have fn := res.isSetFunctionFromTo donor.inject.1 (tw _ zw)
+  have fn := res.isSetFunctionFromTo donor.inject.1 sub
   refine ⟨s,(co_inj0_iff_l k).mpr ⟨fn0_function_l k ((fn0_of_function_l k fn).retarget_l ?_),
     fun x y z xz yz => donor.inject.2 x y z ((res.2 x z).mp xz).2 ((res.2 y z).mp yz).2⟩,res⟩
   intro x y xy
   obtain ⟨xz,e⟩ := (res.2 x y).mp xy
-  transferₛ from xz via donor.delta using [e,zz] reading Formula.satisfies_mem_iff
+  exact bound x y xz e
 
-variable (hw : M.IsOmega ω) (cl : Rd_closed_d W)
-include hw cl
+variable (hw : M.IsOmega ω) (tw : M.TransitiveSet W) (cl : Rd_closed_d W)
+include hw tw cl
 
-theoremₛ ew_moved_sequence_l (res : M.IsRestrictionOf I s h ζ)
-    (nw : M.mem n ω) (ha : Fn0_d n ζ a) (ab : Cp0_d n ζ ζ' a s b) : Rd_entry_d a b h := by
-  have zw := donor.inject.1.input_mem_of_pairMember zz
-  haveₛ aw := rd_finite_seq_mem_l via [fn0_function_l k (ha.mono_target_l (tw _ zw))]
-  have fixed i (iw : M.mem i ω) := donor.natural_l Z hw tw iw (cl.naturals_l Z hw zw i iw)
-  haveₛ⟨c,_,ac⟩ := donor.inject.1.2.2 a aw
-  have fc : Fn0_d n ζ' c := by
-    transferₛ from ha via donor.delta using [fixed _ nw,zz,ac,fn0_delta_l] reading fn0_sat_l
+theoremₛ ew_moved_sequence_l (sub : M.MemberSubset ζ W) (xw : M.mem x W)
+    (res : M.IsRestrictionOf I s h ζ) (nw : M.mem n ω) (ha : Fn0_d n ζ a)
+    (ab : Cp0_d n ζ ζ' a s b) : Rd_entry_d a b h := by
+  have aw := rd_finite_seq_mem_l Z hw cl xw nw (fn0_function_l k (ha.mono_target_l sub))
+  have fixed i (iw : M.mem i ω) := donor.natural_l Z hw tw iw (cl.naturals_l Z hw xw i iw)
+  chaseₛ [donor.inject] at a as ⟨c,_,ac⟩
+  haveₛ⟨_,fc⟩ := donor.finite_image_l Z hw tw cl nw ha ac
   have eq : c = b := by
     refine fc.ext_l Z.1 ab.1 fun i ni => ?_
     haveₛ⟨x,_,y,_,ix,xy,iy⟩ := ab.2 i ni
@@ -54,6 +56,9 @@ theoremₛ ew_moved_sequence_l (res : M.IsRestrictionOf I s h ζ)
     transferₛ from ix via donor.delta using [ii,image,ac,rd_entry0_delta_l] reading rd_entry0_sat_l
   exact eq ▸ ac
 
+variable (zz : Rd_entry_d ζ ζ' h)
+include zz
+
 theoremₛ Es_family_d.coordinates_l (tv : M.TransitiveSet V) (wv : M.MemberSubset ω V)
     (map : Ra_delta_map_d k V Y π) (step : Rd_entry_d d δ π)
     (right : Ra_delta_map_d k Y X j₀)
@@ -61,11 +66,13 @@ theoremₛ Es_family_d.coordinates_l (tv : M.TransitiveSet V) (wv : M.MemberSubs
     (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I j d ζ S F)
     (seq' : Fseq_space_d I ω ζ' S₀) (fam' : Es_family_d I j₀ δ ζ' S₀ F') :
     ∃ s, Co_inj0_d ζ ζ' s ∧ M.IsRestrictionOf I s h ζ ∧ Ew_push_d ω ζ ζ' F F' π s := by
-  haveₛ⟨s,inj,res⟩ := ew_coordinates_l Z tw donor zz
+  have zw := donor.inject.1.input_mem_of_pairMember zz
+  haveₛ⟨s,inj,res⟩ := ew_coordinates_l Z donor (tw _ zw) (ζ' := ζ') (fun x y xz xy => by
+    transferₛ from xz via donor.delta using [xy,zz] reading Formula.satisfies_mem_iff)
   refine ⟨s,inj,res,?_⟩
   intro n a b T U nw ha ab tu hit
   haveₛ hb := ew_move_inj_l via [k]
-  haveₛ moved := ew_moved_sequence_l via [ha.1]
+  have moved := ew_moved_sequence_l Z donor hw tw cl (tw _ zw) zw res nw ha.1 ab
   haveₛ⟨ar,P,tp,ap⟩ := (fam.trace_l Z seq V n nw a ha T
     (map.inject.1.input_mem_of_pairMember tu)).mp hit
   haveₛ⟨Q,_,uq⟩ := right.inject.1.2.2 U (map.inject.1.output_mem_of_pairMember tu)

@@ -41,7 +41,7 @@ theoremₛ rj_args_l {g : Ru_kind M} (mem : ∀ w, Rj_arg_d X g w → M.mem w X)
     exact ⟨W,fun w => (read w).trans (and_iff_right_of_imp (mem w))⟩
 
 /-- 固定解释式在两个模型中读同一套指令。 -/
-theoremₛ rj_eval_l (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
+theoremₛ rj_parallel_eval_l (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) :
     Rj_form_d sx sy (l := 7)
       (fun v => ∃ z, M.mem z X ∧ ∃ u, M.mem u X ∧

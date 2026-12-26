@@ -13,6 +13,68 @@ variable {M : Structure.{u}} (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
+/-- 让传递壳覆盖低秩段，并把任意指定参数收入反坍塌像。
+    低秩段及其高度都逐点固定。两种查询树使用同一个选壳论证。 -/
+theoremₛ ct_parameter_hull_l {ω χ δ m V Vδ W α}
+    (hw : M.IsOmega ω) (wχ : M.mem ω χ)
+    (regχ : M.IsRegularCardinal I χ) (strχ : M.IsStrongLimitCardinal I χ) (rV : V_d I χ V)
+    (cardδ : M.IsCardinal I δ) (rankδ : V_d I δ Vδ) (χδ : M.mem χ δ)
+    (χm : M.mem χ m) (regm : M.IsRegularCardinal I m)
+    (strm : M.IsStrongLimitCardinal I m) (rankm : V_d I m W) (αW : M.mem α W) :
+    ∃ X c RX d RW α₀ j, M.MemberSubset V X ∧ M.mem V X ∧ Vr_d X χ V ∧
+      M.mem X Vδ ∧ M.TransitiveSet X ∧ Smem_d I c X RX ∧ Smem_d I d W RW ∧
+      Zc_model_d I ω c X RX ∧ Zc_model_d I ω d W RW ∧ Smap_d I ω c d X W j ∧
+      M.mem ω X ∧ M.mem χ X ∧ M.mem α₀ X ∧ (∀ x, M.mem x V → Rd_entry_d x x j) ∧
+      Rd_entry_d α₀ α j := by
+  have wm := regm.isCardinal.1.transitive χ χm ω wχ
+  have χW := ZF.v_ordinal_mem_l I Z rankm χm
+  haveₛ low := ZF.v_mono_l via [Z, regm.isCardinal.1.transitive.memberSubset χm]
+  haveₛ⟨f,bij⟩ := ZFC.inaccessible_enumeration_l via [rV]
+  obtainₛ g, inv, _ := ⟪invₛ(f)⟫
+  have inf : M.IsInfiniteCardinal I ω χ := ⟨regχ.isCardinal,
+    ZF.exists_inclusionInjection Z I (regχ.isCardinal.1.transitive.memberSubset wχ)⟩
+  letₛ A := ⟪((V ∪ {χ} as V₀) ∪ {V} as V₁) ∪ {α}⟫ with ins
+  have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
+    (ZF.infinite_insert_l I Z hw inf ⟨g,inv.1⟩ hV₀) hV₁) ins
+  haveₛ vW := ZF.v_mem_l via [Z, χm]
+  have subset : M.MemberSubset A W := fun x h => ((ins x).mp h).elim
+    (fun h => ((hV₁ x).mp h).elim
+      (fun h => ((hV₀ x).mp h).elim (low x) (fun e => e.symm ▸ χW)) (fun e => e.symm ▸ vW))
+    (fun e => e.symm ▸ αW)
+  haveₛ⟨d,RW,dst,theory⟩ := zc_inaccessible_l via [wm]
+  haveₛ⟨Y,dY,RY,sy,subY,yχ,elem⟩ := selem_hull_bound_l via [dst.1]
+  haveₛ⟨X,F,j,c,RX,tr,iso,jbij,read,src,map⟩ := selem_collapse_l Z hw (v_transitive_l I rankm) dst sy elem
+  have zj := theory.pull_l Z hw src.1 map
+  have trans₀ : M.TransitiveSet V₀ := fun a ha b hb => (hV₀ b).mpr (.inl
+    (((hV₀ a).mp ha).elim (fun h => v_transitive_l I rV a h b hb)
+      (fun e => ZF.v_ordinal_mem_l I Z rV (e ▸ hb))))
+  have trans : M.TransitiveSet V₁ := fun a ha b hb => (hV₁ b).mpr (.inl
+    (((hV₁ a).mp ha).elim (fun h => trans₀ a h b hb) (fun e => (hV₀ b).mpr (.inl (e ▸ hb)))))
+  have ⟨lowX,fix⟩ := mem_embedding_fixed_l Z tr jbij.1
+    (fun a b x y ax by₀ => (iso.member x y a b ((read x a).mp ax) ((read y b).mp by₀)).symm)
+    trans (fun x hx => (jbij.2 x (subY x ((ins x).mpr (.inl hx)))).imp fun _ h => h.2)
+  have v₁ x (hx : M.mem x V) := (hV₁ x).mpr (.inl ((hV₀ x).mpr (.inl hx)))
+  have χ₁ := (hV₁ χ).mpr (.inl ((hV₀ χ).mpr (.inr rfl)))
+  have V₁mem := (hV₁ V).mpr (.inr rfl)
+  have xv : M.MemberSubset V X := fun x h => lowX x (v₁ x h)
+  have χx := lowX χ χ₁
+  have Vx := lowX V V₁mem
+  have wx := xv ω (ZF.v_ordinal_mem_l I Z rV wχ)
+  haveₛ⟨C,F,CW,FW,history,_⟩ := vr_source_l Z rankm regm.isLimitOrdinal χm rV
+  have relW : Vr_d W χ V := ⟨C,F,CW,FW,fun t _ => history t⟩
+  have rr := (rr_rank_mem_l I (ZF.modelsKP Z) dst (v_transitive_l I rankm) χW vW).mpr relW
+  have move := ((rr_rank_truth_l I).mp rr).pull_l I Z hw src.1 dst.1 map
+    (v := Fin.cases V (fun _ : Fin 1 => χ)) (by closedₛ) (by rowₛ)
+  have relX := (rr_rank_mem_l I (ZF.modelsKP Z) src tr χx Vx).mp ((rr_rank_truth_l I).mpr move)
+  have αY := subY α ((ins α).mpr (.inr rfl))
+  haveₛ⟨α₀,αx,entry⟩ := jbij.2 α αY
+  haveₛ⟨f,fi⟩ := yχ
+  have xχ := ZF.exists_compositionInjection Z I jbij.1 fi
+  -- 传递壳的实际秩像给出统一界，直接进入单塔的秩层。
+  have xV := ZF.rk_transitive_mem_l I Z tr cardδ χδ xχ rankδ
+  exact ⟨X,c,RX,d,RW,α₀,j,xv,Vx,relX,xV,tr,src,dst,zj,theory,map,wx,χx,αx,
+    fun x h => fix x (v₁ x h),entry⟩
+
 /-- 从塔高、上方有界 Woodin 序列和同一上方可测基数构造好壳函数。
     ρ 是原序列值域的并，由可测基数的正则性严格界在其下方。
     χ 由塔的 Woodin 性选出。原壳、有限序列空间、闭包函数和俱乐部均在塔高以下。 -/
@@ -115,56 +177,13 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
   haveₛ⟨χ,νχ,χδ,wχ,regχ,strχ⟩ := woodin_inaccessible_above_l I CM hw wd νδ
   haveₛ⟨V,rV⟩ := ZF.v_exists_l I Z regχ.isCardinal.1
   have χm := meas.1.1.transitive δ (meas.1.1.transitive κ κm δ δκ) χ χδ
-  have χW := ZF.v_ordinal_mem_l I Z rankm χm
-  have αW := ZF.v_ordinal_mem_l I Z rankm αm
-  haveₛ low := ZF.v_mono_l via [Z, meas.1.1.transitive.memberSubset χm]
-  haveₛ⟨f,bij⟩ := ZFC.inaccessible_enumeration_l via [rV]
-  obtainₛ g, inv, _ := ⟪invₛ(f)⟫
-  have inf : M.IsInfiniteCardinal I ω χ := ⟨regχ.isCardinal,
-    ZF.exists_inclusionInjection Z I (regχ.isCardinal.1.transitive.memberSubset wχ)⟩
-  letₛ A := ⟪((V ∪ {χ} as V₀) ∪ {V} as V₁) ∪ {α}⟫ with ins
-  have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
-    (ZF.infinite_insert_l I Z hw inf ⟨g,inv.1⟩ hV₀) hV₁) ins
-  haveₛ vW := ZF.v_mem_l via [Z, χm]
-  have subset : M.MemberSubset A W := fun x h => ((ins x).mp h).elim
-    (fun h => ((hV₁ x).mp h).elim
-      (fun h => ((hV₀ x).mp h).elim (low x) (fun e => e.symm ▸ χW)) (fun e => e.symm ▸ vW))
-    (fun e => e.symm ▸ αW)
-  haveₛ⟨d,RW,dst,theory⟩ := zc_inaccessible_l via [wm]
-  haveₛ⟨Y,dY,RY,sy,subY,yχ,elem⟩ := selem_hull_bound_l via [dst.1]
-  haveₛ⟨X,F,j,c,RX,tr,iso,jbij,read,src,map⟩ := selem_collapse_l Z hw (v_transitive_l I rankm) dst sy elem
-  have zj := theory.pull_l Z hw src.1 map
-  have trans₀ : M.TransitiveSet V₀ := fun a ha b hb => (hV₀ b).mpr (.inl
-    (((hV₀ a).mp ha).elim (fun h => v_transitive_l I rV a h b hb)
-      (fun e => ZF.v_ordinal_mem_l I Z rV (e ▸ hb))))
-  have trans : M.TransitiveSet V₁ := fun a ha b hb => (hV₁ b).mpr (.inl
-    (((hV₁ a).mp ha).elim (fun h => trans₀ a h b hb) (fun e => (hV₀ b).mpr (.inl (e ▸ hb)))))
-  have ⟨lowX,fix⟩ := mem_embedding_fixed_l Z tr jbij.1
-    (fun a b x y ax by₀ => (iso.member x y a b ((read x a).mp ax) ((read y b).mp by₀)).symm)
-    trans (fun x hx => (jbij.2 x (subY x ((ins x).mpr (.inl hx)))).imp fun _ h => h.2)
-  have v₁ x (hx : M.mem x V) := (hV₁ x).mpr (.inl ((hV₀ x).mpr (.inl hx)))
-  have χ₁ := (hV₁ χ).mpr (.inl ((hV₀ χ).mpr (.inr rfl)))
-  have V₁mem := (hV₁ V).mpr (.inr rfl)
-  have xv : M.MemberSubset V X := fun x h => lowX x (v₁ x h)
-  have χx := lowX χ χ₁
-  have Vx := lowX V V₁mem
-  have wx := xv ω (ZF.v_ordinal_mem_l I Z rV wχ)
-  haveₛ⟨C,F,CW,FW,history,_⟩ := vr_source_l Z rankm regm.isLimitOrdinal χm rV
-  have relW : Vr_d W χ V := ⟨C,F,CW,FW,fun t _ => history t⟩
-  have rr := (rr_rank_mem_l I (ZF.modelsKP Z) dst (v_transitive_l I rankm) χW vW).mpr relW
-  have move := ((rr_rank_truth_l I).mp rr).pull_l I Z hw src.1 dst.1 map
-    (v := Fin.cases V (fun _ : Fin 1 => χ)) (by closedₛ) (by rowₛ)
-  have relX := (rr_rank_mem_l I (ZF.modelsKP Z) src tr χx Vx).mp ((rr_rank_truth_l I).mpr move)
-  have αY := subY α ((ins α).mpr (.inr rfl))
-  haveₛ⟨α₀,αx,entry⟩ := jbij.2 α αY
-  haveₛ⟨f,fi⟩ := yχ
-  have xχ := ZF.exists_compositionInjection Z I jbij.1 fi
-  -- 传递壳的实际秩像给出统一界，直接进入单塔的秩层。
-  have xV := ZF.rk_transitive_mem_l I Z tr regδ.isCardinal χδ xχ rankδ
+  obtain ⟨X,c,RX,d,RW,α₀,j,xv,Vx,relX,xV,tr,src,dst,zj,theory,map,wx,χx,αx,fix,entry⟩ :=
+    ct_parameter_hull_l CM hw wχ regχ strχ rV regδ.isCardinal rankδ χδ χm regm strm rankm
+      (ZF.v_ordinal_mem_l I Z rankm αm)
   have b : Cr_good_budget_d Z ω η B.val S.val L o κ P R δ Vδ χ V X c RX α₀ ρ m W d RW α U K j :=
     ⟨hw,seq,fn,empty,row,lim,bound,below,meas,rankm,κa,αm,wa,regα,strα,rU,B.property,S.property,prod,rK,
       pK,sK,δκ,wd,rankδ,xV,carrier,order,χδ,wχ,regχ,strχ,rV,xv,tr,src,dst,zj,theory,map,wx,χx,αx,
-      fun x h => fix x (v₁ x h),entry⟩
+      fix,entry⟩
   haveₛ⟨A,D,T,f,C,ba,sharp,space,ff,club,avoid,good⟩ := (b.club_l CM acc).points_l CM hw src ⟨wx,χx,αx⟩
   -- 函数图界在 T×X 中，俱乐部界在 X 的幂集中。
   have wV := v_transitive_l I rankδ X xV ω wx

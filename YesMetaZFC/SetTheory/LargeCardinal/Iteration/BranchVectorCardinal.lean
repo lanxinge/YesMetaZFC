@@ -35,14 +35,12 @@ private theoremₛ it_comp_inj_l {A B C f g h}
     M.IsSetInjectionFromTo I h A C := by
   chaseₛ [spec]
 
-/-- 根高度可取 `Hartogs(𝒫(κ))`。κ 先覆盖给定的全部根参数以及枝集的编号长度。 -/
-theoremₛ it_vector_rank_cover_l (CM : M.Models ZFC) {ω τ D}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal τ) (tD : M.mem τ D) :
-    ∃ κ P μ η W, M.IsInfiniteCardinal I ω κ ∧ M.mem τ κ ∧ M.IsPowerSetOf P κ ∧
+/-- 根高度取幂集基数的 Hartogs 数。保留给定的正则 κ，便于在更高的不可达层内使用。 -/
+theoremₛ it_vector_rank_cover_l (CM : M.Models ZFC) {ω κ}
+    (hw : M.IsOmega ω) (kreg : M.IsRegularCardinal I κ) (wκ : M.mem ω κ) :
+    ∃ P μ η W, M.IsInfiniteCardinal I ω κ ∧ M.IsPowerSetOf P κ ∧
       M.IsInfiniteCardinal I ω μ ∧ M.IsCardinalOf I μ P ∧ M.IsHartogsNumber I η μ ∧
-      M.IsRegularCardinal I η ∧ M.mem ω η ∧ V_d I η W ∧ M.mem D W := by
-  haveₛ⟨κ,U,kreg,wκ,rU,du⟩ := ZFC.v_regular_cover_l I CM hw D
-  haveₛ τκ := ZF.v_ordinal_height_l via [v_transitive_l I rU D du τ tD]
+      M.IsRegularCardinal I η ∧ M.mem ω η ∧ V_d I η W ∧ M.mem κ η := by
   letₛ P := ⟪𝒫(κ)⟫ with pow
   obtain ⟨μ,card⟩ := ZFC.cardinal_rep_l I CM P
   letₛ a := ⟪κ ↪ P⟫ using I via (fun x hx =>
@@ -57,8 +55,7 @@ theoremₛ it_vector_rank_cover_l (CM : M.Models ZFC) {ω τ D}
   have kη := (hη.2 κ kreg.isCardinal.1).mpr ⟨c,ci⟩
   haveₛ reg := ZFC.hartogs_regular_l via []
   haveₛ⟨W,rank⟩ := ZF.v_exists_l I Z hη.1
-  exact_pack ⟨κ,P,μ,η,W,kinf,τκ,pow,inf,card,hη,reg,hη.1.transitive κ kη ω wκ,rank,
-    ZF.v_mono_l I Z rU rank (hη.1.transitive.memberSubset kη) D du⟩
+  exact_pack ⟨P,μ,η,W,kinf,pow,inf,card,hη,reg,hη.1.transitive κ kη ω wκ,rank,kη⟩
 
 /-- 将局部函数通过值编码补到固定域。默认值与原值是否碰撞由调用处检查。 -/
 private theoremₛ it_vpad_l {B P e o D f γ β}

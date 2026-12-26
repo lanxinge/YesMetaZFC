@@ -590,7 +590,7 @@ theoremₛ pval_pull_l (hZF) .. (hB hA hJ hL) :
     balance [lift_step_l I hZF, ih, lift_cont_l, hf.1] via [(pval_succ_l I hZF hB.1 hn hm).mp hV]
 
 set_predicate Ppull_d / ppull_m (ω A E X L f n c e) in M using I :=
-  ⟪∃ g, Iv_d(ω, X, L, f, n, g) ∧ Bpull_d(ω, A, E, g, c, e)⟫
+  ⟪∃ g, Iv_d(ω, X, L, f, n, g) ∧ Bpull_d(ω, A, A, E, g, c, e)⟫
 
 theoremₛ ppull_unique_l (hZF) {ω A E X L f n c d e} (hω : M.IsOmega ω)
     (hL : M.IsSetFunction I L) (h : Ppull_d I ω A E X L f n c d) (k : Ppull_d I ω A E X L f n c e) : d = e := by
@@ -693,7 +693,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 theoremₛ aw_step_l (hZF : M.Models ZF) {ω A B J n m H w} (hB : Baire_d I ω B)
-    (hJ : Npair_d I ω J) (hcc : Fcc_d I B H) (hH : Bfam_d I ω A A H)
+    (hJ : Npair_d I ω J) (hcc : Fcc_d I B H) (hH : Bfam_d I ω ω A A H)
     (hn : M.mem n ω) (hm : M.SuccessorOf m n) (hw : M.mem w B) (b : Bool) :
     Aw_d I (!b) ω A B J m H w ↔ ∃ Y p, M.mem Y B ∧ M.mem p B ∧ Rp_d I J w Y p ∧ ¬ Aw_d I b ω A B J n H p := by
   classical
@@ -775,12 +775,12 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theoremₛ array_base_l (hZF : M.Models ZF) {ω A B J H z} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
-    (hH : Bfam_d I ω A A H) (hz : ∀ x, ¬ M.mem x z) (b : Bool) :
+    (hH : Bfam_d I ω ω A A H) (hz : ∀ x, ¬ M.mem x z) (b : Bool) :
     ∃ c, Bcode_d I ω A A c ∧ ∀ w, M.mem w B → (Bsat_d I ω A A c w ↔ Aw_d I b ω A B J z H w) := by
   haveₛ⟨E, he⟩ := ha
   haveₛ⟨D, _, hD⟩ := family_domain_l I hZF (fun i c hc => (hH.2 i c hc).1)
   obtainₛ C, hC, G, hg, eg := ⟪i ∈ D ↦ d |
-    ∃ c f, ⟨i, c⟩[_] ∈ H ∧ Rmap_d(B, J, i, f) ∧ Bpull_d(ω, A, E, f, c, d)⟫ using I
+    ∃ c f, ⟨i, c⟩[_] ∈ H ∧ Rmap_d(B, J, i, f) ∧ Bpull_d(ω, A, A, E, f, c, d)⟫ using I
   case total =>
     intro i hi
     obtainₛ c from (hD i).mp hi
@@ -792,8 +792,8 @@ theoremₛ array_base_l (hZF : M.Models ZF) {ω A B J H z} (hB : Baire_d I ω B)
     haveₛ⟨c', f', hc', hf', he'⟩ := he'
     exact bpull_unique_l I hZF.1 hd (hH.1.2 i c' c hc' hc ▸ rmap_unique_l I hZF.1 hf' hf ▸ he')
   have data i d (hd : M.PairMember I i d G) : ∃ c f, M.PairMember I i c H ∧
-      Rmap_d I B J i f ∧ Bpull_d I ω A E f c d := ((eg i d).mp hd).2
-  have fam : Bfam_d I ω A A G := by
+      Rmap_d I B J i f ∧ Bpull_d I ω A A E f c d := ((eg i d).mp hd).2
+  have fam : Bfam_d I ω ω A A G := by
     refine ⟨hg.1, fun i d hd => ?_⟩
     haveₛ⟨c, f, hc, _, hcd⟩ := data i d hd
     haveₛ⟨e, he', hec⟩ := bpull_exists_l I hZF (f := f) hB.1 hA he (hH.2 i c hc).2

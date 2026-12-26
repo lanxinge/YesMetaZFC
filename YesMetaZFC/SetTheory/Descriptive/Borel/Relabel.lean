@@ -184,7 +184,7 @@ theoremₛ bsem_union_l .. (hv ha) (hn : ¬ M.mem a N) (hf : ¬ ∃ s, M.PairMem
 
 end YesMetaZFC.SetTheory.Descriptive
 
-/-! ## 可数码族的内部子树拼接
+/-! ## 任意指标字母表的内部子树拼接
 
 码族由以内部自然数为指标的部分函数图给出。每棵子树的地址加上指标作首项，
 新根单独加入；节点、补标记和叶标签均由原公式分离形成实际集合。
@@ -194,15 +194,15 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-set_predicate Bfam_d / bfam_m (ω A S H) in M using I :=
-  ⟪Formula.satisfies_isFunction_iff(H) ∧ (∀ i c, Formula.satisfies_orderedPairMem_iff(i, c, H) → i ∈ ω ∧
+set_predicate Bfam_d / bfam_m (ω Γ A S H) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(H) ∧ (∀ i c, Formula.satisfies_orderedPairMem_iff(i, c, H) → i ∈ Γ ∧
     Bcode_d(ω, A, S, c))⟫
 
 set_predicate Bsub_d / bsub_m (H i T R N F) in M using I :=
   ⟪∃ c, Formula.satisfies_orderedPairMem_iff(i, c, H) ∧ Bpack_d(c, T, R, N, F)⟫
 
-theoremₛ bsub_valid_l {ω A S H i T R N F} (hH : Bfam_d I ω A S H) (h : Bsub_d I H i T R N F) :
-    M.mem i ω ∧ Btree_d I ω A S T R N F := by
+theoremₛ bsub_valid_l {ω Γ A S H i T R N F} (hH : Bfam_d I ω Γ A S H) (h : Bsub_d I H i T R N F) :
+    M.mem i Γ ∧ Btree_d I ω A S T R N F := by
   haveₛ⟨c, hi, hp⟩ := h
   haveₛ⟨hiω, T', R', N', F', hp', hc⟩ := hH.2 i c hi
   haveₛ⟨rfl, rfl, rfl, rfl⟩ := bpack_unique_l I hp hp'
@@ -218,8 +218,8 @@ theoremₛ bsub_unique_l {H i T R N F T' R' N' F'} (hH : M.IsSetFunction I H)
 set_predicate Bshift_d / bshift_m (z H t s N F) in M using I :=
   ⟪∃ i T R, Bsub_d(H, i, T, R, N, F) ∧ s ∈ T ∧ cons_sat_l(z, i, s, t)⟫
 
-theoremₛ bshift_type_l (hZF : M.Models ZF) {ω A S z H t s N F} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hz : ∀ p, ¬ M.mem p z) (hH : Bfam_d I ω A S H)
+theoremₛ bshift_type_l (hZF : M.Models ZF) {ω Γ A S z H t s N F} (hω : M.IsOmega ω)
+    (hA : Fseq_space_d I ω Γ A) (hz : ∀ p, ¬ M.mem p z) (hH : Bfam_d I ω Γ A S H)
     (h : Bshift_d I z H t s N F) : M.mem t A ∧ t ≠ z := by
   haveₛ⟨i, T, R, hc, hs, ht⟩ := h
   haveₛ⟨hi, hc⟩ := bsub_valid_l I hH hc
@@ -227,7 +227,7 @@ theoremₛ bshift_type_l (hZF : M.Models ZF) {ω A S z H t s N F} (hω : M.IsOme
   haveₛ⟨k, hk, _, ht'⟩ := cons_type_l via []
   exact ⟨(hA t).mpr ⟨k, hk, ht'⟩, cons_ne_empty_l I hz ht⟩
 
-theoremₛ bshift_unique_l (hZF) {ω A S z H t s N F s' N' F'} (hω hA hz) (hH : Bfam_d I ω A S H)
+theoremₛ bshift_unique_l (hZF) {ω Γ A S z H t s N F s' N' F'} (hω hA hz) (hH : Bfam_d I ω Γ A S H)
     (h) (k : Bshift_d I z H t s' N' F') : s = s' ∧ N = N' ∧ F = F' := by
   haveₛ⟨i, T, R, hc, hs, ht⟩ := h
   haveₛ⟨j, T', R', hc', hs', ht'⟩ := k
@@ -252,8 +252,8 @@ structure Bgraft_d (ω z H E T R N F : M.Domain) : Prop where
   labels : ∀ t v, M.PairMember I t v F ↔ Glab_d I z H t v
 
 /-- 拼接集合的实际存在性，尚不预先假设新树良基。 -/
-theoremₛ bgraft_exists_l (hZF) {ω A S z H} (hω hA hz) (hzω : M.mem z ω)
-    (hH : Bfam_d I ω A S H) (E : M.Domain) : ∃ T R N F, Bgraft_d I ω z H E T R N F := by
+theoremₛ bgraft_exists_l (hZF) {ω Γ A S z H} (hω hA hz) (hzω : M.mem z ω)
+    (hH : Bfam_d I ω Γ A S H) (E : M.Domain) : ∃ T R N F, Bgraft_d I ω z H E T R N F := by
   let ρ : Env M 3 := ((⟨fun _ => z, fun _ => z⟩ : Env M 1).push H).push E
   let θ : BinarySchema 3 := { code := closedₛ glab_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 1) .newest }
   have typed t : Gnode_d I z H t → M.mem t A := fun h => h.elim
@@ -287,9 +287,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theoremₛ bgraft_tree_l (hZF : M.Models ZF) {ω A S z H E T R N F} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)
-    (hH : Bfam_d I ω A S H) (hG : Bgraft_d I ω z H E T R N F) : Tree_d A T := by
+theoremₛ bgraft_tree_l (hZF : M.Models ZF) {ω Γ A S z H E T R N F} (hω : M.IsOmega ω)
+    (hA : Fseq_space_d I ω Γ A) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)
+    (hH : Bfam_d I ω Γ A S H) (hG : Bgraft_d I ω z H E T R N F) : Tree_d A T := by
   have hzA := (hA z).mpr ⟨z, hzω, ds_empty_fun_l I hz⟩
   constructor
   · intro t ht
@@ -307,12 +307,12 @@ theoremₛ bgraft_tree_l (hZF : M.Models ZF) {ω A S z H E T R N F} (hω : M.IsO
         have hrU := (bsub_valid_l I hH hc).2.tree.2 s hs r hr hrs
         exact Or.inr ⟨r, Q, G, i, U, V, hc, hrU, hu⟩
 
-theoremₛ bsub_root_l (hE : Extensional M) {ω A S z H i T R N F}
+theoremₛ bsub_root_l (hE : Extensional M) {ω Γ A S z H i T R N F}
     (hz hH) (hc : Bsub_d I H i T R N F) : M.mem z T := by
   haveₛ⟨e, he, het⟩ := (bsub_valid_l I hH hc).2.root
   exact hE.eq_of_same_members e z (fun p => iff_of_false (he p) (hz p)) ▸ het
 
-theoremₛ bgraft_child_l (hZF) {ω A S z H E T R N F i U V Q G s t}
+theoremₛ bgraft_child_l (hZF) {ω Γ A S z H E T R N F i U V Q G s t}
     (hω hA hz hH hG)
     (hc : Bsub_d I H i U V Q G) (hs : M.mem s U) (ht : Cons_d I z i s t) (v : M.Domain) :
     Rd_entry_d v t R ↔ ∃ r, M.mem r U ∧ Cons_d I z i r v ∧ Rd_entry_d r s V := by
@@ -355,7 +355,7 @@ theoremₛ bgraft_root_child_l (hZF) ..
     exact (hG.edges.2 z v).mpr ⟨hzT, hvT,
       (fillₛ cons_root_l via [hU.tree.1 z hzU]).mpr rfl⟩
 
-theoremₛ bgraft_negs_l (hZF) {ω A S z H E T R N F t s Q G}
+theoremₛ bgraft_negs_l (hZF) {ω Γ A S z H E T R N F t s Q G}
     (hω hA hz hH hG)
     (h : Bshift_d I z H t s Q G) : M.mem t N ↔ M.mem s Q := by
   refine (hG.negs t).trans ⟨?_, fun hs => Or.inr ⟨s, Q, G, h, hs⟩⟩
@@ -395,9 +395,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theoremₛ bgraft_wf_l (hZF : M.Models ZF) {ω A S z H E T R N F}
-    (hω : M.IsOmega ω) (hA : Fseq_space_d I ω ω A) (hz : ∀ p, ¬ M.mem p z)
-    (hH : Bfam_d I ω A S H) (hG : Bgraft_d I ω z H E T R N F) : Wf_rel_d T R := by
+theoremₛ bgraft_wf_l (hZF : M.Models ZF) {ω Γ A S z H E T R N F}
+    (hω : M.IsOmega ω) (hA : Fseq_space_d I ω Γ A) (hz : ∀ p, ¬ M.mem p z)
+    (hH : Bfam_d I ω Γ A S H) (hG : Bgraft_d I ω z H E T R N F) : Wf_rel_d T R := by
   classical
   intro Y hY hn
   by_cases h : ∃ t, M.mem t Y ∧ t ≠ z
@@ -415,7 +415,7 @@ theoremₛ bgraft_wf_l (hZF : M.Models ZF) {ω A S z H E T R N F}
     have eb : b = z := Classical.byContradiction (fun e => h ⟨b, hb, e⟩)
     exact tree_step_not_empty_l I hz (eb ▸ ((hG.edges.2 a b).mp hr).2.2)
 
-/-- 根取补时只需码族非空且指标唯一；并根允许空族和任意内部可数族。 -/
+/-- 根取补时只需码族非空且指标唯一；并根允许空族和任意内部指标子族。 -/
 theoremₛ bgraft_valid_l (hZF) ..
     (hω hA hz) (hzω : M.mem z ω)
     (hH hG)
@@ -474,9 +474,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theoremₛ bgraft_eval_l (hZF : M.Models ZF) {ω A S z H E T R N F i U V Q G x D W}
-    (hω : M.IsOmega ω) (hA : Fseq_space_d I ω ω A) (hz : ∀ p, ¬ M.mem p z)
-    (hH : Bfam_d I ω A S H) (hG : Bgraft_d I ω z H E T R N F)
+theoremₛ bgraft_eval_l (hZF : M.Models ZF) {ω Γ A S z H E T R N F i U V Q G x D W}
+    (hω : M.IsOmega ω) (hA : Fseq_space_d I ω Γ A) (hz : ∀ p, ¬ M.mem p z)
+    (hH : Bfam_d I ω Γ A S H) (hG : Bgraft_d I ω z H E T R N F)
     (hc : Bsub_d I H i U V Q G) (hD : Bsem_d I T R N F x D) (hW : Bsem_d I U V Q G x W) :
     ∀ s, M.mem s U → ∀ t, Cons_d I z i s t → (M.mem t D ↔ M.mem s W) := by
   haveₛ⟨hi, hU⟩ := bsub_valid_l I hH hc
@@ -545,7 +545,7 @@ theoremₛ bgraft_value_l (hZF) ..
 
 end YesMetaZFC.SetTheory.Descriptive
 
-/-! ## Borel 码的补与内部可数并
+/-! ## Borel 码的补与内部指标并
 
 拼接关系有实际原公式且输出唯一，可直接用于替代、函数图构造与相对化。
 补通过一棵子树及一个补根构造；可数并接受任意内部自然数部分指标族，允许空族。
@@ -583,9 +583,9 @@ theoremₛ bjoin_unique_l (hE) {ω z H E c d}
   subst Q
   balance [bpack_ext_l]
 
-theoremₛ bjoin_exists_l (hZF : M.Models ZF) {ω A S z H E}
-    (hω : M.IsOmega ω) (hA : Fseq_space_d I ω ω A) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)
-    (hH : Bfam_d I ω A S H)
+theoremₛ bjoin_exists_l (hZF : M.Models ZF) {ω Γ A S z H E}
+    (hω : M.IsOmega ω) (hA : Fseq_space_d I ω Γ A) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)
+    (hH : Bfam_d I ω Γ A S H)
     (hE : M.mem z E → ∃ i c, M.PairMember I i c H ∧ ∀ j d, M.PairMember I j d H → j = i) :
     ∃ c, Bjoin_d I ω z H E c ∧ Bcode_d I ω A S c ∧ ∀ x,
       Bsat_d I ω A S c x ↔
@@ -598,7 +598,7 @@ theoremₛ bjoin_exists_l (hZF : M.Models ZF) {ω A S z H E}
   haveₛ⟨D, hD, _⟩ := bsem_exists_unique_l I hZF hc.wf N F x
   exact (fillₛ bsat_root_l via []).trans (fillₛ bgraft_value_l via [])
 
-/-- 内部部分可数码族的并；码族为空时得到空集码。 -/
+/-- 内部部分码族的并；码族为空时得到空集码。 -/
 theoremₛ bcode_union_l (hZF) .. (hω hA hH) :
     ∃ c, Bcode_d I ω A S c ∧ ∀ x,
       Bsat_d I ω A S c x ↔ ∃ i d, M.PairMember I i d H ∧ Bsat_d I ω A S d x := by
@@ -606,22 +606,22 @@ theoremₛ bcode_union_l (hZF) .. (hω hA hH) :
   haveₛ⟨c, _, hc, hv⟩ := bjoin_exists_l I hZF hω hA hz hzω hH (E := z) (fun h => (hz z h).elim)
   exact ⟨c, hc, fun x => by simpa only [hz z, false_and, not_false_eq_true, true_and, false_or] using hv x⟩
 
-theoremₛ bcode_empty_l (hZF) {ω A S} (hω hA) : ∃ c, Bcode_d I ω A S c ∧ ∀ x, ¬ Bsat_d I ω A S c x := by
+theoremₛ bcode_empty_l (hZF) {ω A S} (hω) (hA : Fseq_space_d I ω ω A) : ∃ c, Bcode_d I ω A S c ∧ ∀ x, ¬ Bsat_d I ω A S c x := by
   letₛ z := ⟪∅[M]⟫
-  have hf : Bfam_d I ω A S z := ⟨(ds_empty_fun_l I (X := ω) hz).1,
+  have hf : Bfam_d I ω ω A S z := ⟨(ds_empty_fun_l I (X := ω) hz).1,
     fun _ _ ⟨p, _, hp⟩ => (hz p hp).elim⟩
   haveₛ⟨c, hc, hv⟩ := bcode_union_l I hZF hω hA hf
   exact ⟨c, hc, fun x hx => ((hv x).mp hx).elim fun _ h => h.elim fun _ h =>
     h.1.elim fun p hp => hz p hp.2⟩
 
 /-- 一元补码；集合解释时自动成为所选空间中的相对补。 -/
-theoremₛ bcode_compl_l (hZF) {ω A S c} (hω hA) (hc : Bcode_d I ω A S c) :
+theoremₛ bcode_compl_l (hZF) {ω A S c} (hω) (hA : Fseq_space_d I ω ω A) (hc : Bcode_d I ω A S c) :
     ∃ d, Bcode_d I ω A S d ∧ ∀ x, Bsat_d I ω A S d x ↔ ¬ Bsat_d I ω A S c x := by
   haveₛ⟨z, hz, hzω⟩ := hω.1.1
   letₛ J := ⟪{z}⟫
   letₛ C := ⟪{c}⟫
   obtainₛ H, hH, he := ⟪J ↦ c⟫ using I via ((hC c).mpr rfl)
-  have hH' : Bfam_d I ω A S H := ⟨hH.1, fun i d hd => by
+  have hH' : Bfam_d I ω ω A S H := ⟨hH.1, fun i d hd => by
     haveₛ⟨hi, ed⟩ := (he i d).mp hd
     balance [ed.symm]⟩
   have hsingle : M.mem z J → ∃ i d, M.PairMember I i d H ∧ ∀ j q, M.PairMember I j q H → j = i :=
@@ -659,8 +659,8 @@ theoremₛ bneg_unique_l (hE : Extensional M) {ω c d e} (h : Bneg_d I ω c d) (
   subst H'
   balance [bjoin_unique_l]
 
-theoremₛ bneg_exists_l (hZF : M.Models ZF) {ω A S c} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hc : Bcode_d I ω A S c) :
+theoremₛ bneg_exists_l (hZF : M.Models ZF) {ω Γ A S c} (hω : M.IsOmega ω)
+    (hA : Fseq_space_d I ω Γ A) (inc : M.MemberSubset ω Γ) (hc : Bcode_d I ω A S c) :
     ∃ d, Bneg_d I ω c d ∧ Bcode_d I ω A S d ∧ ∀ x, Bsat_d I ω A S d x ↔ ¬ Bsat_d I ω A S c x := by
   haveₛ⟨z, hz, hzω⟩ := hω.1.1
   obtainₛ E, he := ⟪{z}⟫
@@ -669,9 +669,9 @@ theoremₛ bneg_exists_l (hZF : M.Models ZF) {ω A S c} (hω : M.IsOmega ω)
   have pair i d : M.PairMember I i d H ↔ i = z ∧ d = c :=
     ⟨fun ⟨q, hq, hqH⟩ => I.injective ((hh q).mp hqH ▸ hq) hp,
       fun ⟨rfl, rfl⟩ => ⟨p, hp, (hh p).mpr rfl⟩⟩
-  have fam : Bfam_d I ω A S H := ⟨⟨fun q hq => ⟨z, c, ((hh q).mp hq).symm ▸ hp⟩,
+  have fam : Bfam_d I ω Γ A S H := ⟨⟨fun q hq => ⟨z, c, ((hh q).mp hq).symm ▸ hp⟩,
     fun i d e hd he => ((pair i d).mp hd).2.trans ((pair i e).mp he).2.symm⟩,
-    fun i d hd => ⟨((pair i d).mp hd).1.symm ▸ hzω, ((pair i d).mp hd).2.symm ▸ hc⟩⟩
+    fun i d hd => ⟨((pair i d).mp hd).1.symm ▸ inc _ hzω, ((pair i d).mp hd).2.symm ▸ hc⟩⟩
   haveₛ⟨d, hd, hc', hv⟩ := bjoin_exists_l I hZF hω hA hz hzω fam
     (E := E) (fun _ => ⟨z, c, (pair z c).mpr ⟨rfl, rfl⟩, fun j d h => ((pair j d).mp h).1⟩)
   refine ⟨d, ⟨z, E, H, p, hz, he, hp, hh, hd⟩, hc', fun x => ?_⟩
@@ -710,7 +710,7 @@ theoremₛ bcode_union_two_l (hZF : M.Models ZF) {ω A S c d} (hω : M.IsOmega �
     · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
       · exact ⟨p, hp, (hH p).mpr (Or.inl rfl)⟩
       · exact ⟨q, hq, (hH q).mpr (Or.inr rfl)⟩
-  have family : Bfam_d I ω A S H := by
+  have family : Bfam_d I ω ω A S H := by
     refine ⟨⟨fun r hr => ((hH r).mp hr).elim (fun e => ⟨z, c, e.symm ▸ hp⟩) (fun e => ⟨o, d, e.symm ▸ hq⟩), ?_⟩, ?_⟩
     · intro i a b ha hb
       rcases (pair i a).mp ha with ha | ha <;> rcases (pair i b).mp hb with hb | hb

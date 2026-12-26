@@ -71,11 +71,11 @@ local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 variable (hw : M.IsOmega ω) (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cx : Rd_closed_d X) (cy : Rd_closed_d Y)
-    (map : Spred_s0map_d I c R e S j sx.1 sy.1)
+    (map : Ra_delta_map_d k X Y j)
 include Z hw sx sy tx ty cx cy map
 
 /-- 只要能在一个非空界处传递任意参数的一级真表，
-有界初等图就能双向读取所有一级存在式。 -/
+纯集合语言的有界初等图就能双向读取带谓词的一级存在式。 -/
 theoremₛ Rth_lift_d.first_l (ht : Ra_height_d θ X)
     (zero : Num_d 0 n) (lev : Rth_level_d k ω c X θ n D ρ)
     (dst : Rth_level_d k ω e Y β n E τ)
@@ -83,24 +83,24 @@ theoremₛ Rth_lift_d.first_l (ht : Ra_height_d θ X)
     (ot : M.IsOrdinal θ) :
     Spred_s1map_d I c R e S j sx.1 sy.1 := by
   have fn := map.inject.1
-  have delta : Ra_delta_map_d k X Y j := ⟨map.inject,fun {_ _} d h => map.base_l I k sx sy tx ty d h⟩
   haveₛ⟨ax,oa⟩ := (ht _).mp (lev.unfold_l.2.1.sub_l ot _ ar)
   have xx := tx _ ax _ xa
   chaseₛ [fn] at a as ⟨b,by',ab⟩
   chaseₛ [fn] at x as ⟨y,_,xy⟩
-  have ob := (map.ordinal_l k sx sy tx ty ab).mp oa
-  have yb := (map.mem_l k sx sy xy ab).mp xa
+  have ob : M.IsOrdinal b := by
+    transferₛ from oa via map.delta using [ab,k,KP.ord0_delta_l] reading KP.ord0_sat_l
+  have yb : M.mem y b := by transferₛ from xa via map.delta using [xy,ab] reading Formula.satisfies_mem_iff
   refine ⟨map.inject,?_⟩
   intro l φ hc pr η ξ val
   haveₛ⟨ψ,s1,cl,read⟩ := rgi_tuple_formula_l Z pr hc
-  haveₛ⟨t,tt,src,out⟩ := delta.column_l Z hw sx sy tx ty cx cy s1 cl
+  haveₛ⟨t,tt,src,out⟩ := map.column_l Z hw sx sy tx ty cx cy s1 cl
     (Φ := Rgi_pack_d sx φ) (Ψ := Rgi_pack_d sy φ) (read sx tx) (read sy ty)
   let v := fun i => (η.bound i).val
   let w := fun i => (ξ.bound i).val
   haveₛ⟨p,tag⟩ := rt_tuple_exists_l k (Fin.cases x v)
   have px := rd_tuple_mem_l k cx tag (Fin.cases xx fun i => (η.bound i).property)
   chaseₛ [fn] at p as ⟨q,_,pq⟩
-  have pair := map.record_l Z sx sy tx ty (w := Fin.cases y w) (Fin.cases xy val) tag pq
+  have pair := map.record_l Z tx (w := Fin.cases y w) (Fin.cases xy val) tag pq
   haveₛ⟨T,U,left,tu,right⟩ := lift.tables_l lev fn ar ab pq
   have one := (src.base_l (lev.zero_l zero) left oa (tx _ ax) (x := x)).trans
     ((and_iff_right xa).trans ((rgi_pack_l sx (fun i => (η.bound i).property) tag).trans
@@ -109,7 +109,7 @@ theoremₛ Rth_lift_d.first_l (ht : Ra_height_d θ X)
     ((and_iff_right yb).trans ((rgi_pack_l sy (fun i => (ξ.bound i).property) pair).trans
       (rs_sat_iff_l sy hc ξ)))
   have bit : Rd_entry_d x t T ↔ Rd_entry_d y t U := by
-    transferₛ via delta.delta using [xy,tt,tu,rd_entry0_delta_l] reading rd_entry0_sat_l
+    transferₛ via map.delta using [xy,tt,tu,rd_entry0_delta_l] reading rd_entry0_sat_l
   exact one.symm.trans (bit.trans two)
 
 end YesMetaZFC.SetTheory.InnerModel

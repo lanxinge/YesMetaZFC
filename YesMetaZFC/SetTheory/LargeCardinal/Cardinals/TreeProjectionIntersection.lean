@@ -62,7 +62,8 @@ private theoremₛ tp_fork_right_map_l {A Γ Λ D B C}
     exact hp
   balance via []
 
-private theoremₛ tp_zip_decode_l {ω Γ Λ D w} (prod : M.IsCartesianProduct I D Γ Λ)
+/-- 把乘积字母表上的同长词分解为两个坐标词。 -/
+theoremₛ tp_zip_decode_l {ω Γ Λ D w} (prod : M.IsCartesianProduct I D Γ Λ)
     (fw : Fn0_d ω D w) :
     ∃ u v, Fn0_d ω Γ u ∧ Fn0_d ω Λ v ∧ Td_zip_d u v w := by
   haveₛ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z prod

@@ -32,7 +32,7 @@ include top
 theoremₛ Eu_quot_d.decreasing_l : M.MemberSubset ρ σ := by
   haveₛ⟨_,_,oa,lx,_⟩ := uq.order
   exact uq.source.ready.2.layer.next_le_l Z uq.source.omega oa lx uq.source.model
-    uq.source.amenable top.height top.prior.row top.layer.theory.unfold_l.2.1
+    top.height top.prior.row top.layer.theory.unfold_l.2.1
 
 include succ
 /-- 末行自身的本级定义足以取得投射层上的统一生成关系。 -/
@@ -51,7 +51,7 @@ theoremₛ Eu_quot_d.span_l (gen : ρ = θ ∨
     obtain rfl := Z.1.eq_of_same_members i m eq
     obtain ⟨rfl,rfl⟩ := line.unique_l Z hw ot stage.layer.theory
     exact stage.layer.wide
-  haveₛ⟨γ,T,lg,lt,height,tx⟩ := top.layer.theory.prefix_l Z hw oa lx ht uq.source.model
+  haveₛ⟨_,γ,T,lg,lt,height,tx⟩ := top.layer.theory.prefix_l Z hw oa lx ht uq.source.model
     uq.source.amenable old high top.layer.wide
   have span : Ru_span_d uq.source.model (.step θ m D σ) T := by
     rcases gen with eq | ⟨p,px,prog⟩

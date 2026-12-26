@@ -32,17 +32,19 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ rth_fetch_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
-    (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R) :
-    ∃ t, M.mem t X ∧ Rth_query_d k ω c X t (Rth_fetch_d X) := by
+/-- 读回查询的固定公式不含程序、赋值或行号常量。 -/
+theoremₛ rth_fetch_formula_l (tr : M.TransitiveSet X) (hs : Spred_d I c X A R) :
+    ∃ φ : Formula 1 2, Pr_sigma1_d φ ∧ φ.FreeClosed ∧
+      ∀ η : Env (smdl_structure_l I (R := R) hs.1.2.1) 2, Formula.satisfies η φ ↔
+        Rth_fetch_d X (η.bound 0).val (η.bound 1).val := by
   let N := smdl_structure_l I (R := R) hs.1.2.1
   let slot (i : Fin 11) : Term 13 := .bound ⟨i.val,by omega⟩
   let φ := rth_final_m (.bound 11) (.bound 12) slot
   have hd : φ.IsDelta0 := rth_final_delta_l ..
   have hc : φ.FreeClosed := by balance [rth_final_m_freeClosed, Eq.refl]
-  refine rth_query_l Z hw tr cl wx hs (φ := rt_exists_m 11 (pr_base_m φ))
-    ((Pr_sigma1_d.bounded (.pure hd)).rt_exists_l (n := 11))
-    ((rt_exists_closed_l _).mpr (pr_base_closed_l _ hc)) ?_
+  refine ⟨rt_exists_m 11 (pr_base_m φ),
+    ((Pr_sigma1_d.bounded (.pure hd)).rt_exists_l (n := 11)),
+    ((rt_exists_closed_l _).mpr (pr_base_closed_l _ hc)),?_⟩
   intro ρ
   have read (v : Fin 11 → N.Domain) :
       Formula.satisfies (rt_push_d ρ 11 v) (pr_base_m φ) ↔
@@ -54,6 +56,12 @@ theoremₛ rth_fetch_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : 
   rw [rt_exists_sat_l]
   exact ⟨fun ⟨v,h⟩ => ⟨_,fun j => (v j).property,(read v).mp h⟩,
     fun ⟨v,h,p⟩ => ⟨fun j => ⟨v j,h j⟩,(read _).mpr p⟩⟩
+
+theoremₛ rth_fetch_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
+    (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R) :
+    ∃ t, M.mem t X ∧ Rth_query_d k ω c X t (Rth_fetch_d X) := by
+  haveₛ⟨φ,pr,hc,read⟩ := rth_fetch_formula_l Z tr hs
+  exact rth_query_l Z hw tr cl wx hs pr hc read
 
 theoremₛ rth_fetch_iff_l (tr)
     (px : M.mem p X) (bx : M.mem b X) (qx : M.mem q X) (tx : M.mem T X)
@@ -74,21 +82,22 @@ theoremₛ rth_fetch_iff_l (tr)
     exact ⟨_,fun j => (v j).property,se_quad_l.mpr tag,se_quad_l.mpr arg,key,hit,write,rb,yes⟩
 
 variable {E : M.Domain}
-/-- 外层只需 κ 处的一张完整表。内层只用 ω 处的表构造正向见证。 -/
-theoremₛ Rth_correct_d.column_l (hw) (ot : M.IsOrdinal θ)
-    (tr cl) (tx : M.MemberSubset θ X)
-    (hs) (kt : M.mem κ θ)
-    (prev : Rth_project_d θ X D ρ) (wr : M.mem ω ρ) (next : Rth_next_d k ω c X θ D ρ G)
-    (full : Rth_full_d X G κ) (good : Rth_correct_d k X R θ E F m t n D)
+def Rth_explain_d (X D ρ p x : M.Domain) : Prop :=
+  ∃ b, M.mem b ρ ∧ ∃ q, M.mem q X ∧ ∃ T, M.mem T X ∧ Rth_at_d D b q T ∧
+    ∃ u, Rd_quad_d u p b q T ∧ Rth_fetch_d X x u
+
+/-- 先取得固定参数，再任意改变输入。只用内层 ω 处的整表。 -/
+theoremₛ Rth_correct_d.explain_l (hw : M.IsOmega ω) (ot : M.IsOrdinal θ)
+    (tr : M.TransitiveSet X) (cl : Rd_closed_d X) (tx : M.MemberSubset θ X)
+    (prev : Rth_project_d θ X D ρ) (wr : M.mem ω ρ) (good : Rth_correct_d k X R θ E F m t n D)
     (fx : M.mem F X) (tc : M.mem t X) (mw : M.mem m ω) (rm : M.mem r m) (rn : M.MemberSubset r n)
     (dw : M.mem δ ω) (space : M.IsFunctionSpace I E δ X) (se : M.mem s E) (ib : M.mem i δ) :
-    ∃ W, M.mem W X ∧ ∀ x, M.mem x W ↔ M.mem x κ ∧
-      ∃ y, Senv_update_d I s i x y ∧ Ssat_d I X R E F m r y := by
+    ∃ p, M.mem p X ∧ ∀ x, M.mem x X → (Rth_explain_d X D ρ p x ↔
+      ∃ y, Senv_update_d I s i x y ∧ Ssat_d I X R E F m r y) := by
   have rt := prev.sub_l ot
   have wt := rt ω wr
   have wx : M.MemberSubset ω X := fun i iw => tx i (ot.transitive ω wt i iw)
   have rx : M.MemberSubset ρ X := fun a ar => tx a (rt _ ar)
-  have kx : M.MemberSubset κ X := fun x xk => tx x (ot.transitive κ kt x xk)
   have rw' := (hw.isOrdinal k).transitive m mw r rm
   have iw := (hw.isOrdinal k).transitive δ dw i ib
   have fn := (space s).mp se
@@ -96,19 +105,16 @@ theoremₛ Rth_correct_d.column_l (hw) (ot : M.IsOrdinal θ)
   haveₛ⟨z,zx,key⟩ := cl.pair_l k fx tc
   haveₛ⟨p,arg⟩ := rd_quad_exists_l k r i s z
   have px := arg.closed_l k cl (wx _ rw') (wx _ iw) sx zx
-  haveₛ⟨v,vx,query⟩ := rth_fetch_query_l via []
-  haveₛ⟨Q,qx,tab⟩ := full p px
-  haveₛ⟨W,wX,cut⟩ := cl.exists_l k .fiber qx vx qx
-  refine ⟨W,wX,fun x => (cut x).trans ((query.next_l cl rx next tab (ot.mem kt) kx).trans
-    (and_congr_right fun xk => ?_))⟩
+  refine ⟨p,px,?_⟩
+  intro x xx
   constructor
   · rintro ⟨b,br,q,qX,T,Tx,hit,u,tag,h⟩
     haveₛ⟨rb,yes,y,_,par,write⟩ := (rth_fetch_iff_l tr px (rx b br) qX Tx tag arg key).mp h
     have up := (se_write_l k fn.1.1).mp write
-    have ye := (space y).mpr (up.function_l I fn ib (kx x xk))
+    have ye := (space y).mpr (up.function_l I fn ib xx)
     exact ⟨y,up,(good r rm rn y ye q qX par b (rt b br) rb T hit).mp yes⟩
   · rintro ⟨y,up,yes⟩
-    haveₛ yf := up.function_l via [kx x xk]
+    haveₛ yf := up.function_l via [xx]
     have yx := rd_finite_seq_mem_l Z hw cl tc dw yf
     haveₛ⟨q,qX,par⟩ := rth_arg_l k cl fx yx tc
     haveₛ⟨T,Tx,hit⟩ := prev.2 ω wr q qX
@@ -116,5 +122,16 @@ theoremₛ Rth_correct_d.column_l (hw) (ot : M.IsOrdinal θ)
     have val := (good r rm rn y ((space y).mpr yf) q qX par ω wt rw' T hit).mpr yes
     exact ⟨ω,wr,q,qX,T,Tx,hit,u,tag,(rth_fetch_iff_l tr px (tx _ wt) qX Tx tag arg key).mpr
       ⟨rw',val,y,yx,par,(se_write_l k fn.1.1).mpr up⟩⟩
+
+/-- 外层有 κ 处的表时，把上述求值取成一个集合。 -/
+theoremₛ rth_fetch_column_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
+    (cl : Rd_closed_d X) (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R)
+    (ok : M.IsOrdinal κ) (kx : M.MemberSubset κ X) (rx : M.MemberSubset ρ X)
+    (next : Rth_next_d k ω c X θ D ρ G) (full : Rth_full_d X G κ) (px : M.mem p X) :
+    ∃ W, M.mem W X ∧ ∀ x, M.mem x W ↔ M.mem x κ ∧ Rth_explain_d X D ρ p x := by
+  haveₛ⟨v,vx,query⟩ := rth_fetch_query_l via []
+  haveₛ⟨Q,qx,tab⟩ := full p px
+  haveₛ⟨W,wX,cut⟩ := cl.exists_l k .fiber qx vx qx
+  exact ⟨W,wX,fun x => (cut x).trans (query.next_l cl rx next tab ok kx)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

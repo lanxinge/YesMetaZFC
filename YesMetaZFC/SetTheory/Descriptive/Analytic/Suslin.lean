@@ -395,7 +395,7 @@ theoremₛ sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega �
     haveₛ⟨v, q, hv, hs, hq, hi, hd⟩ := (hp i d).mp hd
     exact ⟨he.1.output_mem_of_pairMember hi, by balance [bound]⟩)
   have ep i d := (pair i d).trans (hp i d)
-  haveₛ⟨c, hc, hf', cv⟩ := binf_exists_l I hZF hω hA hf
+  haveₛ⟨c, hc, hf', cv⟩ := binf_exists_l I hZF hω hA hf (fun _ h => h)
   refine ⟨c, ⟨H, hf.1.1, ep, hc⟩, hf', fun x => (cv x).trans ⟨?_, ?_⟩⟩
   · intro hall v q d hv hs hq hd
     chaseₛ [he] at v as ⟨i, _, hi⟩

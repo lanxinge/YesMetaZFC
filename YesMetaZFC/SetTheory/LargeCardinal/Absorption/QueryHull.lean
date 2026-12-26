@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.Forcing.Collapse.QueryProgram
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.LarUpload
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.Realization
 import YesMetaZFC.Model.SetTheory.Reflection.ReflectedSeed
@@ -39,7 +40,8 @@ theoremₛ ab_lar_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Sm
     (xt : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω.val)
     (target : Smem_d I cY Y S) (rank : V_d I θ Y) (embed : Smap_d I ω.val c cY X Y j)
     (nativeY : (smdl_structure_l I (R := S) target.1.2.1).Models ZF)
-    {B τ D₀} (top : Ds_baire_top_d I ω.val B τ) (ub : Ub_top_d hZF ω.val B τ D₀)
+    {B D₀} (baire : Baire_d I ω.val B) (sub : M.MemberSubset D₀ B)
+    (ready : Rp_ready_d (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) ω A Q U D)
     (imageD : Rd_entry_d D.val D₀ j)
     (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω)
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) ω A)
@@ -65,7 +67,7 @@ theoremₛ ab_lar_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Sm
   have mn := sm.eq hZF.1 si
   have own : M.mem D.val (v 1) := eX.symm ▸ D.property
   obtain ⟨data,correct⟩ := run.lar_row_l hZF hc test hΩ hωP (cY := C₀) (Y := Y₀) (S := S₀)
-    target rank nativeY yy ss top ub ir vr own (points D.val D.property) image imageD embed.1.1.1
+    target rank nativeY yy ss baire sub ir vr own (points D.val D.property) image imageD embed.1.1.1
   subst c X R
   let N' := smdl_structure_l I (R := v 2) data.model.1.2.1
   have hN := ZFC.models_zf_l (data.theory.native_l I hZF hΩ)
@@ -104,10 +106,13 @@ theoremₛ ab_lar_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Sm
   have selected : Fp_row_d native Subtype.val ω Q U C σ (fun p => M.mem p.val (v 11)) (fp_pair_truth_m φ) x := by
     haveₛ⟨real,H,gH,frozen,rest⟩ := truth
     exact ⟨real,H,gH,fun p hp => (frozen p hp).trans (accepts p hp),rest⟩
-  refine correct σ x ?_ ?_
+  refine correct σ x ?_ ?_ ?_
   · change Rp_lar_d hN ω' A' Q' U' D σ
     rw [ew,ea,eq,eu]
     exact name
+  · change Rp_ready_d hN ω' A' Q' U' D
+    rw [ew,ea,eq,eu]
+    exact ready
   · change Fp_row_d hN (Subtype.val : N'.Domain → M.Domain) ω' Q' U' C' σ
       (fun p => M.mem p.val (v 11)) (fp_pair_truth_m φ) x
     rw [ew,eq,eu,eC]
@@ -115,7 +120,7 @@ theoremₛ ab_lar_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Sm
 
 /-- 带谓词的 8.5。配对名携带同一实数族及其谓词，只有对局参数需要取共同前缀。 -/
 theoremₛ ab_lar_lemma85_l .. (source)
-    (hΩ certificate xt count target rank embed nativeY top ub imageD hw sequence product generic name) :
+    (hΩ certificate xt count target rank embed nativeY baire sub ready imageD hw sequence product generic name) :
     let N := smdl_structure_l I (R := R) source.1.2.1
     let hN := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
     let H : N.Domain → Prop := fun p => M.mem p.val G
@@ -132,20 +137,20 @@ theoremₛ ab_lar_lemma85_l .. (source)
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic).2
   obtain ⟨i,m,C,T,hi,succ,_,stage,finite⟩ := name.row_prefix_l native Subtype.val hw fa product g
     k ground value pair hc real read truth
-  exact ab_lar_prefix_correct_l hZFC source hΩ certificate xt count target rank embed nativeY top ub imageD
+  exact ab_lar_prefix_correct_l hZFC source hΩ certificate xt count target rank embed nativeY baire sub ready imageD
     hw sequence product generic hi succ stage name φ hc x finite
 /-- 正负根直接上传指定的两个实数，参数点由地嵌入读出。 -/
 theoremₛ ab_signed_query_l {c X R cY Y S θ j G x} (source)
-    {ω A Q U D B τ D₀}
-    (hΩ certificate xt count target rank embed nativeY top ub imageD)
+    {ω A Q U D B D₀}
+    (hΩ certificate xt count target rank embed nativeY baire sub ready imageD)
     (hw sequence product generic) (fx : Fn0_d ω.val ω.val x) :
     let N := smdl_structure_l I (R := R) source.1.2.1
     let hN := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
     let H : N.Domain → Prop := fun p => M.mem p.val G
-    ∀ {φ : Formula 1 4}, φ.FreeClosed → ∀ sign a r τ b p,
-      Rp_lar_d hN ω A Q U D r → H b → H p → Qs_force_d (dq_signed_m φ sign) Q U r ω a τ b p →
+    ∀ {φ : Qs_program_l}, φ.Closed → ∀ sign a r τ b p,
+      Rp_lar_d hN ω A Q U D r → H b → H p → Qs_force_d (qs_answer_m φ sign) Q U r ω a τ b p →
       Fn_value_d hN Subtype.val Q U Q ω τ H x →
-      Relative.Lq_signed_d hZF φ sign ω.val D₀ a.val x := by
+      Lq_answer_d hZF φ sign ω.val D₀ a.val x := by
   dsimp only
   intro φ hc sign a r τ b p name hb hp force named
   let N := smdl_structure_l I (R := R) source.1.2.1
@@ -157,9 +162,9 @@ theoremₛ ab_signed_query_l {c X R cY Y S θ j G x} (source)
   have hE := preserves_zf_l O native g
   haveₛ⟨j,y,τy,ground,_,read⟩ := named
   haveₛ⟨Z,rZ⟩ := name_value_l (R := U) (z := Q) (U := H) (name.sym_l native hw product).name
-  have sat := (qs_truth_l native O g (dq_signed_closed_l hc sign) (ω := ω) (a := a) hb j ground rZ τy).mp ⟨p,hp,force⟩
+  have sat := (qs_truth_l native O g (qs_answer_closed_l hc sign) (ω := ω) (a := a) hb j ground rZ τy).mp ⟨p,hp,force⟩
   haveₛ⟨A₁,B₁,pair,realA,_,truth⟩ :=
-    (dq_signed_sat_l (ZF.modelsKP hE) hc sign envₛ[Z, j ω, j a, y]).mp sat
+    (qs_answer_sat_l (ZF.modelsKP hE) hc sign envₛ[Z, j ω, j a, y]).mp sat
   haveₛ⟨j₀,checks,jfull,ji⟩ := check_map_l O native g hb
   have ej : j₀ = j := funext fun t => (gval_check_map_l O native g hb j₀ checks t (j t)).mp (ground t)
   subst j₀
@@ -175,9 +180,9 @@ theoremₛ ab_signed_query_l {c X R cY Y S θ j G x} (source)
   let v : Fin 2 → E.Domain := Fin.cases (j a) (Fin.cases y Fin.elim0)
   have reals : ∀ i, Fn0_d ω.val ω.val (z i) := Fin.cases real (fun _ => fx)
   have reads : ∀ i, Fn_read_d (M := M) Subtype.val j (v i) (z i) := Fin.cases readA (Fin.cases read (fun i => Fin.elim0 i))
-  exact ⟨B,ub.baire,ab_lar_lemma85_l hZFC source hΩ certificate xt count target rank embed nativeY
-    top ub imageD hw sequence product generic name Z A₁ B₁ rZ pair j ground (jp_signed_m φ sign)
-    (jp_signed_closed_l hc sign) z v reals reads truth⟩
+  exact ⟨B,baire,ab_lar_lemma85_l hZFC source hΩ certificate xt count target rank embed nativeY
+    baire sub ready imageD hw sequence product generic name Z A₁ B₁ rZ pair j ground (qs_point_m φ sign)
+    (qs_point_closed_l hc sign) z v reals reads truth⟩
 
 /-! ## 分支坍塌源的原乘积资料及同一固定参数上传
 
@@ -186,7 +191,7 @@ Woodin 序列、全乘积及谓词与实数族的配对名字由返回初等图�
 原秩层作为 8.5 的实际返回目标，给出真实 L(A, ℝ) 中关于同一 a、x 的见证。
 -/
 
-theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
+theoremₛ gh_query_upload_l {φ : Qs_program_l} (hc : φ.Closed) {sign}
     {c X R θ N d H B π j cB RB P' V' G x}
     (source) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω A P V σ a₀ U : (smdl_structure_l I (R := R) source.1.2.1).Domain)
@@ -194,19 +199,20 @@ theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) ω A)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A P V)
     (name : Rp_lar_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A P V U σ)
-    {B₀ τ₀} (top : Ds_baire_top_d I ω.val B₀ τ₀) (ub : Ub_top_d hZF ω.val B₀ τ₀ U.val)
+    {B₀} (baire : Baire_d I ω.val B₀) (sub : M.MemberSubset U.val B₀)
+    (ready : Rp_ready_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A P V U)
     (fa : Fn0_d ω.val ω.val a₀.val) (fx)
     (h : Gh_collapse_d hZF ω.val c X N d P.val V.val H B π j cB RB P' V' G)
     (hwB : M.mem ω.val B) (A' σ' a' τ' b' p' U' : (smdl_structure_l I (R := RB) h.model.1.2.1).Domain)
     (imageA : Rd_entry_d A.val A'.val π) (imageσ : Rd_entry_d σ.val σ'.val π) (imagea : Rd_entry_d a₀.val a'.val π)
     (imageU : Rd_entry_d U.val U'.val π) (hb : M.mem b'.val G) (hp : M.mem p'.val G)
-    (force : Qs_force_d (M := smdl_structure_l I (R := RB) h.model.1.2.1) (dq_signed_m φ sign)
+    (force : Qs_force_d (M := smdl_structure_l I (R := RB) h.model.1.2.1) (qs_answer_m φ sign)
       ⟨P',(h.collapse.function.bound_l h.conditions).2⟩ ⟨V',(h.collapse.function.bound_l h.order).2⟩
       σ' ⟨ω.val,hwB⟩ a' τ' b' p')
     (named : Fn_value_d (ZFC.models_zf_l (h.theory.native_l I hZF hw)) Subtype.val
       ⟨P',(h.collapse.function.bound_l h.conditions).2⟩ ⟨V',(h.collapse.function.bound_l h.order).2⟩
       ⟨P',(h.collapse.function.bound_l h.conditions).2⟩ ⟨ω.val,hwB⟩ τ' (fun p => M.mem p.val G) x) :
-    Relative.Lq_signed_d hZF φ sign ω.val U.val a₀.val x := by
+    Lq_answer_d hZF φ sign ω.val U.val a₀.val x := by
   let L := smdl_structure_l I (R := R) source.1.2.1
   let C := smdl_structure_l I (R := RB) h.model.1.2.1
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
@@ -235,8 +241,12 @@ theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
     transferₛ from name via elem using [gΩ,gA,gP,gV,gU,gσ] reading rp_lar_sat_l
   have same : a'.val = a₀.val := h.embedding.relation_preimage_l hZF hw h.transitive trans h.model source fixedω fixed
     ((h.inverse_entries a₀.val a'.val).mpr imagea) ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1.1,fun _ _ edge => fa.bound_l edge⟩
+  have ready' : Rp_ready_d small Ω A' P₁ V₁ U' := by
+    apply (rp_ready_image_l small native g elem).mpr
+    rw [gΩ,gA,gP,gV,gU]
+    exact ready
   have query := ab_signed_query_l hZFC h.model hw h.theory h.transitive h.countable source rank h.embedding
-    native top ub ((h.inverse_entries U.val U'.val).mpr imageU) hΩ seq' prod' h.generic fx
+    native baire sub ready' ((h.inverse_entries U.val U'.val).mpr imageU) hΩ seq' prod' h.generic fx
     hc sign a' σ' τ' b' p' name' hb hp force named
   exact same ▸ query
 

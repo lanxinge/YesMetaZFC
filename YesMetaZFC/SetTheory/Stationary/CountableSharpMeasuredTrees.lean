@@ -49,7 +49,12 @@ theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
     force,source,truth,coverage⟩ := cr_collapse_trees_l via []
   haveₛ⟨W,c,R,_,start⟩ := source
   have ready := start wdζ wβ βζ
-  haveₛ⟨P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,towers,_⟩ := Cr_generic_source_d.absorption_l CM hw ready
+  obtainₛ P',pow := ⟪𝒫(ω)⟫
+  obtain ⟨τ,card'⟩ := ZFC.cardinal_rep_l I CM P'
+  obtainₛ D',pack := ⟪{W,τ}⟫
+  obtain ⟨_,V,budget,dv⟩ := ic_rank_budget_l Z CM hw pow card' ((pack τ).mpr (Or.inr rfl))
+  have wv := v_transitive_l I budget.rank D' dv W ((pack W).mpr (Or.inl rfl))
+  haveₛ⟨χ,H₂,Y₂,F₂,T₂,S₂,U_t,towers,_⟩ := Cr_generic_source_d.absorption_l CM hw ready budget wv
   have exactness x (fx : Fn0_d ω ω x) := by
     haveₛ⟨p₀,p₁,m₀,m₁⟩ := towers.exactness x fx
     exact And.intro (p₀.symm.trans (truth x fx).1) (And.intro (p₁.symm.trans (truth x fx).2) (And.intro m₀ m₁))

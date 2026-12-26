@@ -6,7 +6,7 @@
 
 - **`lr_model_zf_l`**：仅需背景满足 $\mathrm{ZF}$（无需选择公理或大基数假设），证明 $L(\mathbb{R})$ 满足完整的 $\mathrm{ZF}$ 公理与公理模式，且保留背景模型的全部序数与全部实数（`lr_real_l`）。
 - 在同一背景下，`lar_model_l hZF A` 使用包含 $A$ 和 $B$ 的最小传递集。`lar_model_zf_l` 给出 ZF，`lar_model_empty_eq_l` 在 $A=\varnothing$ 时给出与 `lr_model_l` 的结构等式。
-- `lar_ad_sat_l` 解释带参数的 AD 公式，`lr_ad_axiom_sat_l` 解释原闭句。泛 Baire 条件和大基数假设在[决定性证明](../../LargeCardinal/Determinacy/README.md)中引入。
+- `lar_ad_sat_l` 解释带参数的 AD 公式，`lr_ad_axiom_sat_l` 解释原闭句。`lar_assert_sat_l` 对任意闭句解释相同的相对化，[AD⁺ 证明](../../LargeCardinal/Determinacy/LarPlus.lean) 将它用于 `Axioms.ad_plus`。泛 Baire 条件和大基数假设在[决定性证明](../../LargeCardinal/Determinacy/README.md)中引入。
 
 ---
 
@@ -21,6 +21,10 @@
 | [TruthImage.lean](TruthImage.lean) | 实数集 $\mathbb{R}$ 及其传递闭包种子 $\mathrm{TC}(\{\mathbb{R}\})$ 沿隶属满单射嵌入的保持性质，以及派生相对 Jensen 模型中的有界断言向目标模型的传输。 |
 | [PayoffLayer.lean](PayoffLayer.lean) | 相对内模型 $L(\mathbb{R})$ 中任意博弈收益集 $A \subseteq \omega^\omega$ 所在较低相对 Jensen 层的提取与有界化。 |
 | [LarSeed.lean](LarSeed.lean) | 两参数种子、规范模型、ZF、空谓词特例和并类内部的种子识别 |
+| [LarAssertion.lean](LarAssertion.lean) | `lar_assert_sat_l` 和 `lr_assert_sat_l` 分别给出带参数与无参的相对化语义 |
+| [LarChoice.lean](LarChoice.lean) | 背景满足 ZFC 且 $A\subseteq\mathbb R$ 时，`lar_native_dc_l` 在相对并类中给出完整 DC |
+| [BasisMinimum.lean](BasisMinimum.lean)、[BasisCertificate.lean](BasisCertificate.lean) | 为带实数参数的查询选取最小坏码及其证书 |
+| [DualQuery.lean](DualQuery.lean)、[BasisQuery.lean](BasisQuery.lean) | `bg_dual_l` 将同一最小坏码的成员和非成员判定交给有界矩阵 |
 | [LarParameters.lean](LarParameters.lean) | 在固定种子下，以有限实数参数和序数码呈示相对层元素 |
 | [PayoffImage.lean](PayoffImage.lean) | 在共同的相对 Jensen 层上恢复同一个收益集 |
 | [PayoffModelMinimum.lean](PayoffModelMinimum.lean) | 固定种子、二值实数参数和序数码，呈示 $L(A,\mathbb R)$ 中的博弈收益集，并对固定参数选取唯一最小坏码 |

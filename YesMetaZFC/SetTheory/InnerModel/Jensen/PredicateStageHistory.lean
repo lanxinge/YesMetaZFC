@@ -34,7 +34,7 @@ theoremₛ Rk_prev_d.history_l (ds : M.mem δ σ) :
     ∃ L, M.mem L X ∧ ∀ i x, Rd_entry_d i x F → ∀ η, (M.mem η δ ∨ η = δ) →
       (Rd_entry_d η i L ↔ Rst_seen_d k ω X D σ Φ Ψ η x) := by
   haveₛ⟨V,_,H,vx,tv,dom,dv',_,hx,record⟩ := prior.records_l Z hw oa lx hs cl ht layer
-    name matrix lb lu hu ux dv graph fn ds
+    name matrix lb lu hu ux dv graph fn ((hu _).mp ds).1
   have wx := ux _ dv
   have ow := ux _ ((hu _).mp layer.wide).1
   obtainₛ r,succ := ⟪succₛ(δ)⟫

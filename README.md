@@ -67,15 +67,18 @@ YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学�
 
 ### 4. 大基数、迭代树与 $L(A,\mathbb R)$ 的决定性
 
-[形式推导 `wd_ub_lar_ad_d`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) · [谓词返回与证明大纲](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [大基数模块导览](YesMetaZFC/SetTheory/LargeCardinal/README.md)
+[形式推导 `wd_ub_lar_ad_plus_d`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) · [谓词返回与证明大纲](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [大基数模块导览](YesMetaZFC/SetTheory/LargeCardinal/README.md)
 
-> 在 $\mathrm{ZFC}$ 中，若有严格递增的 $\omega$ 个 Woodin 基数和一个高于它们的可测基数，则对每个泛 Baire 集 $A\in\Gamma^\infty$，都有 $L(A,\mathbb R)\models\mathrm{AD}$。模型论版本 `wd_gamma_lar_ad_l` 允许外部非良基模型。取 $A=\varnothing$ 得到原定理 `wd_lr_ad_l`。
+> 在 $\mathrm{ZFC}$ 中，若有严格递增的 $\omega$ 个 Woodin 基数和一个高于它们的可测基数，则对每个泛 Baire 集 $A\in\Gamma^\infty$，都有 $L(A,\mathbb R)\models\mathrm{AD}^+$。模型论版本 `wd_gamma_lar_ad_plus_l` 允许外部非良基模型。取 $A=\varnothing$ 得 `wd_lr_ad_plus_d`。
 
-证明沿 Neeman 的迭代树与辅助闭博弈路线在模型内部完整展开：
+[单阶段推论](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean) 还给出一个与 $A$ 无关的 Woodin 坐标 $\delta$。只要 $A$ 的一对树在地面上给出互补投影，且 $\operatorname{Col}(\omega,\delta)$ 迫使它们覆盖全部实数，同一结论就成立。
+
+[AD⁺ 的三项条件](YesMetaZFC/SetTheory/Descriptive/Game/ADPlusCriteria.lean) 为实数依赖选择、每个实数集都有 $\infty$-Borel 码，以及非零序数 $\gamma<\Theta$ 上的连续原像博弈决定性。强化沿用[原 AD 证明](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)。
 1. **短扩展器与内部超幂**：从 Woodin 基数导出下方可测基数无界性、有限支撑短扩展器系统、内部约化幂 Łoś 定理及 $\mathrm{ZF}+\mathrm{DC}$ 下直接极限的良基性（`ep_limit_wf_l`、`woodin_extender_l`）。
 2. **迭代树复制与返回定理**：建立跨模型两步复制、完整 $P_n$ 前驱历史，证明可数 nice $\omega$-树向原秩层的初等返回定理（**Neeman Theorem 2.3**，`it_nice_return_l`）与 $\omega_1$-弱可迭代性（**Corollary 2.4**，`it_nice_weakly_iterable_l`）。
 3. **弹性类型、三阶段辅助闭博弈与双树决定性**：在 $V_{\nu+1}$ 内编码 $V_\nu$ 满足关系并证明弹性类型一步伸展（Neeman 3.22–3.23）；将集合字母表闭博弈决定性实例化至七规则类型博弈，导出 $\mathrm{Col}(\omega,\delta)$ 下的双树决定性与胜策秩（`td_determinacy_l`）。
 4. **泛 Baire 谓词与实数吸收**。用滤子空间上的连续读取构造对称名字，在查询树吸收和正规测度尾迭代中识别同一谓词迹 $A\cap\mathbb R^*[H]$。末模型越过测试壳的高度后，胜策经实数编码传回，排除原反例。
+5. **固定收益的 AD⁺ 见证**。按[第二条路线](markdown/LAR_AD_PLUS_BASIS.md)选出带双向查询的反例，为它及其补集分别构造半尺度。将两张比较表与 $A$ 编进同一个参数，在上方模型取得所需的码和胜策，再下传排除反例。
 
 ---
 
@@ -156,7 +159,7 @@ shallowₛ Function.bijective_iff_has_inverse within KP
 | 了解通用模型论底座、Zermelo 树模型、小图模型、布尔值模型与内部满足关系 | [Model/README.md](YesMetaZFC/Model/README.md) · [Internal/README.md](YesMetaZFC/Model/SetTheory/Internal/README.md) |
 | 了解力迫法、CH/AC 独立性、Proper 力迫、超限支撑迭代与非平稳/陡峭理想 | [Forcing/README.md](YesMetaZFC/Model/Forcing/README.md) · [ITERATION.md](YesMetaZFC/Model/Forcing/ITERATION.md) · [Ideal/README.md](YesMetaZFC/SetTheory/Ideal/README.md) |
 | 了解 Jensen $J/L$、`setfn!` DSL、$\mathrm{OD}/\mathrm{HOD}$、力迫比较与 EM 不可分辨集 | [InnerModel/README.md](YesMetaZFC/SetTheory/InnerModel/README.md) · [EM/README.md](YesMetaZFC/Model/SetTheory/EM/README.md) |
-| 了解 Woodin 基数、迭代树与泛 Baire 集 $A$ 的 $L(A,\mathbb R)\models\mathrm{AD}$ | [大基数导览](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [带谓词的证明](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [无参情形](markdown/LR_AD.md) |
+| 了解 Woodin 基数、迭代树与泛 Baire 集 $A$ 的 $L(A,\mathbb R)\models\mathrm{AD}^+$ | [大基数导览](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [带谓词的证明](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [无参情形](markdown/LR_AD.md) |
 | 了解全平稳塔、可数平稳塔、实数 Sharp（$\mathbb{R}^\#$）与 $L(\mathbb{R})$ 测度树生产 | [Stationary/README.md](YesMetaZFC/SetTheory/Stationary/README.md) · [PMAX_REPRESENTATION.md](markdown/PMAX_REPRESENTATION.md) |
 | 了解 Woodin $\mathbb{P}_{\max}$、$\mathrm{MA}_{\omega_1}$ 准备、$L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC}$ 与 $\Pi_2$-最大性 | [PMAX_MAXIMALITY.md](markdown/PMAX_MAXIMALITY.md) · [PMAX_DAG.md](markdown/PMAX_DAG.md) · [PMAX_CLOSURE.md](markdown/PMAX_CLOSURE.md) |
 | 了解 Woodin $\Omega$-逻辑、脱殊复宇宙、Gitman–Hamkins 复宇宙与复复宇宙 | [OmegaLogic/README.md](YesMetaZFC/Model/SetTheory/OmegaLogic/README.md) · [Multiverse/README.md](YesMetaZFC/Model/SetTheory/Multiverse/README.md) |

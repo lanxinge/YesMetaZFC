@@ -4,7 +4,7 @@ import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
-import YesMetaZFC.SetTheory.Descriptive.Game.GameStrategyProjection
+import YesMetaZFC.SetTheory.Descriptive.Game.EvenSchedule
 import YesMetaZFC.SetTheory.Descriptive.Tree.HistoryTree
 import YesMetaZFC.SetTheory.FunctionSpaceAlgebra
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeShift
@@ -191,43 +191,6 @@ noncomputable defₛ Tg_projection_win_d (b : Bool) (ω A Y T S : M.Domain) : Pr
   ∃ F J B W σ, Fseq_space_d I ω A F ∧ M.IsFunctionSpace I B ω A ∧
     (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
     (∀ f, M.mem f W ↔ M.mem f B ∧ ¬ Tg_projection_d hZF ω Y T S f) ∧ Cg_win_d I b ω A F J B W σ
-
-/-! 将固定偶数时序的 `Cg_win_d` 运输回原始 `Gm_win_d`。
-
-`Tg_projection_win_d` 的收益策略已经是 scheduled game 的策略，而
-`Det_d` 使用同一有限历史空间上的未显式命名时序。下面的两步只读取
-`J` 的精确偶数刻画，不引入任何外部 ω 标准性或选择参数。
--/
-
-theoremₛ cg_follows_gm_l {b} {ω J σ f}
-    (turns : ∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) :
-    Cg_follows_d I b ω J σ f ↔ Gm_follows_d I b ω σ f := by
-  constructor
-  · intro h i hi own s hs a ha
-    have turn : (if b then M.mem i J else ¬ M.mem i J) := by
-      cases b with
-      | false =>
-          intro hj
-          exact own ((turns i).mp hj).2
-      | true =>
-          exact (turns i).mpr ⟨hi, own⟩
-    balance [h]
-  · intro h i hi turn s hs a ha
-    have own : Gm_turn_d I b ω i := by
-      cases b with
-      | false =>
-          intro even
-          exact turn ((turns i).mpr ⟨hi, even⟩)
-      | true =>
-          exact (turns i).mp turn |>.2
-    balance [h]
-
-theoremₛ cg_win_gm_l {b} {ω F J B W σ}
-    (turns)
-    (win : Cg_win_d I b ω ω F J B W σ) :
-    Gm_win_d I b ω B F W σ := by
-  exact ⟨by balance [fn0_function_l, win.1] , fun f hf follows => win.2 f hf
-    ((cg_follows_gm_l hZF turns).mpr follows)⟩
 
 theoremₛ Tg_projection_win_d.det_l {b} {ω Y T S}
     (win : Tg_projection_win_d hZF b ω ω Y T S) :

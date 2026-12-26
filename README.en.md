@@ -66,15 +66,18 @@ See the [Inner Model Guide](YesMetaZFC/SetTheory/InnerModel/README.md) and [EM T
 
 ### 4. Large Cardinals, Iteration Trees, and Determinacy in $L(A,\mathbb R)$
 
-[Formal derivation `wd_ub_lar_ad_d`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) · [Proof outline](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [Large cardinals](YesMetaZFC/SetTheory/LargeCardinal/README.md)
+[Formal derivation `wd_ub_lar_ad_plus_d`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) · [Proof outline](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [Large cardinals](YesMetaZFC/SetTheory/LargeCardinal/README.md)
 
-> Over $\mathrm{ZFC}$, a strictly increasing $\omega$-sequence of Woodin cardinals with a measurable cardinal above it implies $L(A,\mathbb R)\models\mathrm{AD}$ for every universally Baire set $A\in\Gamma^\infty$. The model-theoretic result `wd_gamma_lar_ad_l` allows externally ill-founded models. Taking $A=\varnothing$ recovers `wd_lr_ad_l`.
+> Over $\mathrm{ZFC}$, a strictly increasing $\omega$-sequence of Woodin cardinals with a measurable cardinal above it implies $L(A,\mathbb R)\models\mathrm{AD}^+$ for every universally Baire set $A\in\Gamma^\infty$. The model-theoretic result `wd_gamma_lar_ad_plus_l` allows externally ill-founded models. Taking $A=\varnothing$ gives `wd_lr_ad_plus_d`.
 
-The proof is carried out internally along Neeman's iteration-tree and auxiliary-game architecture:
+A [corollary](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean) fixes a single Woodin cardinal $\delta$ independently of $A$. It suffices that two trees project to $A$ and its complement in the ground model and that $\operatorname{Col}(\omega,\delta)$ forces their projections to cover all reals.
+
+The [three clauses of AD⁺](YesMetaZFC/SetTheory/Descriptive/Game/ADPlusCriteria.lean) are dependent choice for reals, an $\infty$-Borel code for each set of reals, and determinacy for continuous preimages in games on nonzero ordinals below $\Theta$. The strengthening reuses the [AD proof](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean).
 1. **Short extenders & internal ultrapowers**: Unbounded measurables below a Woodin cardinal, finite-support short extender systems, internal Łoś's theorem, and well-foundedness of direct limits under $\mathrm{ZF} + \mathrm{DC}$ (`ep_limit_wf_l`, `woodin_extender_l`).
 2. **Iteration trees & elementary return**: Cross-model two-step copying, full $P_n$ predecessor histories, the elementary return theorem for countable nice $\omega$-trees back to the original rank level (**Neeman Theorem 2.3**, `it_nice_return_l`), and $\omega_1$-weak iterability (**Corollary 2.4**, `it_nice_weakly_iterable_l`).
 3. **Elastic types, three-stage auxiliary closed games & twin-tree determinacy**: $V_\nu$ satisfaction coded inside $V_{\nu+1}$, one-step stretching of elastic types (Neeman 3.22–3.23), instantiation of Gale–Stewart closed determinacy to the seven-rule type game, and twin-tree determinacy over $\mathrm{Col}(\omega,\delta)$ (`td_determinacy_l`).
 4. **Universally Baire predicates and real absorption**. A continuous reading map on a space of filters gives a symmetric name for the predicate. Both query-tree absorption and the normal measure iteration recover the trace $A\cap\mathbb R^*[H]$. Once the final model is tall enough, transferring the real that codes the winning strategy rules out the original counterexample.
+5. **From AD to AD⁺ for the given predicate.** A two-sided query selects a putative counterexample. The [second proof](markdown/LAR_AD_PLUS_BASIS.md) builds two semiscales for that payoff and its complement, codes their comparisons into one parameter together with $A$, and recovers the required code and strategies by downward transfer.
 
 ---
 

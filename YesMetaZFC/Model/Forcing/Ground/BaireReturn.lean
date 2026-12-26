@@ -84,8 +84,7 @@ theoremₛ ap_return_l {P R : (L).Domain} (clock : (L).IsOmega ω) (O : Cond_ord
 /-- 泛型像的上闭包识别谓词截口。j 可取恒等嵌入，也可取正规测度尾迭代
 在原传递模型上的逐点固定嵌入。 -/
 theoremₛ ap_background_image_l {N : Structure.{v}} (hN : N.Models ZF)
-    {B σ : M.Domain} {P R A r α : (L).Domain}
-    (top : Ds_baire_top_d I ω.val B σ) (ub : Ub_top_d Z ω.val B σ (e A).val)
+    {P R A r α : (L).Domain} (decide : Ap_ready_d ω A P R r)
     (clock : (L).IsOmega ω) (O : Cond_order_d L P R P) (nr : Name_d L P r)
     (name : Ap_name_d ω A P R r α)
     (j : (L).Domain → N.Domain) (pj : Pe_d j)
@@ -112,11 +111,6 @@ theoremₛ ap_background_image_l {N : Structure.{v}} (hN : N.Models ZF)
   have sub (a : (V).Domain) (y) (h : M.MemberSubset y a.val) : ∃ b : (V).Domain, b.val = y :=
     ⟨⟨y,v_subset_mem_l I rank a.property h⟩,rfl⟩
   have ew := ap_omega_l Z src tx tgt rank hw map e row
-  have clock' : (V).IsOmega (e ω) := by
-    transferₛ from clock via pe reading Formula.satisfies_isOmega_iff
-  obtain ⟨_,_,top',ub'⟩ := ub_baire_pull_l hV Z Subtype.val vi vf sub (A := e A)
-    (B := B) (τ := σ) clock' (ew.symm ▸ top) (ew.symm ▸ ub)
-  have decide := ap_decide_l hV top' ub' (em_order_l hL.1 hV.1 e pe O)
   have moved : Ap_name_d (j ω) (j A) (j P) (j R) (j r) (j α) := by
     transferₛ from name via pj using [hL.1,hN.1] reading ap_name_sat_l
   have O' := em_order_l hL.1 hN.1 j pj O

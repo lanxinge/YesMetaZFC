@@ -100,7 +100,7 @@ theoremₛ cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
   haveₛ⟨b,gb⟩ := g.inhabited
   haveₛ⟨j,check,jf,ji⟩ := check_map_l O Z g gb
   have ground t := (gval_check_map_l O Z g gb j check t (j t)).mpr rfl
-  have cover := cr_signed_extension_cover_l CM src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
+  have cover := qs_signed_extension_cover_l CM cr_tree_root_closed_l rfl src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
     joint link params
     ((qs_tree_sat_l Z (cr_tree_root_closed_l true) ρ (.bound 2) (.bound 6) (.bound 7) (.bound 8) (.bound 0) (.bound 9)
       (.bound 55) (.bound 44) (.bound 45) (.bound 49) (.bound 50) (.bound 51) (.bound 52) (.bound 53) (.bound 54)

@@ -40,7 +40,7 @@ theoremₛ Rk_prev_d.scope_l (old : Rs_def_d hs (n := 2) (fun v => Ra_cut_d A (v
       ∀ i w, Rd_entry_d i w g → ∀ x, Rd_entry_d i x F → Rg_input_d X D δ w ∧ Ψ w x := by
   have tr := ja_value_trans_l K lx
   haveₛ⟨V,_,H,vx,tv,dom,ev,_,hx,rows⟩ := prior.records_l Z hw oa lx hs cl ht layer name matrix
-    lb lu hu ux dv graph fn ds
+    lb lu hu ux dv graph fn ((hu _).mp ds).1
   have wx := ux _ dv
   have om := ux _ ((hu _).mp layer.wide).1
   have dx := tr _ vx _ ev

@@ -43,7 +43,7 @@ variable (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν U
     (ht : Ra_height_d ν U) (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
     (big : Ra_power_cut_d A ν U κ α X) (wu : ¬ M.mem W U)
     (tn : M.TransitiveSet N) (nu : M.mem N U) (kn' : M.mem κ N) (an : M.mem A N)
-    (inn : M.mem i ν) (rel : M.IsSetRelationOn I A i)
+    (support : Ra_acceptable_d k A α ∨ ∃ i, M.mem i ν ∧ M.IsSetRelationOn I A i)
     (ba : M.MemberSubset β α) (stage : Rwc_stage_d A X ν β Y θ)
 include big lim lu ht stage
 
@@ -59,7 +59,7 @@ theoremₛ Rwc_stage_d.cut_l : Ra_power_cut_d A ν U κ β Y := by
   have nb := ja_index_le_of_ordinals_l Z hw lim.1 stage.1 lu stage.2.1 (fun x h _ => uy x h)
   exact ⟨stage.1,nb,stage.2.1,fun E ey => big.old E (ja_value_mono_l K ba stage.2.1 big.level E ey)⟩
 
-include hw kn num wu tn nu kn' an inn rel ba
+include hw kn num wu tn nu kn' an support ba
 
 theoremₛ Rwc_model_d.descend_l (model : Rwc_model_d k ω X N κ W Y B c R)
     (proj : Ra_pr1_d k ω c Y σ) (st : M.mem σ θ) :
@@ -84,7 +84,12 @@ theoremₛ Rwc_model_d.descend_l (model : Rwc_model_d k ω X N κ W Y B c R)
   have cv := (ja_value_closed_l K lg.1 lv).1
   have wv := ja_nat_subset_l Z hw lv av
   have power : ∀ r, M.mem r σ → ∀ T, M.mem T Y → M.MemberSubset T r → M.mem T V :=
-    fun _ h _ => card.relation_power_l Z hw ob ly lg.1 lv hv (ns _ inn) rel h
+    by
+      intro r rs T ty sub'
+      rcases support with acc | ⟨i,inn,rel⟩
+      · have ay : Ra_acceptable_d k A β := fun j jb => acc j (ba _ jb)
+        exact card.subset_l Z hw ob ly gb lg lv hv ay ((hv _).mp rs).1 ty sub'
+      exact card.relation_power_l Z hw ob ly lg.1 lv hv (ns _ inn) rel rs ty sub'
   haveₛ⟨δ,L,od,ord⟩ := ja_order_rep_l Z ob ly
   have sx := ja_value_mono_l K ba ly big.level _ sy
   haveₛ⟨s,sz,gen,first⟩ := cond.least_generator_l Z hw ob ly hs cl proj od ord

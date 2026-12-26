@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.Forcing.Collapse.ProductLastGeneric
 import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Order.ProductRight
 import YesMetaZFC.Model.Forcing.Boolean.DenseMap
@@ -564,11 +565,7 @@ theoremₛ Fp_prefix_d.first_generic_l {V : Structure.{v}} {ω A o one C S κ P 
       ∀ k : M.Domain → V.Domain, ∀ τ x, Fn_value_d hZF k P U P ω τ G x → ∃ σ, Fn_value_d hZF k C S C ω σ H x := by
   haveₛ⟨F,_,_,map⟩ := stage.first_map_l via []
   have O := stage.order_l hZF
-  obtainₛ p from generic.inhabited
-  have reg := map.regular_l L
-  have hit := reg.dense_hit_l hZF L generic hp (fun q hq => map.dense q hq.1 hq.2.1)
-  haveₛ small := reg_generic_l via []
-  haveₛ iso := map.ground_l via []
+  obtain ⟨small,iso⟩ := map.pull_over_l hZF O L generic
   haveₛ⟨e,member,inj,onto,over⟩ := iso.symm_l
   have full := iso_full_of_onto_l member inj onto
   haveₛ hE := preserves_zf_l via [L]
@@ -630,8 +627,8 @@ end YesMetaZFC.Model.Forcing.Internal
 
 /-! ## 小坍缩的全部实数实际进入同一主乘积的规范实数并
 
-在反射后的外部可数源中，先于原小扩张内构造第一大坍缩泛型，再吸收为
-原大坍缩，识别第一前缀并实际补齐尾部。所有原小扩张实数共用这一全泛型。
+在反射后的外部可数源中，先于原小扩张内构造指定坐标的大坍缩泛型，再吸收为
+原大坍缩，补上更早的坐标并实际补齐尾部。所有原小扩张实数共用这一全泛型。
 -/
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
@@ -642,7 +639,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
     (product : Fp_product_d hZF ω A P R) (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω W)
-    (empty : ∀ x, ¬ M.mem x o) (alphabet : Entry_d M o κ A) (hκ : M.IsUncountableCardinal I ω κ)
+    (empty : ∀ x, ¬ M.mem x o) (alphabet : ∃ i, Entry_d M i κ A) (hκ : M.IsUncountableCardinal I ω κ)
     (smallSpace : Fseq_space_d I ω α Q) (bound : M.MemberSubset α κ)
     (O : Cond_order_d M Q T Q)
     (smallOrder : ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p)
@@ -671,14 +668,18 @@ theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
     (fun eq => KP.mem_irrefl_d (ZF.modelsKP hE) (j B) (eq ▸ positive))
   haveₛ⟨F,genericF,_,i₁,inj₁,full₁,ground₁,firstReals⟩ := fseq_pair_real_l hZFC (V := V) O L hw hκ smallSpace bound space order top small accepted
     j checks (fun _ _ _ _ => Iff.rfl) oldOrder big
-  haveₛ⟨one,succ,hOne⟩ := hw.1.2 o ho
-  haveₛ⟨C,S,stage⟩ := product.prefix_l hZF hOne
-  haveₛ⟨J,first,firstIso,prefixReals⟩ := stage.first_generic_l hZF (V := V) hw empty succ fa.1 alphabet space L order genericF
-  haveₛ⟨G,whole,keep,allReals⟩ := stage.countable_extend_l hZF (V := V) product hw hOne fa s onto first
-  haveₛ⟨i₂,mem₂,inj₂,onto₂,ground₂⟩ := firstIso.symm_l
-  have full₂ := iso_full_of_onto_l mem₂ inj₂ onto₂
+  obtain ⟨i,row⟩ := alphabet
+  have hi := fa.input_mem_of_pairMember row
+  obtain ⟨m,succ,hm⟩ := hw.1.2 i hi
+  obtain ⟨D,V₀,prev⟩ := product.prefix_l hZF hi
+  obtain ⟨C,S,stage⟩ := product.prefix_l hZF hm
+  have hoB := (space o).mpr ⟨o,ho,zero κ⟩
+  have topB p (hp : M.mem p B) := (order p o).mpr ⟨hp,hoB,fun x hx => (empty x hx).elim⟩
+  obtain ⟨J,first,i₂,inj₂,full₂,ground₂⟩ :=
+    prev.last_generic_l hZF stage hw hi hm succ fa row space L order s onto genericF hoB topB
+  haveₛ⟨G,whole,keep,allReals⟩ := stage.countable_extend_l hZF (V := V) product hw hm fa s onto first
   have eq : (fun p => M.mem p C ∧ G p) = J := funext fun p => propext (keep p).symm
-  haveₛ lift := stage.extension_l via [product, fa]
+  haveₛ lift := stage.extension_l via [product, fa, hm]
   rw [eq] at lift
   haveₛ⟨_,i₃,inj₃,full₃,values₃,ground₃⟩ := lift
   let ι := i₃ ∘ i₂ ∘ i₁
@@ -694,19 +695,20 @@ theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
   have fixed a y (hy : Gval_d M Q T Q H a y) : Gval_d M P R P G a (ι y) := by
     have eq := (fillₛ gval_check_map_l via [checks, a, y]).mp hy
     subst y
-    exact ground₃ a _ ((ground₂ a _).mp (ground₁ a))
+    exact ground₃ a _ (ground₂ a _ (ground₁ a))
   have capture ν (baseω : Gval_d M Q T Q H ω ν) x (fn : Fn0_d ν ν x) : Rp_value_d hZF ω A P R G (ι x) := by
     have eqν := (fillₛ gval_check_map_l via [checks, ω, ν]).mp baseω
     subst ν
     haveₛ fn₁ := fn0_image_l via [preserves_zf_l L hZF genericF]
     haveₛ fn₂ := fn0_image_l via [preserves_zf_l L hZF genericF, preserves_zf_l (stage.order_l hZF) hZF first]
     haveₛ⟨τ,_,value⟩ := value_name_l (i₂ (i₁ x))
-    have enter := stage.real_value_l (τ := τ) hZF hw hOne fa product whole
+    have enter := stage.real_value_l (τ := τ) hZF hw hm fa product whole
     rw [eq] at enter
-    exact enter (i₂ ∘ i₁ ∘ j) (fun a => (ground₂ a _).mp (ground₁ a)) value (values₃ _ τ value) fn₂
+    exact enter (i₂ ∘ i₁ ∘ j) (fun a => ground₂ a _ (ground₁ a)) value (values₃ _ τ value) fn₂
   refine_pack ⟨G,whole,ι,inj₃.comp (inj₂.comp inj₁),covers,fixed,capture,fun k τ x named => ?_⟩
   obtain ⟨τ₁,named₁⟩ := firstReals k τ x named
-  obtain ⟨τ₂,named₂⟩ := prefixReals k τ₁ x named₁
+  obtain ⟨τ₂,named₂⟩ := fn_value_image_l hZF (preserves_zf_l L hZF genericF)
+    (preserves_zf_l (stage.order_l hZF) hZF first) inj₂ full₂ ground₂ named₁
   exact ⟨τ₂,allReals k τ₂ x named₂⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -909,7 +911,7 @@ theoremₛ Smem_d.countable_absorb_names_l {c X R θ}
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP native)) A ω W) (product : Fp_product_d native ω A P T)
     (empty : ∀ x, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem x o)
-    (alphabet : Entry_d (smdl_structure_l I (R := R) source.1.2.1) o κ A)
+    (alphabet : ∃ i, Entry_d (smdl_structure_l I (R := R) source.1.2.1) i κ A)
     (hκ : M.IsUncountableCardinal I ω.val κ.val)
     {α Q S} (space : Fseq_space_d I ω.val α Q)
     (bound : M.MemberSubset α κ.val) (O : Cond_order_d M Q S Q)
@@ -932,8 +934,10 @@ theoremₛ Smem_d.countable_absorb_names_l {c X R θ}
   have full := smem_full_l I source trans
   haveₛ⟨hw', fa', product'⟩ := smem_product_lift_l hZF source trans native hw fa product
   have empty' x (hx : M.mem x o.val) : False := (full o x).mp hx |>.elim fun y hy => empty y hy.1
-  have alphabet' := (image_entry_iff_l (M := N) (N := M) Subtype.val inj full
-    (KP.exists_pair (ZF.modelsKP native)) hZF.1 o κ A).mp alphabet
+  obtain ⟨i,row⟩ := alphabet
+  have alphabet' : ∃ j, Entry_d M j κ.val A.val :=
+    ⟨i.val,(image_entry_iff_l (M := N) (N := M) Subtype.val inj full
+      (KP.exists_pair (ZF.modelsKP native)) hZF.1 i κ A).mp row⟩
   haveₛ⟨G,g,ι,ii,ifull,over,capture,_⟩ := product'.countable_absorb_l hZFC (V := M) hw' fa' empty' alphabet' hκ space bound O order s onto small
   obtainₛ b from g.inhabited
   haveₛ⟨j,checks,_,_⟩ := check_map_l (product'.order_l hZF) hZF g hb

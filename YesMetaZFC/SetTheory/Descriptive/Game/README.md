@@ -4,6 +4,11 @@
 
 | 模块 | 数学内容 |
 | --- | --- |
+| [ADPlus](ADPlus.lean) 和 [ADPlusCriteria](ADPlusCriteria.lean) | AD⁺ 的闭句、三项条件及其与原 AD 的关系 |
+| [RealDependentChoice](RealDependentChoice.lean) | 实数依赖选择的闭句，同实数模型之间的下传 |
+| [Alternating](Alternating.lean) 和 [AnswerContinuity](AnswerContinuity.lean) | 比较博弈的两方应答，连续性与先手的前缀增益 |
+| [Contraction](Contraction.lean) | 通过模型内部的逐位稳定值求解递缩方程 |
+| [WadgeBound](WadgeBound.lean) 和 [WadgeComparison](WadgeComparison.lean) | 指定实数集的 Wadge 比较和可用序数界 |
 | [Closed](Closed.lean) | 闭集的规范前缀树表示 |
 | [ClosedDeterminacy](ClosedDeterminacy.lean) | 首次违规者输的闭收益集合；首次违规的唯一性及玩家 II 违规后的吸收；首次违规收益的完整一阶表示；全部有限轮均合法的内部历史树 |
 | [FirstViolationMonotone](FirstViolationMonotone.lean) | 非法对局总有内部最早违规；只放宽本方合法步时的闭收益单调性 |

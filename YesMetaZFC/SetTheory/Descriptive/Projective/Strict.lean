@@ -22,7 +22,7 @@ set_predicate Jc_d / jc_m (ω A B J n H c) in M using I, hE :=
 
 theoremₛ jc_pair_l (hZF : M.Models ZF) {ω A B J H} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
-    (hcc : Fcc_d I B H) (hH : Bfam_d I ω A A H) : ∀ n, M.mem n ω →
+    (hcc : Fcc_d I B H) (hH : Bfam_d I ω ω A A H) : ∀ n, M.mem n ω →
       ∃ c d, Jc_d I true ω A B J n H c ∧ Jc_d I false ω A B J n H d := by
   apply hB.1.induction
   · obtainₛ T, hT := ⟪n ∈ ω |
@@ -91,7 +91,7 @@ theoremₛ pf_code_l {ω A n t H i p} (h : Pf_d I ω A n t H) (hp : M.PairMember
   ⟨h.1, h.2.1, (h.2.2.2 i p hp).2⟩
 
 theoremₛ pf_matrix_l (hZF : M.Models ZF) .. (h) :
-    ∃ G, Bfam_d I ω A A G ∧ ∀ i c, M.PairMember I i c G ↔ ∃ p, M.PairMember I i p H ∧ Ppack_d I p n t c := by
+    ∃ G, Bfam_d I ω ω A A G ∧ ∀ i c, M.PairMember I i c G ↔ ∃ p, M.PairMember I i p H ∧ Ppack_d I p n t c := by
   haveₛ⟨D, _, hD⟩ := family_domain_l I hZF (fun i p hp => (h.2.2.2 i p hp).1)
   obtainₛ (via [hD, h.2.2.2]) C, hC, G, hg, eg := ⟪i ∈ D ↦ c | ∃ p, ⟨i, p⟩[_] ∈ H ∧ Ppack_d(p, n, t, c)⟫ using I
   case unique =>

@@ -110,7 +110,8 @@ theoremₛ ZFCWoodinMeasurable.models_iff_l {M : Structure.{u}} :
 
 namespace LargeCardinal
 
-private theoremₛ wd_measured_complete_l {s : Sentence}
+/-- 由 ZFC 与指定 Woodin 列及其上方可测基数的语义后果取得闭句推导。 -/
+theoremₛ wd_measured_complete_l {s : Sentence}
     (proof : ∀ {M : Structure.{0}} (z : M.Models ZFC),
       Wd_measured_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l z))) → M.SatisfiesSentence s) :
     Definitional.Project.Derives ZFCWoodinMeasurable s := by

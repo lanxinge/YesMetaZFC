@@ -78,6 +78,14 @@
 并在扩张内部用递归唯一性与实际 `Qval_d` 比较。求值核心仅需 P 的 ZF 模型性，
 不另要求该有界初段在 P 内具有完整泛型性。
 
+## AD⁺ 证明中的单塔比较
+
+[带谓词的决定性证明](../LargeCardinal/Determinacy/README.md) 还需要将半尺度的比较关系编码成可逐坐标检验的实数集。这里沿用可数塔的泛型嵌入和商坍缩。
+
+1. [`ct_measure_trace_l`](SingleTowerMeasure.lean) 利用测度的完备度高于塔高，识别像超滤在地面集合上的迹。
+2. [`ct_match_label_l`](SingleTowerQuotient.lean) 在共同不可达序型上比较商标签。[`ct_label_step_l`](SingleTowerProjection.lean) 保持相邻层之间的投影条件。[`ct_scale_fixed_l`](SingleTowerWords.lean) 因此识别整棵 Martin–Solovay 树。
+3. [`mq_good_club_l`](ComparisonClub.lean) 和 [`mq_signed_l`](ComparisonBranches.lean) 把最小分支的比较表示成正负查询树。[`Tc_low_d.coded_scales_l`](../LargeCardinal/Determinacy/StableComparisons.lean) 用这些树编码反例和补集的两张比较表。
+
 ## 上方塔、下方塔比较与实数 Sharp 构造结论
 
 这里的原始全塔商对应 OUT 的 `N`。SH 中由下方可数塔构成的原始定向极限

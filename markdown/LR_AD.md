@@ -1,6 +1,8 @@
 # $\omega$ 个 Woodin 基数、上方一个可测基数与 $L(\mathbb{R})$ 的决定性
 
-本文档说明 `wd_lr_ad_l` 的无参情形。当前主证明 `wd_ub_lar_ad_d` 适用于每个内部泛 Baire 集 $A$，并在 $A=\varnothing$ 时由 `lar_model_empty_eq_l` 恢复原模型。[带谓词的证明大纲](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) 说明拓扑定义、对称名字和两次谓词返回。
+**同一假设下的加强。** [`wd_lr_ad_plus_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 给出 $L(\mathbb R)\models\mathrm{AD}^+$ 的一阶推导。它在[带谓词的 AD⁺ 证明](LAR_AD_PLUS.md#7-第二条路线的形式化)中取空谓词。
+
+本文档说明 `wd_lr_ad_l` 的无参情形。原 AD 证明 `wd_ub_lar_ad_d` 适用于每个内部泛 Baire 集 $A$，并在 $A=\varnothing$ 时由 `lar_model_empty_eq_l` 恢复原模型。[带谓词的证明大纲](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) 说明拓扑定义、对称名字和两次谓词返回。
 
 ---
 

@@ -32,7 +32,7 @@ theoremₛ Rth_level_d.prefix_l (hw : M.IsOmega ω)
     (old : Rs_def_d hs (n := 2) (fun v => Ra_cut_d A (v 0) (v 1)))
     (earlier : Rth_above_d k ω c X θ ω m) (ws : M.mem ω σ)
     (lev : Rth_level_d k ω c X θ m D σ) :
-    ∃ β V, M.IsLimitOrdinal β ∧ Ja_value_d A β V ∧ Ra_height_d σ V ∧ M.MemberSubset V X := by
+    (σ = θ ∨ Ra_card_d σ X) ∧ ∃ β V, M.IsLimitOrdinal β ∧ Ja_value_d A β V ∧ Ra_height_d σ V ∧ M.MemberSubset V X := by
   haveₛ⟨x,xx⟩ := hs.1.2.1
   have ot := (ht.nonempty_limit_l Z oa lx xx).1
   haveₛ⟨τ,pr,_⟩ := ra_pr1_exists_l Z hw hs (ja_value_trans_l K lx)
@@ -53,6 +53,6 @@ theoremₛ Rth_level_d.layer_l (hw : M.IsOmega ω)
     (earlier : Rth_above_d k ω c X θ ω m) (ws : M.mem ω σ)
     (lev : Rth_level_d k ω c X θ m D σ) :
     Rg_level_d k ω c X θ m D σ :=
-  ⟨lev,ws,A,lev.prefix_l Z hw oa lx ht hs cl old earlier ws⟩
+  ⟨lev,ws,A,(lev.prefix_l Z hw oa lx ht hs cl old earlier ws).2⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -604,9 +604,9 @@ theoremₛ cons_ne_empty_l {z a s t} (hz : ∀ p, ¬ M.mem p z)
   exact hz p (e ▸ hp)
 
 /-- 加首项后的节点直接接在根上，当且仅当其尾列为空。 -/
-theoremₛ cons_root_l (hZF) {ω A z a s t} (hω)
-    (hA : Fseq_space_d I ω ω A) (hz : ∀ x, ¬ M.mem x z) (hzω : M.mem z ω)
-    (ha : M.mem a ω) (hs : M.mem s A) (ht : Cons_d I z a s t) : Step_d I ω z t ↔ s = z := by
+theoremₛ cons_root_l (hZF) {ω Γ A z a s t} (hω)
+    (hA : Fseq_space_d I ω Γ A) (hz : ∀ x, ¬ M.mem x z) (hzω : M.mem z ω)
+    (ha : M.mem a Γ) (hs : M.mem s A) (ht : Cons_d I z a s t) : Step_d I ω z t ↔ s = z := by
   haveₛ⟨n, hn, hs⟩ := (hA s).mp hs
   haveₛ⟨k, hk, hkn, htf⟩ := cons_type_l via []
   rw [tree_step_iff_l I hZF hω hzω hk (ds_empty_fun_l I hz) htf]
@@ -615,7 +615,7 @@ theoremₛ cons_root_l (hZF) {ω A z a s t} (hω)
     have e := Structure.SuccessorOf.predecessor_eq hZF.1 ((hω.isOrdinal (ZF.modelsKP hZF)).mem hn) hkn hkz
     exact tree_empty_domain_l I hZF.1 hz (e ▸ hs)
   · intro e
-    have en := hs.2.1.eq hZF.1 (e.symm ▸ (ds_empty_fun_l I (X := ω) hz).2.1)
+    have en := hs.2.1.eq hZF.1 (e.symm ▸ (ds_empty_fun_l I (X := Γ) hz).2.1)
     exact ⟨en.trans e ▸ hkn, fun p hp => (hz p hp).elim⟩
 
 end YesMetaZFC.SetTheory.Descriptive

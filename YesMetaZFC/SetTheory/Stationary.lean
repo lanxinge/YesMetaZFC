@@ -38,6 +38,7 @@ import YesMetaZFC.SetTheory.Stationary.SingleTowerReals
 import YesMetaZFC.SetTheory.Stationary.SingleTowerHeight
 import YesMetaZFC.SetTheory.Stationary.SingleTowerSeedCollapse
 import YesMetaZFC.SetTheory.Stationary.SingleTowerSharp
+import YesMetaZFC.SetTheory.Stationary.ComparisonBranches
 
 /-! # 全平稳塔与下方可数塔
 
@@ -113,4 +114,7 @@ SH32 识别原 B_N 与同一 V[H] 的实数并 sharp。SH33 逐点固定完整�
 和整塔可数完备性都在此池上成立。
 从原大基数输入直接取得实数 sharp 的地面正负测度表示。地面序数互补树及其小强迫提升
 使用地面连续统后继与坍缩 Woodin 以下指定界中的较大者。
+在上方测度完备度超过塔高时，`ct_measure_trace_l` 读取像超滤，
+`ct_match_label_l` 识别共同不可达序型上的商标签，`ct_scale_fixed_l` 固定对应的序数树。
+`mq_good_club_l` 和 `mq_signed_l` 由此生成最小分支比较的正负查询树。
 -/

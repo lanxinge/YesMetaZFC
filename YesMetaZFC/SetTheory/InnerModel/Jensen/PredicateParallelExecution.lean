@@ -32,7 +32,7 @@ theoremₛ Rji_graph_d.external_l (hw : M.IsOmega ω)
   have sn := lang.map.inject.1.output_mem_of_pairMember ss
   have aa := lang.map.fixed_program_l Z hw lang.tx lang.cx sm code.1
   have ii := lang.map.natural_l Z hw lang.tx iw (lang.cx.naturals_l Z hw sm _ iw)
-  have first := (rj_eval_l Z sx sy lang.tx lang.ty).bind_l aa
+  have first := (rj_parallel_eval_l Z sx sy lang.tx lang.ty).bind_l aa
   have second := first.put_l Z lang.tx lang.ty lang.cx lang.map ii
   have third := second.put_l Z lang.tx lang.ty lang.cx lang.map ss
   have full := third.put_l Z lang.tx lang.ty lang.cx lang.map pq

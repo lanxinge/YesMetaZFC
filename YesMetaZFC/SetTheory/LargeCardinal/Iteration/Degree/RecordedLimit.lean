@@ -1,8 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.RecordedTree
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.Branch
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.Parameters
-import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.CopyTruth
-import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.CopyHistory
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.RecordedDegrees
 
 /-! # 实际树延伸的极限次数判据
 -/

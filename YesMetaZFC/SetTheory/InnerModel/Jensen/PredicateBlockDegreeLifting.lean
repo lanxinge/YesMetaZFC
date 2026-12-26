@@ -47,7 +47,7 @@ theoremₛ Rth_lift_d.degree_l (hw : M.IsOmega ω)
     (lx : Ra_level_d A' X) (ly : Ra_level_d B' Y)
     (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
     (cx : Ra_closed_d A X) (cy : Ra_closed_d B Y)
-    (hy : Ra_height_d β Y) (map : Spred_s0map_d I c R e S j sx.1 sy.1)
+    (hy : Ra_height_d β Y) (map : Ra_delta_map_d k X Y j)
     {g : Ru_kind M} (tag : Ru_at_d k ω c X θ n g)
     (top : Ru_top_d k ω c X θ d n D ρ g)
     (dst : Rth_level_d k ω e Y β n E τ) (lift : Rth_lift_d j D ρ E τ) :

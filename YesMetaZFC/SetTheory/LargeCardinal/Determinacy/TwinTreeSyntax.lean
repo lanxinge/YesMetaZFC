@@ -112,17 +112,17 @@ variable {c X R : M.Domain}
   (hw : M.IsOmega ω.val) (certificate : Zc_model_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω.val c X R)
 include trans
 
-theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Domain} (rank : V_d I θ X)
+theoremₛ qs_collapse_cover_l {φ : Qs_program_l} (hc : φ.Closed) {θ : M.Domain} (rank : V_d I θ X)
     {A₀ P V W₀ σ a₀ o κ q₀ sa sq : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A₀ ω W₀)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V)
     (name : Rp_lar_pair_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V σ)
     (empty : ∀ x, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem x o)
-    (alphabet : Entry_d (smdl_structure_l I (R := R) source.1.2.1) o κ A₀) (hκ : M.IsUncountableCardinal I ω.val κ.val)
+    (alphabet : ∃ i, Entry_d (smdl_structure_l I (R := R) source.1.2.1) i κ A₀) (hκ : M.IsUncountableCardinal I ω.val κ.val)
     (ca : Check_d (smdl_structure_l I (R := R) source.1.2.1) o a₀ sa)
     (cq : Check_d (smdl_structure_l I (R := R) source.1.2.1) o q₀ sq)
-    (minimum : Forces_d (smdl_structure_l I (R := R) source.1.2.1) P V P (dm_min_m φ)
+    (minimum : Forces_d (smdl_structure_l I (R := R) source.1.2.1) P V P (qs_goal_m φ)
       (⟨fun i => [σ,sa,sq].get i,fun _ => σ⟩ : Env (smdl_structure_l I (R := R) source.1.2.1) 3) o)
     {u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
       de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An positive negative : M.Domain}
@@ -130,8 +130,8 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (pos : Qs_tree_d hZF (dq_signed_m φ true) link.tree σ.val a₀.val positive)
-    (neg : Qs_tree_d hZF (dq_signed_m φ false) link.tree σ.val a₀.val negative)
+    (pos : Qs_tree_d hZF (qs_answer_m φ true) link.tree σ.val a₀.val positive)
+    (neg : Qs_tree_d hZF (qs_answer_m φ false) link.tree σ.val a₀.val negative)
     (params : Jt_params_d ω.val X P.val V.val C)
     {α Q U : M.Domain} (collapse : Fseq_space_d I ω.val α Q) (bound : M.MemberSubset α κ.val)
     (O : Cond_order_d M Q U Q)
@@ -184,10 +184,10 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
     have moved := fn0_of_function_l (ZF.modelsKP hB) (image_function_l ι ii ifull fx)
     simpa only [commute] using moved
   -- 原树的像中实际构枝，然后以小扩张自己的截面秩排除新增旧实数投影。
-  have reflect (sign : Bool) (Aq : M.Domain) (tree : Qs_tree_d hZF (dq_signed_m φ sign) link.tree σ.val a₀.val Aq)
-      (p : (N).Domain) (hp : G p.val) (force : Qs_force_d (dq_signed_m φ sign) P V σ ω a₀ τ o p) :
+  have reflect (sign : Bool) (Aq : M.Domain) (tree : Qs_tree_d hZF (qs_answer_m φ sign) link.tree σ.val a₀.val Aq)
+      (p : (N).Domain) (hp : G p.val) (force : Qs_force_d (qs_answer_m φ sign) P V σ ω a₀ τ o p) :
       Tp_projection_d (kp_pair_l (ZF.modelsKP hC)) (k ω.val) (k ω.val) (k Yn) (k Fn) (k Aq) x := by
-    haveₛ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
+    haveₛ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (qs_answer_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
       (product.order_l native) g j ji jf ground sh gn joint link params hp go target named (name.name native) force
     have project : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j Aq) (ι x) :=
       ⟨z,by balance [fn0_function_l] ,branch,by balance [fn0_function_l] ,projection⟩

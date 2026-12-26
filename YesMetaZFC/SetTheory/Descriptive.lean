@@ -6,9 +6,16 @@ import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.Descriptive.Game.GameWitness
 import YesMetaZFC.SetTheory.Descriptive.Coding.RelationCode
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
+import YesMetaZFC.SetTheory.Descriptive.Game.ADPlusCriteria
+import YesMetaZFC.SetTheory.Descriptive.Game.Contraction
+import YesMetaZFC.SetTheory.Descriptive.Scale.Semiscale
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
 
 /-! # 内部描述集合论：空间、Borel、解析、射影层与博弈
+
+`Axioms.ad_plus` 的模型内读法见 `ad_plus_iff_l`。它同时给出实数依赖选择、
+每个实数集的序数分叉良基 Borel 码，以及小于 Θ 的序数着法连续原像博弈的获胜策略。
+`ss_plus_l` 在 AD 和依赖选择下把两侧半尺度转为码与策略。
 
 `Gm_win_d` 用内部有限局面、内部策略图和 ω 长对局定义双方获胜；
 `AD_d` 量化全部内部收益子集。`Axioms.ad_axiom` 是语义对应已核验的原句子。

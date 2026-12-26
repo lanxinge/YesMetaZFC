@@ -16,9 +16,12 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ Spred_s1_emb_d.cards_l (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (emb : Spred_s1_emb_d I X A Y B j) : Ra_cards_d X Y j := by
-  have map := emb.bounded_l k tx ty
+/-- 只需从像反射带一个参数的有界见证。 -/
+theoremₛ Ra_delta_map_d.cards_of_reflection_l (map : Ra_delta_map_d k X Y j)
+    (pull : ∀ (φ : Delta0UnarySchema 1) (ρ η : Env M 1),
+      (∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) →
+      (∃ y, M.mem y Y ∧ φ.denote η y) → ∃ x, M.mem x X ∧ φ.denote ρ x) :
+    Ra_cards_d X Y j := by
   intro a b ab card
   have ob : M.IsOrdinal b := by
     transferₛ from card.2.1 via map.delta using [ab,k,KP.ord0_delta_l] reading KP.ord0_sat_l
@@ -31,9 +34,13 @@ theoremₛ Spred_s1_emb_d.cards_l (tx : M.TransitiveSet X) (ty : M.TransitiveSet
   have sat a f : φ.denote (ρ a) f ↔ ∃ i, M.mem i a ∧ Co_inj0_d a i f := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,co_inj0_sat_l Z.1]
     rfl
-  have eq := emb.exists_l k tx ty φ (ρ a) (ρ b) (fun _ => ab)
-  haveₛ⟨g,gx,read⟩ := eq.mpr ⟨f,fy,(sat ..).mpr ⟨i,ib,inj⟩⟩
+  haveₛ⟨g,gx,read⟩ := pull φ (ρ a) (ρ b) (fun _ => ab) ⟨f,fy,(sat ..).mpr ⟨i,ib,inj⟩⟩
   haveₛ⟨u,ua,drop⟩ := (sat ..).mp read
   exact card.2.2 u ua ⟨g,gx,drop⟩
+
+theoremₛ Spred_s1_emb_d.cards_l (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
+    (emb : Spred_s1_emb_d I X A Y B j) : Ra_cards_d X Y j :=
+  (emb.bounded_l k tx ty).cards_of_reflection_l Z fun φ ρ η image =>
+    (emb.exists_l k tx ty φ ρ η image).mpr
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -14,19 +14,19 @@ private noncomputable def nm_payoff_slot_l (i : Fin 12) : Fin 12 :=
 
 /-- 固定原乘积、实数名字和初始段，量化全部最小坏代码及其检查名字。 -/
 noncomputable def nm_payoff_safe_m (φ : Formula 1 4) : Formula 1 9 :=
-  .forallE (.forallE (.forallE (.neg ((qs_source_m φ).rename nm_payoff_slot_l))))
+  .forallE (.forallE (.forallE (.neg ((qs_source_m (.minimum φ)).rename nm_payoff_slot_l))))
 
 theoremₛ nm_payoff_safe_closed_l {φ} (hc : φ.FreeClosed) : (nm_payoff_safe_m φ).FreeClosed := by
   dsimp only [nm_payoff_safe_m, Definitional.Formula.FreeClosed]
-  exact (Definitional.Formula.freeClosed_rename ..).mpr (qs_source_closed_l hc)
+  exact (Definitional.Formula.freeClosed_rename ..).mpr (qs_source_closed_l (φ := .minimum φ) hc)
 
 noncomputable def nm_payoff_env_l (ρ : Env M 9) (q a b : M.Domain) : Env M 12 :=
   (((ρ.push q).push a).push b).reindex nm_payoff_slot_l
 
 theoremₛ nm_payoff_safe_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 9) :
-    Formula.satisfies ρ (nm_payoff_safe_m φ) ↔ ∀ q a b, ¬ Qs_source_d hZF φ (nm_payoff_env_l ρ q a b) := by
+    Formula.satisfies ρ (nm_payoff_safe_m φ) ↔ ∀ q a b, ¬ Qs_source_d hZF (.minimum φ) (nm_payoff_env_l ρ q a b) := by
   simp only [nm_payoff_safe_m,Formula.satisfies_forall_iff,Formula.satisfies_neg_iff,Formula.satisfies_rename,nm_payoff_env_l,
-    qs_source_sat_l hZF hc]
+    qs_source_sat_l hZF (φ := .minimum φ) hc]
 
 private theoremₛ nm_min_forces_swap_l {N : Structure.{u}} (ext : Extensional N) {φ : Formula 1 4}
     (hc) (η : Env N 12) (f₁ f₂ : FreeVarId → N.Domain)
@@ -63,7 +63,7 @@ theoremₛ nm_payoff_safe_rank_l .. (hc) {c X R θ α Vα}
   exact qs_no_minimum_l hZFC hc src (v_transitive_l I rank) rank (ρ.bound 0) hw cert
     (A₀ := ρ.bound 1) (P := ρ.bound 2) (V := ρ.bound 3) (W₀ := ρ.bound 4) (σ := ρ.bound 5)
     (a₀ := ρ.bound 6) (o := ρ.bound 7) (κ := ρ.bound 8) (q₀ := q) (sa := sa) (sq := sq) data.function
-    data.product name top ub data.binary data.empty data.alphabet hK data.a_check data.q_check
+    data.product name top ub data.real data.empty data.alphabet hK data.a_check data.q_check
     (nm_min_forces_swap_l native.1 hc (nm_payoff_env_l ρ q sa sq) _ _ data.minimum) seq hα rankα inside bound
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -125,7 +125,7 @@ theoremₛ nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : �
   have eq := native.1.eq_of_same_members o (ρ.bound 7) (fun x => iff_of_false (eo x) (empty x))
   subst o
   exact (nm_payoff_safe_sat_l native hc ρ).mp safe q₀ sa sq
-    ⟨fa,product,⟨U,name⟩,binary,empty,first,ca,cq,
+    ⟨fa,product,⟨U,name⟩,binary.1,empty,⟨_,first⟩,ca,cq,
       nm_min_forces_swap_l native.1 hc (nm_payoff_env_l ρ q₀ sa sq) _ _ forced⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -227,9 +227,17 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y : Fin 18 → M.Domain} 
     obtain ⟨z,hz,rfl⟩ := (ff B x).mp hx
     rw [ew₀,← fw]
     transferₛ from (functions z hz) via [delta0_image_l f fi ff] using [hE.1,Z.1] reading fn0_sat_l
+  have targetClock : (smdl_structure_l I (R := W) tgt.1.2.1).IsOmega (l (ν.bound 0)) := by
+    transferₛ from clock₀ via pl reading Formula.satisfies_isOmega_iff
+  have ewV := (ap_omega_l Z src tl tgt rank (ew₀.symm ▸ hw) (by rw [ew₀]; exact ret) l rl).trans ew₀
+  have dec := ub_rank_decide_l Z top ub tgt rank target ewV rfl targetClock
+    (em_order_l old.1 target.1 l pl (prod.order_l old))
+  have ready : Ap_ready_d (ν.bound 0) U₀ (ν.bound 2) (ν.bound 3) r := by
+    have moved : Ap_ready_d (l (ν.bound 0)) (l U₀) (l (ν.bound 2)) (l (ν.bound 3)) (l r) := dec.ready_l
+    transferₛ from moved via pl using [old.1,target.1] reading ap_ready_sat_l
   have sameA : f D₁ = U₂ := Z.1.eq_of_same_members _ _ fun x => by
     have aligned := ap_background_image_l Z src tl tgt rank old target (ew₀.symm ▸ hw)
-      (by rw [ew₀]; exact ret) l pl rl native (ew₀.symm ▸ top) (ew₀.symm ▸ ub) clock₀ (prod.order_l old)
+      (by rw [ew₀]; exact ret) l pl rl native ready clock₀ (prod.order_l old)
       nr.name na j pj full H₀ g (fun p => by change _ ↔ M.mem (j p).val H₀; rw [fix])
       value va f fi ff (fun p z h => (fixed (j p) z h).trans (fix p)) real x
     rw [realSet] at aligned

@@ -64,6 +64,25 @@ theoremₛ Ilc_map_d.inject_l
   have orig := cs.2 _ _ _ (mid ▸ xu 0 : Rd_entry_d (x 0) (u 1) _) (xu 1)
   exact src.inject.1.1.2 _ _ _ (orig ▸ first) last
 
+/-- 有限个实参同时来自一个方块，故纯集合语言的有界初等性传到极限。
+谓词将在读取低界真表时恢复。 -/
+theoremₛ Ilc_map_d.delta_l
+    (local' : ∀ ⦃r V D h t U C g j⦄, Ilc_cell_d H P H' P' L r V D h t U C g j →
+      Ra_delta_map_d k V U j) : Ra_delta_map_d k Y W π := by
+  refine ⟨map.inject_l Z left right start (fun {_ _ _ _ _ _ _ _ _} c => (local' c).inject),?_⟩
+  intro l φ hd hc η ξ val
+  haveₛ⟨_,V,_,_,_,U,_,_,_,cell,x,u,xv,xu,uw⟩ := map.tuple_l Z left start
+    (v := η.bound) (w := ξ.bound) val
+  haveₛ⟨⟨_,_,lv⟩,src⟩ := left.leg cell.1
+  haveₛ⟨⟨_,_,lu⟩,dst⟩ := right.leg cell.2.1
+  haveₛ⟨_,_,ly⟩ := left.level
+  haveₛ⟨_,_,lw⟩ := right.level
+  have a := src.bounded_l k (ja_value_trans_l K lv) (ja_value_trans_l K ly)
+  have b := dst.bounded_l k (ja_value_trans_l K lu) (ja_value_trans_l K lw)
+  let ρ : Env M l := ⟨x,fun _ => V⟩
+  let σ : Env M l := ⟨u,fun _ => U⟩
+  exact (a.delta hd hc ρ η xv).symm.trans (((local' cell).delta hd hc ρ σ xu).trans (b.delta hd hc σ ξ uw))
+
 variable (sy : Spred_d I e Y B S) (sw : Spred_d I b W E Q)
 include sy sw
 

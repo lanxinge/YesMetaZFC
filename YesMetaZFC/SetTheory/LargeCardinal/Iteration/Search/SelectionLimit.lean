@@ -21,6 +21,15 @@ theoremₛ It_limit_extension_d.prefix_l (ext : It_limit_extension_d Z ω c α T
   exact ⟨fun v t ta => (ext.order v t).trans (or_iff_left fun h => KP.mem_irrefl_d k α (h.1 ▸ ta)),
     fun i e ie => (read i e).mpr (.inl ie),ext.old_maps,fun _ _ e => e⟩
 
+theoremₛ It_limit_extension_d.models_l (ext : It_limit_extension_d Z ω c α T O G R B β T' O' G')
+    (models : ∀ i e, Rd_entry_d i e O → It_mem_d I e) :
+    ∀ i e, Rd_entry_d i e O' → It_mem_d I e := by
+  haveₛ⟨_,_,_,_,_,_,d,Y,S,_,_,_,_,md,ty,_,read,_⟩ := ext.limit
+  intro i e ie
+  rcases (read i e).mp ie with old | ⟨_,rfl⟩
+  · exact models _ _ old
+  · exact ⟨Y,S,md,ty⟩
+
 variable (stage : Itp_tree_d Z ω c α T O G R)
 include stage
 
@@ -32,13 +41,8 @@ theoremₛ Itp_tree_d.limit_l (lim : M.IsLimitOrdinal α)
       Itp_tree_d Z ω c β T' O' G' R := by
   obtain ⟨tree,models,sel,idx⟩ := stage
   haveₛ⟨β,T',O',G',ext⟩ := it_wf_branch_extend_l Z tree lim wf
-  haveₛ⟨_,_,_,_,_,_,d,Y,S,_,_,_,_,md,ty,_,read,_⟩ := ext.limit
   have keep := ext.prefix_l Z
-  refine ⟨β,T',O',G',ext,ext.tree,?_,?_,?_⟩
-  · intro i e ie
-    rcases (read i e).mp ie with old | ⟨_,rfl⟩
-    · exact models _ _ old
-    · exact ⟨Y,S,md,ty⟩
+  refine ⟨β,T',O',G',ext,ext.tree,ext.models_l Z models,?_,?_⟩
   · intro j _ ξ i p d L F sj pred xp pay
     haveₛ⟨u,ua,su⟩ := (tree.move_domain ξ).mp ⟨_,xp⟩
     obtain rfl := Structure.SuccessorOf.eq Z.1 sj su

@@ -78,7 +78,8 @@ theoremₛ Ew_sample_d.move_low_l (res : M.IsRestrictionOf I s g d₀) (inj : Co
   subst w
   haveₛ⟨z,fz,uz⟩ := (triangle f u).mp fu
   have out : Rd_entry_d b y z := by
-    haveₛ moved := ew_moved_sequence_l via [ha.1]
+    have low := donor.inject.1.input_mem_of_pairMember dd
+    have moved := ew_moved_sequence_l Z donor hw tw cw (tw _ low) low res nw ha.1 ab
     transferₛ from ax via donor.delta using [moved,xy,uz,rd_entry0_delta_l] reading rd_entry0_sat_l
   exact ⟨n,b,f,qt,⟨nw,ew_move_inj_l k ha inj ab,sample.agree.sub _ fl,D,sp,
     fn.mono_target_l sample.agree.sub⟩,z,((sample.restriction.2 f z).mp fz).2,out⟩

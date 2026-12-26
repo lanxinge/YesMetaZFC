@@ -33,6 +33,8 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLayerReading
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptanceImage
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePrefixType
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProjectum
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptableProjection
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNamedBound
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaLimit
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeLimit
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCoreSoundness
@@ -52,6 +54,8 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoveringSuccessor
 import YesMetaZFC.SetTheory.InnerModel.OD
 import YesMetaZFC.SetTheory.InnerModel.HOD
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
+import YesMetaZFC.SetTheory.InnerModel.Relative.BasisQuery
+import YesMetaZFC.SetTheory.InnerModel.Relative.LarChoice
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffModelMinimum
 
@@ -97,6 +101,11 @@ ja_first_test_l 在实际宏后继中取首次检出缺失截面的测试图。
 纯理论另按完整低阶理论和 Σ₁ 矩阵递推。Ra_def_subset_d.project_l 从载体外的
 可定义子集找到首个理论缺失级。Rth_table_d.recoded_l 逐槽翻译全部输入，
 Rth_drop_d.previous_l 由旧层的序数编号推出所有较低级投射均不低于旧高度。
+当一个可接受极限层以前的宏后继含有载体和解释谓词时，`Rth_drop_d.acceptable_l`
+由切点的基数性确定首个低投射及其后所有投射。解释谓词可以不可截取。
+有可截取解释谓词时，`Rth_first_d.obstruction_l` 把短 club 的缺失归结为
+直接前行的输入命名失败，或本行的单值序数输出有界。`Rth_first_d.reach_l`
+只要求共尾多次成功实际用到的见证有名字。
 `Rth_drop_d.club_or_cut_l` 从高度处的缺失表得到短 club 或第零级的一份缺失谓词迹。
 `Rth_level_d.closed_master_l` 构造带高参数主码的旧层，并在无此 club 时证明其内部分离。
 若第零级的 κ 理论完整，`Rnm_diagram_d.subset_l` 可沿单值名字解释搬运整个内部定义。
@@ -125,6 +134,8 @@ Rth_drop_d.previous_l 由旧层的序数编号推出所有较低级投射均不�
 `lar_ad_sat_l` 将带参数的 AD 公式解释为该模型满足内部 AD。
 `lar_counterexample_data_l` 从 AD 的否定提取固定实数参数、最小坏收益和有界证书。
 `PayoffQuerySound` 借助传递见证识别同一谓词、同一参数下的正负成员查询。
-大基数层的 `LargeCardinal.wd_ub_lar_ad_d` 从 ZFC、ω 个 Woodin 和上方一个
-可测基数推导所有泛 Baire 谓词的 L(A, ℝ) 满足 AD，`wd_lr_ad_l` 给出原无参情形。
+`lar_assert_sat_l` 对任意闭句给出带参数的相对化，`lr_assert_sat_l` 给出无参形式。
+`lar_native_dc_l` 在背景 ZFC 下给出 L(A, ℝ) 中的完整依赖选择。
+大基数层的 `LargeCardinal.wd_ub_lar_ad_plus_d` 从 ZFC、ω 个 Woodin 和上方一个
+可测基数推导所有泛 Baire 谓词的 L(A, ℝ) 满足 AD⁺。
 -/

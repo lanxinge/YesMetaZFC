@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.RecordedLimit
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.RecordedBoundary
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.RecordedAdmission
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.PredecessorTests
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.RecordedFailure

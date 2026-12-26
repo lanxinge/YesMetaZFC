@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.Forcing.Collapse.QueryProgram
 import YesMetaZFC.Model.Forcing.Collapse.ProductRealCollapse
 import YesMetaZFC.Model.Forcing.Names.SequenceForcing
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
@@ -682,23 +683,23 @@ theoremₛ Fp_sym_name_d.minimum_top_l {φ : Formula 1 4} (hc : φ.FreeClosed) {
 
 end YesMetaZFC.Model.Forcing.Internal
 
-/-! ## 由顶条件的统一最小代码判定每个原查询点 -/
+/-! ## 由顶条件上的统一断言判定每个原查询点 -/
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.InnerModel.Relative
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theoremₛ Rp_lar_pair_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
+theoremₛ Rp_lar_pair_d.query_top_l {φ : Qs_program_l} (hc : φ.Closed)
     {ω A P R W σ a q o s t τ : M.Domain} (bundle : Rp_lar_pair_d hZF ω A P R σ)
     (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) A ω W)
     (product : Fp_product_d hZF ω A P R)
     (empty : ∀ x, ¬ M.mem x o) (ca : Check_d M o a s) (cq : Check_d M o q t)
-    (forced : Forces_d M P R P (dm_min_m φ) (⟨fun i => [σ,s,t].get i,fun _ => σ⟩ : Env M 3) o)
+    (forced : Forces_d M P R P (qs_goal_m φ) (⟨fun i => [σ,s,t].get i,fun _ => σ⟩ : Env M 3) o)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
     {x : (extension_l M hZF P R P G).Domain} (value : Qval_d M P R P G τ x)
     (real : Rp_value_d hZF ω A P R G x) :
-    G o ∧ ((∃ p, G p ∧ Qs_force_d (dq_signed_m φ true) P R σ ω a τ o p) ∨
-      ∃ p, G p ∧ Qs_force_d (dq_signed_m φ false) P R σ ω a τ o p) := by
+    G o ∧ ((∃ p, G p ∧ Qs_force_d (qs_answer_m φ true) P R σ ω a τ o p) ∨
+      ∃ p, G p ∧ Qs_force_d (qs_answer_m φ false) P R σ ω a τ o p) := by
   have O := product.order_l hZF
   have hE := preserves_zf_l O hZF generic
   have go := (fillₛ product_empty_top_mem_l via []).2
@@ -708,17 +709,18 @@ theoremₛ Rp_lar_pair_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   obtain ⟨r,_,nr,_,Z,D,K,vZ,_,vk,pair,_⟩ := name.value_l hZF product generic
   let E := extension_l M hZF P R P G
   let η : Env E 3 := ⟨[K,j a,j q].get,fun _ => K⟩
-  have least := dm_min_of_forced_l hZF O generic hc envₛ[σ,s,t] η
-    (by rowₛ [checks a s ca,checks q t cq]) go forced
+  have truth : Formula.satisfies η (qs_goal_m φ) :=
+    (forcing_closed_truth_l hZF O generic _ (qs_goal_closed_l hc) envₛ[σ,s,t] η
+      (by rowₛ [checks a s ca,checks q t cq])).mp ⟨o,go,forced⟩
   have hw' : E.IsOmega (j ω) := image_omega_kp_l j inj full hZF (ZF.modelsKP hE) hw
-  obtain ⟨D',Z',pair',either⟩ := least.signed_queries_l hE hc hw'
-  obtain ⟨_,ez⟩ := kpair_injective_l E pair' pair
-  subst Z'
   obtain ⟨B,vB,members⟩ := nr.value_l hZF hw fa product generic
+  have reals (r) (hr : E.mem r Z) : Fn0_d (j ω) (j ω) r :=
+    ((members r).mp ((qval_unique_l vB vZ).symm ▸ hr)).function_l hZF hw fa product generic j ground
+  have either := qs_goal_answer_l hE hc hw' pair reals truth (x := x)
   have hx : E.mem x Z := qval_unique_l vB vZ ▸ (members x).mpr real
-  have side sign := (qs_truth_l hZF O generic (φ := dq_signed_m φ sign) (dq_signed_closed_l hc sign)
+  have side sign := (qs_truth_l hZF O generic (φ := qs_answer_m φ sign) (qs_answer_closed_l hc sign)
     (ω := ω) (a := a) go j ground vk value).mpr
-  have sat sign := (dq_signed_sat_l (ZF.modelsKP hE) hc sign envₛ[K,j ω,j a,x]).mpr
-  exact ⟨go,(either x hx).imp (fun h => side true (sat true h)) (fun h => side false (sat false h))⟩
+  have sat sign := (qs_answer_sat_l (ZF.modelsKP hE) hc sign envₛ[K,j ω,j a,x]).mpr
+  exact ⟨go,(either hx).imp (fun h => side true (sat true h)) (fun h => side false (sat false h))⟩
 
 end YesMetaZFC.Model.Forcing.Internal

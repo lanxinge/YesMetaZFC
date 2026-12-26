@@ -28,16 +28,15 @@ theoremₛ rth_at_delta_l {d} (P b q z : Term d) :
   .existsMem _ (rd_triple0_delta_l ..)
 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (ly : Ja_value_d B β Y)
-    (sy : Spred_d I e Y B S)
+    (sy : Spred_d I e Y H S)
 local_alias "N₀" => smdl_structure_l I (R := S) sy.1.2.1
 include hw ob ly sy
 
-theoremₛ ja_inner_master_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (yy : M.mem Y X) (bx : M.mem B X) :
+theoremₛ ja_inner_master_l (cy : Ra_closed_d H Y) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+    (yy : M.mem Y X) (bx : M.mem H X) :
     ∃ P, M.mem P X ∧ ∀ b q z, M.mem b Y → M.mem q Y → M.mem z Y →
       (Rth_at_d P b q z ↔ Ra_mc_row_d k ω e Y b q z) := by
   have ty := ja_value_trans_l K ly
-  have cy := ja_value_closed_l K ob ly
   obtain ⟨φ,hφ,cφ,uniform⟩ := ra_mc_formula_l Z hw
   have test := uniform ob ly sy cy
   let arg : Fin 3 → Term 4 := fun i => .bound (([0,2,1] : List (Fin 4)).get i)
@@ -112,8 +111,8 @@ private theoremₛ rth_inner_row_l (dy : M.MemberSubset δ Y) (ay : M.mem a Y) (
     exact ⟨fun h => (test (ty _ tt _ h)).mp h,fun h => (test (sub _ ((tab u).mpr h))).mpr h⟩
 
 /-- 小载体可以按外部给定的序数截点解释第二行。只要待分离的域已在上层，就能在上层收集。 -/
-theoremₛ ja_inner_second_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (yy : M.mem Y X) (bx : M.mem B X) (od : M.IsOrdinal δ) (dy : M.MemberSubset δ Y)
+theoremₛ ja_inner_second_l (cy : Ra_closed_d H Y) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+    (yy : M.mem Y X) (bx : M.mem H X) (od : M.IsOrdinal δ) (dy : M.MemberSubset δ Y)
     (ay : M.mem a Y) (py : M.mem p Y) (nx : M.mem N X) (ny : M.MemberSubset N Y)
     (read : ∀ z, M.mem z t ↔ M.mem z N ∧ Rth_cut_row_d k ω e Y δ a p z) : M.mem t X := by
   have tx := ja_value_trans_l K lx

@@ -185,13 +185,24 @@ structure Ic_rank_budget_d (ω P τ η W : M.Domain) : Prop where
   cover : ∃ κ Pκ μ, M.IsInfiniteCardinal I ω κ ∧ M.mem τ κ ∧ M.IsPowerSetOf Pκ κ ∧
     M.IsInfiniteCardinal I ω μ ∧ M.IsCardinalOf I μ Pκ ∧ M.IsHartogsNumber I η μ
 
+theoremₛ ic_rank_budget_at_l (CM : M.Models ZFC) {ω P τ κ}
+    (hw : M.IsOmega ω) (power : M.IsPowerSetOf P ω) (card : M.IsCardinalOf I τ P)
+    (regκ : M.IsRegularCardinal I κ) (wκ : M.mem ω κ) (τκ : M.mem τ κ) :
+    ∃ μ η W, Ic_rank_budget_d Z ω P τ η W ∧ M.mem κ η ∧ M.IsHartogsNumber I η μ ∧
+      ∃ A, M.IsPowerSetOf A κ ∧ M.IsCardinalOf I μ A := by
+  obtain ⟨A,μ,η,W,kinf,pow,minf,mc,har,reg,wη,rW,kη⟩ := it_vector_rank_cover_l Z CM hw regκ wκ
+  have τη := har.1.transitive _ kη _ τκ
+  exact ⟨μ,η,W,⟨power,card,rW,reg,wη,τη,ec_closed_rank_l Z reg τη rW,κ,A,μ,kinf,τκ,pow,minf,mc,har⟩,
+    kη,har,A,pow,mc⟩
+
 theoremₛ ic_rank_budget_l (CM : M.Models ZFC) {ω P τ D}
     (hw : M.IsOmega ω) (power : M.IsPowerSetOf P ω) (card : M.IsCardinalOf I τ P) (h : M.mem τ D) :
     ∃ η W, Ic_rank_budget_d Z ω P τ η W ∧ M.mem D W := by
-  haveₛ⟨κ,Pκ,μ,η,W,kinf,τκ,powκ,minf,mc,har,reg,wη,rW,dW⟩ := it_vector_rank_cover_l Z CM hw card.1.1 h
-  have τη : M.mem τ η := by balance [v_transitive_l, ZF.v_ordinal_height_l, card.1.1]
-  have close := ec_closed_rank_l Z reg τη rW
-  balance via []
+  obtain ⟨κ,U,reg,wκ,rU,du⟩ := ZFC.v_regular_cover_l I CM hw D
+  have τκ := ZF.v_ordinal_height_l Z rU card.1.1 (v_transitive_l I rU D du τ h)
+  obtain ⟨_,η,W,budget,kη,_⟩ := ic_rank_budget_at_l Z CM hw power card reg wκ τκ
+  exact ⟨η,W,budget,ZF.v_mono_l I Z rU budget.rank
+    (budget.regular.isCardinal.1.transitive.memberSubset kη) D du⟩
 
 /-- 固定复制历史上的序数下降检验、良基枝与同枝极限因子。 -/
 noncomputable def Ic_rank_analysis_d (ω T Q G H Q' G' o A π α z W η : M.Domain) : Prop :=

@@ -29,14 +29,14 @@ include lb lu hu ux dv graph
 include fn
 
 /-- 在源中同时记录每个输入下全部通过检验的候选码。
-域 V 包含 δ，因此足以核验不晚于 δ 的每个阶段。 -/
-theoremₛ Rk_prev_d.records_l (ds : M.mem δ σ) :
-    ∃ V κ H, M.mem V X ∧ M.TransitiveSet V ∧ Rk_domain_d ω V κ ∧ M.mem δ V ∧ M.mem κ σ ∧
+域 V 包含预先指定的低集合，因此足以同时核验其中全部候选码。 -/
+theoremₛ Rk_prev_d.records_l (zu : M.mem z U) :
+    ∃ V κ H, M.mem V X ∧ M.TransitiveSet V ∧ Rk_domain_d ω V κ ∧ M.mem z V ∧ M.mem κ σ ∧
       M.mem H X ∧ ∀ i x, Rd_entry_d i x F → ∀ a,
         Rd_entry_d i a H ↔ M.mem a V ∧ ∃ w, Rk_success_d X D σ Φ Ψ x a w := by
   have tr := ja_value_trans_l K lx
   haveₛ⟨V,_,κ,f,vu,_,ks,fu,dv',⟨_,ob,ord⟩,dom,inj⟩ :=
-    rk_domain_l Z hw lb.1 lu lb lu hu (fun _ h => h) ((hu _).mp ds).1
+    rk_domain_l Z hw lb.1 lu lb lu hu (fun _ h => h) zu
   have vx := ux _ vu
   have wx := ux _ dv
   have tv := (ra_order_coherence_l K ob ord).1

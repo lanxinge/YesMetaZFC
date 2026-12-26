@@ -245,7 +245,8 @@ open SetTheory.Stationary SetTheory.LargeCardinal
 
 /-- 在指定的实际扩张中，源的名字池覆盖全部实数。
     对同一名字在原泛型上读出一个接受符号，构造对应地面树的实际像枝。 -/
-theoremₛ cr_signed_extension_cover_l
+theoremₛ qs_signed_extension_cover_l {φ : Bool → Formula 1 4} (closed : ∀ s, (φ s).FreeClosed)
+    (opposite : φ false = .neg (φ true))
     {κ H₀ c X R u S L T E K Ws D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z₀ W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An positive negative}
     (source trans)
     (ω P V σ a₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
@@ -255,8 +256,8 @@ theoremₛ cr_signed_extension_cover_l
     (joint : Jt_tree_d Z ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z₀ W Y a b c' d' l r F A)
     (link : Nr_link_d Z joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
     (params)
-    (pos : Qs_tree_d Z (cr_tree_root_m true) link.tree σ.val a₀.val positive)
-    (neg : Qs_tree_d Z (cr_tree_root_m false) link.tree σ.val a₀.val negative)
+    (pos : Qs_tree_d Z (φ true) link.tree σ.val a₀.val positive)
+    (neg : Qs_tree_d Z (φ false) link.tree σ.val a₀.val negative)
     {G} (gen j ground) :
     let W := extension_l M Z P.val V.val P.val G
     let native := ZFC.models_zf_l (certificate.native_l I Z hw)
@@ -285,18 +286,17 @@ theoremₛ cr_signed_extension_cover_l
   haveₛ⟨τ, k, y, value, check, typed, graph⟩ := names x real
   haveₛ⟨z,zv⟩ := name_value_l (R := V) (z := P) (U := G₀) name
   let ρ : Env U 4 := ⟨fun i => [z,k ω,k a₀,y].get i,fun _ => z⟩
-  let ZU := preserves_zf_l O native g
-  have branch (s : Bool) (B : M.Domain) (tree : Qs_tree_d Z (cr_tree_root_m s) link.tree σ.val a₀.val B)
-      (sat : Formula.satisfies ρ (cr_tree_root_m s)) :
+  have branch (s : Bool) (B : M.Domain) (tree : Qs_tree_d Z (φ s) link.tree σ.val a₀.val B)
+      (sat : Formula.satisfies ρ (φ s)) :
       Tp_projection_d (kp_pair_l (ZF.modelsKP ZW)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j B) x := by
-    haveₛ⟨p,hp,force⟩ := (qs_truth_l native O g (cr_tree_root_closed_l s) (ω := ω) (a := a₀)
+    haveₛ⟨p,hp,force⟩ := (qs_truth_l native O g (closed s) (ω := ω) (a := a₀)
       hb k check zv value).mpr sat
-    haveₛ⟨q,fq,br,read⟩ := tree.extension_complete_l zC (cr_tree_root_closed_l s) source trans ω P V σ a₀ p b τ
+    haveₛ⟨q,fq,br,read⟩ := tree.extension_complete_l zC (closed s) source trans ω P V σ a₀ p b τ
       hw certificate O gen j ji jf ground sh gn joint link params hp hb real ⟨k,y,value,check,typed,graph⟩ name force
     exact ⟨q,by balance [fn0_function_l] ,br,⟨by balance [fn0_function_l] ,read⟩⟩
-  by_cases hx : Cr_real_query_d ZU (k ω) (k a₀) y
-  · exact .inl (fillₛ branch via [(cr_tree_root_sat_l ZU true ρ).mpr hx])
-  · exact .inr (fillₛ branch via [(cr_tree_root_sat_l ZU false ρ).mpr hx])
+  by_cases hx : Formula.satisfies ρ (φ true)
+  · exact .inl (branch true _ pos hx)
+  · exact .inr (branch false _ neg (opposite.symm ▸ (Formula.satisfies_neg_iff ρ _).mpr hx))
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_CountableSharpTreeCover

@@ -1,10 +1,11 @@
 # 大基数、迭代树与 $L(A,\mathbb R)$ 的决定性
 
-本目录在模型内部形式化 Woodin 基数、短扩展器、迭代树、弹性类型、辅助闭博弈与实数吸收。主定理从 ZFC、一列严格递增的 $\omega$ 个 Woodin 基数及其上一个可测基数推出 $\forall A\in\Gamma^\infty,\ L(A,\mathbb R)\models\mathrm{AD}$。
+本目录在模型内部形式化 Woodin 基数、短扩展器、迭代树、弹性类型、辅助闭博弈与实数吸收。主定理从 ZFC、一列严格递增的 $\omega$ 个 Woodin 基数及其上一个可测基数推出 $\forall A\in\Gamma^\infty,\ L(A,\mathbb R)\models\mathrm{AD}^+$。
 
-- [主定理](Determinacy/LReal.lean) 中的 `wd_ub_lar_ad_d` 给出纯隶属语言推导。
+- [主定理](Determinacy/LRealPlus.lean) 中的 `wd_ub_lar_ad_plus_d` 给出纯隶属语言推导。
   - 模型 $\mathcal{M}$ 满足 $\mathrm{ZFC}$，并给出内部 $\omega$ 上严格递增的 Woodin 序列（`Wd_sequence_d`），取值全部低于同一个可测基数（`Measurable_d`）。
-  - `wd_gamma_lar_ad_l` 对内部泛 Baire 集 $A$ 给出 `lar_model_l hZF A` 满足 `Axioms.ad_axiom`。空谓词特例 `wd_lr_ad_l` 保持原有的 `Axioms.lr_ad` 结论。
+  - `wd_gamma_lar_ad_plus_l` 对内部泛 Baire 集 $A$ 给出 `lar_model_l hZF A` 满足 `Axioms.ad_plus`。空谓词由 `wd_lr_ad_plus_d` 给出 `Axioms.lr_ad_plus`。
+  - `wd_tc_lar_ad_plus_l` 只需每项 Woodin 的坍缩各有一对覆盖树。[`wd_bounded_lar_ad_plus_d`](Determinacy/BoundedPlus.lean) 进一步给出对所有参数同时有效的单个检验坐标。[原 AD 定理](Determinacy/LReal.lean) 及其大基数闭句仍然保留。
 - [带谓词的证明大纲](Determinacy/README.md) 说明如何同步返回谓词与实数。[原无参证明](../../../markdown/LR_AD.md) 详述迭代和高度提升。
 - **命名空间约定**：所有数学声明均位于 `YesMetaZFC.SetTheory.LargeCardinal` 命名空间，源文件按数学职责划分为以下八个子目录。
 
@@ -21,7 +22,7 @@
 | [5. Game](Game/README.md) | 三阶段辅助闭博弈（Type Game）、历史恢复、Gale–Stewart 闭博弈决定性实例，以及地面策略与 $\mathrm{Col}(\omega,\delta)$ 泛型策略的二择一（Neeman 6.1–6.10） |
 | [6. Demand](Demand/README.md) | 奇祖先深度调度、内部幂集编码与可数枚举、demanding 运行与非偶数共尾枝上的任务全覆盖 |
 | [7. Absorption](Absorption/README.md) | 实数与稠密任务的联合吸收、派生实数迹 $\mathbb R^*[H]=\mathbb R\cap P$、谓词迹 $A\cap\mathbb R^*[H]$、查询见证的返回及正规测度尾迭代 |
-| [8. Determinacy](Determinacy/README.md) | 正负查询树、坍缩覆盖、双树胜策与反方树秩、最小坏收益反证和 $L(A,\mathbb R)\models\mathrm{AD}$ 的形式推导 |
+| [8. Determinacy](Determinacy/README.md) | 正负查询树、坍缩覆盖、双树胜策与反方树秩、最小反例选取、比较表编码和 $L(A,\mathbb R)\models\mathrm{AD}^+$ 的形式推导 |
 
 ---
 
@@ -60,7 +61,7 @@
 - **等价刻画**：当前 `Woodin_d` 采用 $V_\delta$ 内的 $A$-strong 刻画并给出了对象公式与语义对应；与其他常见 Woodin 基数定义之间的完整形式化等价尚未单独展开。
 
 ```bash
-# 单独构建 L(A, ℝ) ⊨ AD 主定理模块或整个大基数入口
-lake build YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LReal
-lake build YesMetaZFC.SetTheory.LargeCardinal
+# 单独构建 AD⁺ 主定理模块或整个大基数入口
+lake --wfail build +YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LRealPlus
+lake --wfail build +YesMetaZFC.SetTheory.LargeCardinal
 ```

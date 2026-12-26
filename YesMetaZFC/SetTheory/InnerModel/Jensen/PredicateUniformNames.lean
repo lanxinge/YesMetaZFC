@@ -45,7 +45,7 @@ theoremₛ Rk_basis_d.of_span_l {g : Ru_kind M}
 /-- 投射等于全高度时，实际三元组本身就是低名字。 -/
 theoremₛ Rg_level_d.height_basis_l (eq : σ = θ) : Rk_basis_d k ω A θ D σ hs := by
   subst σ
-  haveₛ⟨β,U,lb,lu,hu,ux⟩ := layer.theory.prefix_l Z hw oa lx ht hs cl old high layer.wide
+  haveₛ⟨_,β,U,lb,lu,hu,ux⟩ := layer.theory.prefix_l Z hw oa lx ht hs cl old high layer.wide
   haveₛ⟨g,_,prior⟩ := layer.prev_l Z hw oa lx hs cl ht old high
   have ab := ja_index_le_of_ordinals_l Z hw oa lb.1 lx lu (fun i ix oi => ((hu _).mp ((ht _).mpr ⟨ix,oi⟩)).1)
   have xu := ja_value_mono_l K ab lx lu
@@ -58,7 +58,7 @@ theoremₛ Rg_level_d.height_basis_l (eq : σ = θ) : Rk_basis_d k ω A θ D σ 
 theoremₛ Rg_level_d.terms_basis_l {g : Ru_kind M} (prior : Rk_prev_d k ω c X θ D g)
     (px : M.mem p X) (terms : ∀ w, Rg_input_d X D σ w → Rp_term_d ω σ hs g p w) :
     Rk_basis_d k ω A θ D σ hs := by
-  haveₛ⟨β,U,lb,lu,hu,ux⟩ := layer.theory.prefix_l Z hw oa lx ht hs cl old high layer.wide
+  haveₛ⟨_,β,U,lb,lu,hu,ux⟩ := layer.theory.prefix_l Z hw oa lx ht hs cl old high layer.wide
   have cu := (ja_value_closed_l K lb.1 lu).1
   have low : M.MemberSubset σ U := fun _ h => ((hu _).mp h).1
   have lim := hu.nonempty_limit_l Z lb.1 lu (low _ layer.wide)

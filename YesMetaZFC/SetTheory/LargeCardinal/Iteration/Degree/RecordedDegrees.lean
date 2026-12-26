@@ -57,6 +57,44 @@ theoremₛ Itp_predicate_d.interval_l (it : Rd_entry_d i t T) (lt : M.mem i t)
   exact .inr ⟨fail,fail.origin_l CM tree models root base empty pred ij all between start lev px gen⟩
 end
 
+section
+variable (Z : M.Models ZF)
+local_alias "k" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l k
+local_alias "K" => ZF.models_kpi_l Z
+variable (tree : Ili_tree_d k ω α T O G P)
+include Z tree
+
+/-- 起点的逐行检验不依赖于日后选择哪条共尾枝。 -/
+theoremₛ Ili_tree_d.first_row_l (hw : M.IsOmega ω) (ia : M.mem i α) (mw : M.mem m ω) :
+    ∃ U C u V θ D ρ, ∃ src : Ili_view_d k O P i U C u V θ,
+      Rth_level_d k ω u U θ m D ρ ∧
+      ((¬ M.IsLimitOrdinal ρ ∧ M.mem ρ θ ∧
+        ∃ p, M.mem p U ∧ ∃ W, Rth_table_d k ω u U θ m ρ p W ∧ ¬ M.mem W U) ∨
+      M.IsLimitOrdinal ρ ∧
+        ((∃ g, Ru_at_d k ω u U θ m g ∧
+          ∀ p, M.mem p U → ∃ x, M.mem x U ∧ ¬ Rp_term_d ω ρ src.2.2.1 g p x) ∨
+        ∃ p, M.mem p U ∧ Rp_row_gen_d k ω θ m ρ src.2.2.1 p)) := by
+  haveₛ⟨U,C,u,V,θ,src⟩ := tree.view_l Z ia
+  haveₛ⟨_,⟨_,oa,lx⟩,wu,ot⟩ := tree.data_l Z ia src
+  haveₛ⟨D,ρ,lev⟩ := rth_level_exists_l Z hw ot u U m mw
+  refine ⟨U,C,u,V,θ,D,ρ,src,lev,?_⟩
+  by_cases lim : M.IsLimitOrdinal ρ
+  case neg =>
+    have rt := (lev.unfold_l.2.1.1.resolve_left fun eq =>
+      lim (eq.symm ▸ src.2.2.2.nonempty_limit_l Z oa lx wu)).1
+    exact .inl ⟨lim,rt,lev.missing_l Z hw ot rt⟩
+  refine .inr ⟨lim,?_⟩
+  by_cases some : ∃ p, M.mem p U ∧ Rp_row_gen_d k ω θ m ρ src.2.2.1 p
+  · obtain ⟨p,px,gen⟩ := some
+    exact .inr ⟨p,px,gen⟩
+  haveₛ⟨g,tag⟩ := lev.kind_l
+  refine .inl ⟨g,tag,fun p px => ?_⟩
+  apply Classical.byContradiction
+  intro no
+  exact some ⟨p,px,g,tag,fun x xx => Classical.byContradiction fun bad => no ⟨x,xx,bad⟩⟩
+end
+
 /-- 给定起点和行号后的全部结果。投射不是极限时给出一张真实缺表，
 没有生成参数时逐参数给出漏掉的对象。其余情形只剩实际操作上的失败或极限计算。 -/
 def Ili_analysis_d (l : M.Models KP) (ω T O G R P i t m Y B e S β : M.Domain)
@@ -89,24 +127,9 @@ theoremₛ Itp_predicate_d.analysis_l (it : Rd_entry_d i t T) (lt : M.mem i t)
     Ili_analysis_d k ω T O G R P i t m Y B e S β dest := by
   have data := pred.indexed_l CM tree models root base empty
   have ia := (tree.diagram.order.bound _ _ it).1
-  haveₛ⟨U,C,u,V,θ,src⟩ := data.view_l Z ia
-  haveₛ⟨_,⟨_,oa,lx⟩,wu,ot⟩ := data.data_l Z ia src
-  have hw := tree.omega
-  haveₛ⟨D,ρ,lev⟩ := rth_level_exists_l Z hw ot u U m mw
-  refine ⟨U,C,u,V,θ,D,ρ,src,lev,?_⟩
-  by_cases lim : M.IsLimitOrdinal ρ
-  case neg =>
-    have rt := (lev.unfold_l.2.1.1.resolve_left fun eq =>
-      lim (eq.symm ▸ src.2.2.2.nonempty_limit_l Z oa lx wu)).1
-    exact .inl ⟨lim,rt,lev.missing_l Z hw ot rt⟩
-  refine .inr ⟨lim,?_⟩
-  by_cases some : ∃ p, M.mem p U ∧ Rp_row_gen_d k ω θ m ρ src.2.2.1 p
-  · obtain ⟨p,px,gen⟩ := some
-    exact .inr ⟨p,px,gen,pred.interval_l CM tree models root base empty it lt limit src lev lim px gen dest⟩
-  haveₛ⟨g,tag⟩ := lev.kind_l
-  refine .inl ⟨g,tag,fun p px => ?_⟩
-  apply Classical.byContradiction
-  intro no
-  exact some ⟨p,px,g,tag,fun x xx => Classical.byContradiction fun bad => no ⟨x,xx,bad⟩⟩
+  haveₛ⟨U,C,u,V,θ,D,ρ,src,lev,split⟩ := data.first_row_l Z tree.omega ia mw
+  refine ⟨U,C,u,V,θ,D,ρ,src,lev,split.imp_right fun ⟨lim,rest⟩ => ⟨lim,rest.imp_right ?_⟩⟩
+  rintro ⟨p,px,gen⟩
+  exact ⟨p,px,gen,pred.interval_l CM tree models root base empty it lt limit src lev lim px gen dest⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

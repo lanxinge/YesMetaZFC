@@ -19,7 +19,7 @@ variable (hw : M.IsOmega ω) (lx : Ra_level_d A' X) (ly : Ra_level_d B' Y)
     (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
     (cx : Ra_closed_d A X) (cy : Ra_closed_d B Y)
     (hx : Ra_height_d θ X) (hy : Ra_height_d β Y)
-    (map : Spred_s0map_d I c R e S j sx.1 sy.1)
+    (map : Ra_delta_map_d k X Y j)
     (lev : Rth_level_d k ω c X θ n D ρ) (dst : Rth_level_d k ω e Y β n E τ)
     (lift : Rth_lift_d j D ρ E τ) (ar : M.mem a ρ) (xa : M.mem x a)
 include Z hw lx ly sx sy cx cy hx hy map lev dst lift ar xa
@@ -41,10 +41,9 @@ theoremₛ Rth_lift_d.previous_l (su : M.SuccessorOf n m)
   obtain ⟨rfl,rfl⟩ := src.unique_l Z hw ot prev
   obtain ⟨rfl,rfl⟩ := out.unique_l Z hw og prev'
   haveₛ⟨ax,ord⟩ := (hx _).mp (lev.unfold_l.2.1.sub_l ot _ ar)
-  have delta : Ra_delta_map_d k X Y j := ⟨map.inject,fun {_ _} d h => map.base_l I k sx sy tx ty d h⟩
   have blocks : Rg_map_d sx sy V σ W ν j := fun {_ _} pr cl {_ _} val =>
     lift.blocks_l Z hw oa left ob right sx sy cx cy (src.bound_subset_l hx ot)
-      (out.bound_subset_l hy og) delta lev next next' ar xa ord ax pr cl val
+      (out.bound_subset_l hy og) map lev next next' ar xa ord ax pr cl val
   exact ⟨blocks,Rg_map_d.lift_l Z sx sy tx ty map.inject.1 blocks⟩
 
 /-- 只需一个非空低界，不要求整个 ω 低于投射。
