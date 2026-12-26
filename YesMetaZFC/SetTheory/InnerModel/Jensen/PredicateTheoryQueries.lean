@@ -37,14 +37,13 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ rth_lookup_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (hs : Spred_d I c X B R) (amen : Ra_closed_d B X) (o) :
-    ∃ t j, M.mem t X ∧ M.mem j ω ∧ Rth_label_d X j t ∧ Rth_query_d k ω c X t (Rth_lookup_d k ω c X o) := by
-  have tr := ja_value_trans_l K lx
-  haveₛ⟨p,px⟩ := hs.1.2.1
-  let N := smdl_structure_l I (R := R) hs.1.2.1
+/-- 先固定读取真值关系的程序，再指定解释它的载体。
+同一个自然数可在任意带谓词的层上读取对应的列。 -/
+theoremₛ rth_lookup_l (hw : M.IsOmega ω) (o : Bool) :
+    ∃ j, M.mem j ω ∧ ∀ {α A X c B R}, M.IsOrdinal α → Ja_value_d A α X →
+      Spred_d I c X B R → Ra_closed_d B X →
+        ∃ t, M.mem t X ∧ Rth_label_d X j t ∧ Rth_query_d k ω c X t (Rth_lookup_d k ω c X o) := by
   haveₛ⟨φ,pr,hc,uniform⟩ := ra_mc_formula_l Z hw
-  have test := uniform oa lx hs amen
   let slot (i : Fin 9) : Term 11 := .bound ⟨i.val,by omega⟩
   let a := rth_cell_m o (.bound 9) (.bound 10) slot
   let arg : Fin 3 → Term 11 := fun j => .bound (([3,1,5] : List (Fin 11)).get j)
@@ -52,8 +51,16 @@ theoremₛ rth_lookup_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value
   have b : a.FreeClosed := by balance [rth_cell_m_freeClosed, Eq.refl]
   haveₛ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure d) (pr_base_closed_l a b) (pr.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr hc)
-  refine rth_numbered_l Z hw tr amen.1 (ja_nat_subset_l Z hw lx px) hs (φ := rt_exists_m 9 ψ)
-    (hψ.rt_exists_l (n := 9)) ((rt_exists_closed_l _).mpr cψ) ?_
+  haveₛ⟨t,j,jw,_,interpret⟩ := rth_uniform_l Z hw (φ := rt_exists_m 9 ψ)
+    (hψ.rt_exists_l (n := 9)) ((rt_exists_closed_l _).mpr cψ)
+  refine ⟨j,jw,?_⟩
+  intro α A X c B R oa lx hs amen
+  have tr := ja_value_trans_l K lx
+  haveₛ⟨_,px⟩ := hs.1.2.1
+  let N := smdl_structure_l I (R := R) hs.1.2.1
+  have test := uniform oa lx hs amen
+  haveₛ⟨tx,label,run⟩ := interpret tr amen.1 (ja_nat_subset_l Z hw lx px) hs
+  refine ⟨t,tx,label,run ?_⟩
   intro ρ
   have row (v : Fin 9 → N.Domain) :
       Formula.satisfies (rt_push_d ρ 9 v) ψ ↔

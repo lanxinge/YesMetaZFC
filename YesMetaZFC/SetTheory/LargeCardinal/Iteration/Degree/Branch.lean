@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
-variable {ω X Y c e R S j f g P i x y a b A V z t h H D : M.Domain}
-variable {q p u v w α m E B Q T W G O C : M.Domain}
+variable {ω X Y c e R S j f g P i x y a A V z t h H D q : M.Domain}
+variable {u v w α m E B Q T W G O C : M.Domain}
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
@@ -67,9 +67,7 @@ theoremₛ It_cone_d.degree_l (target : Ra_level_d E Y) (ey : M.MemberSubset E Y
     haveₛ⟨_,_,_,_,_,_,m⟩ := (data dest).2.2
     haveₛ⟨_,_,_,_,_,_,arrow⟩ := step
     refine ⟨fn0_of_function_l k src.inject.1,fun a av => ?_⟩
-    haveₛ⟨b,bw,ab⟩ := arrow.inject.1.2.2 _ av
-    haveₛ⟨u,uu,bu⟩ := m.inject.1.2.2 _ bw
-    exact ⟨b,bw,u,uu,ab,bu,cone.commute _ _ _ _ _ ij start.1 dest.1 _ _ _ ab bu⟩
+    balance [arrow.inject.1.2.2, m.inject.1.2.2, cone.commute _ _ _ _ _ ij start.1 dest.1]
   intro i V D g start y yy
   have ib := index start.1
   haveₛ⟨t,h,u,th,uy⟩ := cone.cover y yy
@@ -80,11 +78,10 @@ theoremₛ It_cone_d.degree_l (target : Ra_level_d E Y) (ey : M.MemberSubset E Y
     haveₛ⟨j,tj⟩ := graph.map_l Z ti
     haveₛ⟨W,C,_,dest,_,_,_,_,_,_,_,m⟩ := node th
     haveₛ⟨_,_,_,_,_,_,step⟩ := maps.step_l k tb ib tj dest (data start).1
-    haveₛ⟨v,vv,uv⟩ := step.inject.1.2.2 _ (m.inject.1.input_mem_of_pairMember uy)
     haveₛ⟨_,_,_,_,_,_,fm⟩ := (data start).2.2
-    haveₛ⟨p,_,vp⟩ := fm.inject.1.2.2 _ vv
-    have same := m.inject.1.1.2 _ _ _ (cone.commute _ _ _ _ _ tj th start.1 _ _ _ uv vp) uy
-    exact ⟨i,g,v,start.1,graph.order.refl _ (branch.subset _ ib),same ▸ vp⟩
+    chaseₛ [step.inject.1, m.inject.1] at u as ⟨v, _, uv⟩
+    refine ⟨i,g,v,start.1,graph.order.refl _ (branch.subset _ ib),?_⟩
+    chaseₛ [cone.commute _ _ _ _ _ tj th start.1, m.inject.1, fm.inject.1, step.inject.1]
   haveₛ⟨w,q,x,wq,iw,xy⟩ := later
   haveₛ⟨W,C,end',_⟩ := node wq
   haveₛ⟨j,ij⟩ := graph.map_l Z iw

@@ -19,12 +19,12 @@ abbrev Rk_line_d (l : M.Models KP) (ω c X : M.Domain) (g : Ru_kind M) (a p z : 
 
 variable {g : Ru_kind M}
 
-theoremₛ Rk_prev_d.read_l {l : M.Models KP} (prior : Rk_prev_d l ω c X θ D g)
+theoremₛ Ru_row_d.read_l {l : M.Models KP} (row : Ru_row_d l ω c X θ D g)
     (hit : Rth_at_d D a p T) : M.mem z T ↔ Rk_line_d l ω c X g a p z := by
   cases g with
-  | one => exact ((Rth_base_d.read_l prior.row).mp hit).2.2.2 z
+  | one => exact ((Rth_base_d.read_l row).mp hit).2.2.2 z
   | step _ _ E τ =>
-    have tab := ((Rth_next_d.read_l prior.row).mp hit).2.2.2
+    have tab := ((Rth_next_d.read_l row).mp hit).2.2.2
     exact ⟨fun h => ⟨T,tab,h⟩,fun ⟨_,other,h⟩ => (Rth_positive_d.unique_l other tab) ▸ h⟩
 
 variable (Z : M.Models ZF)

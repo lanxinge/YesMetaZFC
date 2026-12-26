@@ -51,13 +51,22 @@ variable (tx : M.MemberSubset θ X) (oa : M.IsOrdinal α) (lx : Ja_value_d A α 
     (lev : Rth_level_d k ω c X θ n D ρ) (kt : M.mem κ θ) (full : Rth_full_d X D κ)
 include tx oa lx hs amen lev
 
-/-- 统一使用一个查询编号 v。只在检查条目时才指定被读的参数和序数界。 -/
-theoremₛ Rth_plot_d.reader_l : ∃ v j, M.mem v X ∧ M.mem j ω ∧ Rth_label_d X j v ∧ Rth_reader_d X θ D H v := by
-  have tr := ja_value_trans_l K lx
-  have small κ (kt : M.mem κ θ) : M.MemberSubset κ X := fun x h => tx x (ot.transitive κ kt x h)
-  rcases lev.unfold_l.2.2 with ⟨empty,base⟩ | ⟨m,_,G,σ,mn,prev,step⟩
-  · haveₛ⟨v,j,vx,jw,tag,query⟩ := rth_lookup_l via [false]
-    refine ⟨v,j,vx,jw,tag,fun κ kt f fx Q read i =>
+omit ot plot tx oa lx hs amen lev in
+/-- 每一行都有跨载体相同的读取程序。分支只取决于行号是否为零。 -/
+theoremₛ rth_readers_l (n : M.Domain) :
+    ∃ j, M.mem j ω ∧ ∀ {c X θ D ρ A α B R H}, M.IsOrdinal θ → M.MemberSubset θ X →
+      M.IsOrdinal α → Ja_value_d A α X → Spred_d I c X B R → Ra_closed_d B X →
+      Rth_level_d k ω c X θ n D ρ → Rth_plot_d k ω c X θ n H →
+        ∃ v, M.mem v X ∧ Rth_label_d X j v ∧ Rth_reader_d X θ D H v := by
+  by_cases zero : Num_d 0 n
+  · haveₛ⟨j,jw,col⟩ := rth_lookup_l Z hw false
+    refine ⟨j,jw,?_⟩
+    intro c X θ D ρ A α B R H ot tx oa lx hs amen lev plot
+    have tr := ja_value_trans_l K lx
+    have small κ (kt : M.mem κ θ) : M.MemberSubset κ X := fun x h => tx x (ot.transitive κ kt x h)
+    haveₛ⟨v,vx,tag,query⟩ := col oa lx hs amen
+    have base := lev.zero_l zero
+    refine ⟨v,vx,tag,fun κ kt f fx Q read i =>
       (query.base_l base read (ot.mem kt) (small _ kt)).trans (and_congr_right fun _ => ?_)⟩
     rw [rth_lookup_zero_l tr fx]
     refine exists_congr fun w => and_congr_right fun wi => ?_
@@ -65,15 +74,21 @@ theoremₛ Rth_plot_d.reader_l : ∃ v j, M.mem v X ∧ M.mem j ω ∧ Rth_label
     constructor
     · rintro ⟨a,p,z,tag,hit⟩
       haveₛ⟨t,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := p) hw
-      exact (plot w).mpr ⟨wx,a,p,z,tag,t,.inl ⟨empty,tab⟩,(tab z).mpr hit⟩
+      exact (plot w).mpr ⟨wx,a,p,z,tag,t,.inl ⟨zero,tab⟩,(tab z).mpr hit⟩
     · intro yes
       haveₛ⟨_,a,p,z,tag,t,tab,zt⟩ := (plot w).mp yes
       rcases tab with ⟨_,tab⟩ | ⟨j,jn,_⟩
       · exact ⟨a,p,z,tag,(tab z).mp zt⟩
-      · exact (empty j jn).elim
-  · haveₛ⟨v,j,vx,jw,tag,query⟩ := rth_lookup_l via [true]
+      · exact (zero j jn).elim
+  · haveₛ⟨j,jw,col⟩ := rth_lookup_l Z hw true
+    refine ⟨j,jw,?_⟩
+    intro c X θ D ρ A α B R H ot tx oa lx hs amen lev plot
+    have tr := ja_value_trans_l K lx
+    have small κ (kt : M.mem κ θ) : M.MemberSubset κ X := fun x h => tx x (ot.transitive κ kt x h)
+    haveₛ⟨v,vx,tag,query⟩ := col oa lx hs amen
+    haveₛ⟨m,_,G,σ,mn,prev,step⟩ := lev.unfold_l.2.2.resolve_left fun h => zero h.1
     have sx : M.MemberSubset σ X := fun x h => tx x (prev.unfold_l.2.1.sub_l ot x h)
-    refine ⟨v,j,vx,jw,tag,fun κ kt f fx Q read i =>
+    refine ⟨v,vx,tag,fun κ kt f fx Q read i =>
       (query.next_l amen.1 sx step read (ot.mem kt) (small _ kt)).trans (and_congr_right fun _ => ?_)⟩
     constructor
     · rintro ⟨b,bs,q,qX,T,tX,hit,u,tag,yes⟩
@@ -92,6 +107,12 @@ theoremₛ Rth_plot_d.reader_l : ∃ v j, M.mem v X ∧ M.mem j ω ∧ Rth_label
       haveₛ⟨u,tag⟩ := rd_quad_exists_l k f b q T
       exact ⟨b,bs,q,qX,T,tX,hit,u,tag,(rth_lookup_next_l tr fx amen.1 (sx _ bs) qX tX tag).mpr
         ⟨w,wi,a,p,z,code,y,call,ok⟩⟩
+
+/-- 统一使用一个查询编号 v。只在检查条目时才指定被读的参数和序数界。 -/
+theoremₛ Rth_plot_d.reader_l : ∃ v j, M.mem v X ∧ M.mem j ω ∧ Rth_label_d X j v ∧ Rth_reader_d X θ D H v := by
+  haveₛ⟨j,jw,col⟩ := rth_readers_l Z hw n
+  haveₛ⟨v,vx,tag,read⟩ := col ot tx oa lx hs amen lev plot
+  exact ⟨v,j,vx,jw,tag,read⟩
 
 include kt full
 

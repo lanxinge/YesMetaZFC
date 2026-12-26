@@ -32,12 +32,18 @@ def Rth_label_d (X j t : M.Domain) : Prop :=
   ∃ s, M.mem s X ∧ ∃ z, M.mem z X ∧ Num_d 0 z ∧ KPair_d M t j s ∧
     Rd_entry_d z z s ∧ ∀ w, M.mem w s → KPair_d M w z z
 
-theoremₛ rth_numbered_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
-    (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R) {φ}
-    (pr : Pr_sigma1_d φ) (hc : φ.FreeClosed)
-    (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
-      Formula.satisfies ρ φ ↔ Φ (ρ.bound 0).val (ρ.bound 1).val) :
-    ∃ t j, M.mem t X ∧ M.mem j ω ∧ Rth_label_d X j t ∧ Rth_query_d k ω c X t Φ := by
+/-- 列的编号和零赋值只取决于矩阵。先固定它们，再任取带谓词的载体，
+所以在两边解释同一个公式时可使用同一列。 -/
+theoremₛ rth_uniform_l (hw : M.IsOmega ω) {φ : Formula 1 2}
+    (pr : Pr_sigma1_d φ) (hc : φ.FreeClosed) :
+    ∃ t j, M.mem j ω ∧
+      (∃ b s, M.mem b ω ∧ M.IsSetFunctionFromTo I s b ω ∧ KPair_d M t j s) ∧
+      ∀ {X A c R}, M.TransitiveSet X → Rd_closed_d X → M.MemberSubset ω X →
+      ∀ hs : Spred_d I c X A R, M.mem t X ∧ Rth_label_d X j t ∧
+        ∀ {Φ : M.Domain → M.Domain → Prop},
+          (∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
+            Formula.satisfies ρ φ ↔ Φ (ρ.bound 0).val (ρ.bound 1).val) →
+          Rth_query_d k ω c X t Φ := by
   haveₛ⟨a,n,F,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr hc
   haveₛ⟨z,code⟩ := sc_num_exists_l I Z hw ha.1
   haveₛ zw := sc_num_natural_l via []
@@ -45,19 +51,22 @@ theoremₛ rth_numbered_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_
   have bw := num_mem_l Z.1 hw (num 1)
   haveₛ⟨j,idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k _ iw)
   haveₛ jw := oc_pair_natural_l via []
+  obtainₛ s,fn,cs := ⟪(v 1) ↦ (v 0)⟫ using I via iw
+  haveₛ⟨t,key⟩ := I.total j s
+  refine ⟨t,j,jw,⟨_,s,bw,fn,key⟩,?_⟩
+  intro X A c R tr cl wx hs
   have ix := wx _ iw
-  obtainₛ s,fn,cs := ⟪(v 1) ↦ (v 0)⟫ using I via ix
-  haveₛ sx := rd_finite_seq_mem_l via []
-  haveₛ⟨t,tx,key⟩ := cl.pair_l k (wx _ jw) sx
+  have sx := rd_finite_seq_mem_l Z hw cl ix bw (fn.mono_target_l I wx)
+  have tx := cl .opair j s j (wx _ jw) sx (wx _ jw) t (rd_opair_value_l Z.1 key)
   have first := num_lt_l Z.1 (num 0) (num 1) (by decide)
-  refine ⟨t,j,tx,jw,⟨s,sx,v 0,ix,num 0,key,(cs _ _).mpr ⟨first,rfl⟩,?_⟩,?_⟩
+  refine ⟨tx,⟨s,sx,v 0,ix,num 0,key,(cs _ _).mpr ⟨first,rfl⟩,?_⟩,?_⟩
   · intro w ws
     haveₛ⟨i,x,tag⟩ := fn.1.1 w ws
     haveₛ⟨ib,rfl⟩ := (cs i x).mp ⟨w,tag,ws⟩
     haveₛ⟨o,empty,succ⟩ := num 1
     have eq := Z.1.eq_of_same_members i o ((succ i).mp ib |>.resolve_left (empty _))
     exact eq.trans (num_unique_l Z.1 empty (num 0)) ▸ tag
-  intro α p w x oa sub px pair
+  intro Φ spec α p w x oa sub px pair
   by_cases xa : M.mem x α
   · have low := oa.empty_mem_of_nonempty k ⟨x,xa⟩ (num 0)
     have sn : M.IsSetFunctionFromTo I s (v 1) α :=
@@ -68,13 +77,23 @@ theoremₛ rth_numbered_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_
       exact ⟨fun h => ⟨w,pair,h⟩,fun ⟨u,tag,h⟩ => I.unique tag pair ▸ h⟩
     let N := smdl_structure_l I (R := R) hs.1.2.1
     let ρ : Env N 1 := ⟨fun _ => ⟨p,px⟩,fun _ => ⟨p,px⟩⟩
-    have read := compile.default_read_l Z hw hs tr px ha.1 num (num 1) fn ρ
+    have read := compile.default_read_l Z hw hs tr px ha.1 num (num 1) (fn.mono_target_l I wx) ρ
       (fun i : Fin 0 => i.elim0) rfl ⟨x,sub x xa⟩
     exact row.trans ((tab.section_l Z hw key bw sn iw idx code ha).trans
       (and_congr_right fun _ => read.trans (spec _)))
   · refine iff_of_false ?_ (fun h => xa h.1)
     rintro ⟨x',t',_,_,tag,_,h,_⟩
     exact xa ((kpair_injective_l M tag pair).1 ▸ h)
+
+theoremₛ rth_numbered_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
+    (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R) {φ}
+    (pr : Pr_sigma1_d φ) (hc : φ.FreeClosed)
+    (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
+      Formula.satisfies ρ φ ↔ Φ (ρ.bound 0).val (ρ.bound 1).val) :
+    ∃ t j, M.mem t X ∧ M.mem j ω ∧ Rth_label_d X j t ∧ Rth_query_d k ω c X t Φ := by
+  haveₛ⟨t,j,jw,_,all⟩ := rth_uniform_l Z hw pr hc
+  haveₛ⟨tx,label,read⟩ := all tr cl wx hs
+  exact ⟨t,j,tx,jw,label,read spec⟩
 
 theoremₛ rth_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
     (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R) {φ}

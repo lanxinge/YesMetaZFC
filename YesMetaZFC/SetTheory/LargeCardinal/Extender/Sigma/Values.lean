@@ -73,13 +73,14 @@ theoremₛ Eu_base_d.section_l {fs : Fin l → M.Domain} (dh : M.mem D H)
 theoremₛ Eu_base_d.common_l (nodes : ∀ i, Eg_word_d ω P d L X (ps i))
     (mw : M.mem m ω) (key : Co_inj0_d m L b) :
     ∃ n a D, M.mem n ω ∧ Co_inj0_d n L a ∧ Eg_sub_d (M := M) b a ∧
-      M.mem D H ∧ Ep_space_d d n D ∧ ∃ fs : Fin l → M.Domain, ∀ i, Ew_rep_d d L P X (ps i) n a (fs i) := by
+      M.mem D H ∧ Ep_space_d d n D ∧ (∀ i, Ew_covers_d (ps i) a) ∧
+      ∃ fs : Fin l → M.Domain, ∀ i, Ew_rep_d d L P X (ps i) n a (fs i) := by
   haveₛ⟨_,_,_,lt,lh,ht,dt,_,cut⟩ := src.levels
   have dh := ((ht _).mp dt).1
   have dx := ja_value_mono_l K cut.above lh cut.level _ dh
   haveₛ⟨n,a,nw,inj,ba,cov⟩ := ew_joint_l Z src.omega ps nodes mw key
   haveₛ⟨D,inside,sp⟩ := (ja_generated_source_l Z src.omega lt.1 lh dh).space n nw
-  exact ⟨n,a,D,nw,inj,ba,inside,sp,ew_tuple_l fun i =>
+  exact ⟨n,a,D,nw,inj,ba,inside,sp,cov,ew_tuple_l fun i =>
     src.pool.represent_l Z src.omega src.model src.ready cut.ordinal cut.level src.amenable dx (nodes i) nw inj (cov i)⟩
 
 omit src in

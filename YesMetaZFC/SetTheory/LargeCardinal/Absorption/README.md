@@ -15,11 +15,12 @@
 | [Limit](Limit.lean) | 实际无限吸收运行的整列外层相容历史；吸收列的实际传递直接极限及原全乘积 |
 | [Links](Links.lean) | 吸收队列的实际模型与返回列；带完整模型历史的二十六项吸收状态；实际吸收机器的单一集合记录及转移公式；从原机器记录收集历史坐标 |
 | [MeasuredStart](MeasuredStart.lean)、[MeasuredRealLimit](MeasuredRealLimit.lean) | 从可测基数取得携带正规测度的高层壳；同步复制每轮返回图；识别吸收极限处的低秩限制与原实数迹 |
-| [MeasuredTail](MeasuredTail.lean)、[MeasuredCounterPayoff](MeasuredCounterPayoff.lean) | 良基正规尾迭代越过测试壳，逐点固定旧低秩段；把原秩层的坏收益排除句送入末模型并传回原收益的胜策 |
+| [MeasuredTail](MeasuredTail.lean)、[MeasuredCounterPayoff](MeasuredCounterPayoff.lean)、[MeasuredPayoffClose](MeasuredPayoffClose.lean) | 正规尾迭代越过测试壳并逐点固定低秩段。把坏收益排除句送入末模型，识别谓词迹并传回原收益的胜策 |
 | [NoCollapse](NoCollapse.lean) | 延迟一轮的应答保持内部不变量；枚举对局生成命中同一稠密族的实际小滤子；满足应答不变量的完整辅助轮；原小坍缩稠密集族在大扩张中的可数性 |
 | [OldProduct](OldProduct.lean) | 原吸收返回枝实际生产共同低秩层；升高后的原全乘积泛型与原 R* 完整保持 |
 | [Pending](Pending.lean) | 返回映射固定整个旧前缀条件域；返回枝上同一滤子列的前缀泛型性；8.5 吸收后继的有限条件兑现；吸收得到的实际滤子写入全乘积任务列 |
-| [QueryHull](QueryHull.lean) | 有限反射测试壳到真实 L(ℝ) 的出口；保留原前缀的单向真值正确性；正负根力迫沿原 8.5 上传同一个查询点；分支坍塌源的原乘积资料及同一固定参数上传 |
+| [LarUpload](LarUpload.lean) | 在固定前缀的同一次运行中，沿返回图识别谓词与实数族，并将指定行的传递见证上传 |
+| [QueryHull](QueryHull.lean) | 保持同一谓词和查询点，把坍塌源的正负查询送回真实 $L(A,\mathbb R)$ |
 | [QueueStep](QueueStep.lean) | 全乘积稠密任务的出生表；从实际有限前缀启动 7.23 吸收；实际吸收帧的后继；出生任务表接入实际吸收后继 |
 | [Realization](Realization.lean) | 返回嵌入控制极限及其泛型扩张的序数高度；全部出生稠密集沿原返回图得到实际命中；公平吸收调度产生直接极限上的全乘积泛型；同一极限泛型接受旧条件，旧短前缀滤子留在测试模型 |
 | [Return](Return.lean) | 同一原对局把稠密名字要求传到泛型共尾条件；分支中同一积力迫及函数名字的实际证书；分支小扩张中的实际命中与大泛型结果；分支模型内同一小力迫的序、顶元与实际名字 |

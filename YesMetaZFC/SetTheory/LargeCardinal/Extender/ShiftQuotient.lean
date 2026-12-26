@@ -90,7 +90,7 @@ theoremₛ Ew_onto_d.common_l (ob lx)
   haveₛ⟨q,qg,pq⟩ := motion.1.2.1 p ((old.node p).mpr np)
   haveₛ⟨r,ry,ru⟩ := diag uy
   have qu := px.move_l Z hw src ne map dd (fun _ h => h) np (motion.2 pq) xu
-  have qy := raw.replace_l Z hw ob lx dx base col qg ry (fun e fe => ⟨u,qu e fe,ru e fe⟩)
+  have qy := raw.replace_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col qg ry (fun e fe => ⟨u,qu e fe,ru e fe⟩)
   exact ⟨p,(comp.value_l motion.1 col.function pq).mpr qy,px⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -61,9 +61,9 @@ theoremₛ Rk_prev_d.table_family_l (ot : M.IsOrdinal θ) (lev : Rth_level_d k �
     · rintro ⟨_,i',_,y',_,⟨ui',uy'⟩,test⟩
       obtain rfl := (fn0_function_l k ff).1.2 _ _ _ ui ui'
       obtain rfl := (fn0_function_l k fg).1.2 _ _ _ uy uy'
-      exact (prior.read_l hit).mpr test
+      exact (prior.row.read_l hit).mpr test
     intro zq
-    exact ⟨low _ zq,i,(ff.bound_l ui).2,y,(fg.bound_l uy).2,⟨ui,uy⟩,(prior.read_l hit).mp zq⟩
+    exact ⟨low _ zq,i,(ff.bound_l ui).2,y,(fg.bound_l uy).2,⟨ui,uy⟩,(prior.row.read_l hit).mp zq⟩
   exact eq.symm ▸ hit
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -30,7 +30,7 @@ noncomputable def Ab_counter_run_d (Ω c X R cY Y S j A Q U G : M.Domain) (x : F
     Rd_entry_d X X π ∧ Rd_entry_d G G π ∧ (∀ a, M.mem a X → Rd_entry_d a a π) ∧
     ∃ y : Fin 18 → M.Domain, (∀ k, Rd_entry_d (y k) (x k) π) ∧
       y 0 = Ω ∧ y 4 = x 4 ∧ Rb_reals_d P Ω (y 2) ∧ Tc_d (y 2) (y 1) ∧
-      Fseq_space_d I Ω Ω (y 3) ∧ Jp_counter_d lr_payoff_m y ∧ Gs_number_d I Ω (y 3) (y 7) ∧
+      Fseq_space_d I Ω Ω (y 3) ∧ Jp_counter_d lr_payoff_m (y 2) y ∧ Gs_number_d I Ω (y 3) (y 7) ∧
       Jp_d I lr_payoff_m (y 1) (y 2) (y 4) (y 5) (y 6) ∧
       ¬ Gs_det_d Ω (y 2) (y 3) (y 7) (y 8) (y 6) ∧
     ∃ C Y₀ S₀ : (smdl_structure_l I (R := R₀) test.model.1.2.1).Domain,
@@ -57,7 +57,7 @@ theoremₛ ab_counterexample_run_l
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) ω A)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) ω A Q U)
     (generic : Gset_d Q.val U.val Q.val X G)
-    {x : Fin 18 → M.Domain} (ew : x 0 = Ω) (space : Baire_d I Ω (x 2)) (bad : Jp_counter_d lr_payoff_m x)
+    {x : Fin 18 → M.Domain} (ew : x 0 = Ω) (space : Baire_d I Ω (x 2)) (bad : Jp_counter_d lr_payoff_m (x 2) x)
     (number : Gs_number_d I Ω (x 3) (x 7)) :
     Ab_counter_run_d hZF Ω c X R cY Y S j A.val Q.val U.val G x := by
   classical
@@ -71,7 +71,9 @@ theoremₛ ab_counterexample_run_l
     rw [Fin.addCases_right] at h
     exact h
   haveₛ⟨y,images⟩ := Classical.axiomOfChoice parameters
-  haveₛ⟨eqω,eqa,reals,seed,finite,data,present,no⟩ := test.counterexample_l via [lr_payoff_closed_l]
+  obtain ⟨eqω,eqa,reals,both,finite,data,present,no⟩ :=
+    test.counterexample_l hZF hΩ hωP lr_payoff_closed_l ew images (images 2) space bad
+  have seed : Tc_d (y 2) (y 1) := lar_tc_self_iff_l.mp both
   haveₛ number' := test.game_number_l via [images 3, images 7]
   exact_pack ⟨m,L,Z,T,α,V,d,W,P,b,R₀,π,test,hωP,hXP,subX,fixedX,fixedG,points,
     y,images,eqω,eqa,reals,seed,finite,data,number',present,no,C,Y₀,S₀,cc,yy,ss,F,run,
@@ -82,7 +84,7 @@ theoremₛ ab_counterexample_run_l
 theoremₛ wd_counterexample_run_l
     (proper : Wd_proper_d I)
     (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
-    ∃ x : Fin 18 → M.Domain, ∃ seed : Lr_seed_d hZF (x 0) (x 2) (x 1), Jp_counter_d lr_payoff_m x ∧
+    ∃ x : Fin 18 → M.Domain, ∃ seed : Lr_seed_d hZF (x 0) (x 2) (x 1), Jp_counter_d lr_payoff_m (x 2) x ∧
       ∃ θ Y d S, Smem_d I d Y S ∧ V_d I θ Y ∧ Zc_model_d I (x 0) d Y S ∧
       ∃ c X R π, ∃ source : Smem_d I c X R, ∃ certificate : Zc_model_d I (x 0) c X R,
         M.TransitiveSet X ∧ M.CardinalLessOrEqual I X (x 0) ∧ Smap_d I (x 0) c d X Y π ∧
@@ -202,7 +204,7 @@ theoremₛ Ab_counter_run_d.limit_l {c X R dY Y S π G K} (source : Smem_d I c X
     Rf_hull_d hZF ω.val T₀ (ab_test_queries_l lr_ad_m lr_ad_closed_l) z α V₀ d₀ W₀ P b R₀ π₀ ∧
       M.mem ω.val P ∧ ∃ y : Fin 18 → M.Domain, (∀ k, Rd_entry_d (y k) (x k) π₀) ∧
       y 0 = ω.val ∧ y 4 = x 4 ∧ Rb_reals_d P ω.val (y 2) ∧ Tc_d (y 2) (y 1) ∧
-      Fseq_space_d I ω.val ω.val (y 3) ∧ Jp_counter_d lr_payoff_m y ∧ Gs_number_d I ω.val (y 3) (y 7) ∧
+      Fseq_space_d I ω.val ω.val (y 3) ∧ Jp_counter_d lr_payoff_m (y 2) y ∧ Gs_number_d I ω.val (y 3) (y 7) ∧
       Jp_d I lr_payoff_m (y 1) (y 2) (y 4) (y 5) (y 6) ∧
       ¬ Gs_det_d ω.val (y 2) (y 3) (y 7) (y 8) (y 6) ∧
     ∃ d X₁ R₁ q η, ∃ model : Smem_d I d X₁ R₁, ∃ theory : Zc_model_d I ω.val d X₁ R₁,

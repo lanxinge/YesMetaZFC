@@ -10,11 +10,12 @@ universe u
 variable {M : Structure.{u}}
 variable {ω X c R P i x a r A n h F p α m B s U W ρ K l : M.Domain}
 
+variable (l : M.Models KP) in
 /-- 一个实际的内部程序，连同槽号和取自 U 的有限实参列。
 U 可取传递初段，也可直接取一个序数。 -/
-def Rp_key_d (l : M.Models KP) (ω U a i s : M.Domain) : Prop :=
-  ∃ n F r m, Ss1_formula_d (kp_pair_l l) ω a n F r ∧ M.mem i ω ∧ M.mem m ω ∧
-    M.IsSetFunctionFromTo (kp_pair_l l) s m U
+set_predicate Rp_key_d / rp_key_m (ω U a i s) in M using l,(kp_pair_l l) :=
+  ⟪∃ n F r m, Ss1_formula_d(ω,a,n,F,r) ∧ i ∈ ω ∧ m ∈ ω ∧
+    Formula.satisfies_isFunctionFromTo_iff(s,m,U)⟫
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z

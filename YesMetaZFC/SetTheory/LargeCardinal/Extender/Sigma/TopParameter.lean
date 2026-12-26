@@ -49,7 +49,9 @@ theoremₛ Eu_action_d.standard_l (hp : Rp_param_d k ω θ ρ p) (solid : Rp_sol
       exact (gen.no_data_l Z hw ob ly uq.target low row lim key vy ⟨q',Q,key,hit⟩).elim
     exact (KP.mem_irrefl_d k τ (lower _ gt)).elim
   subst τ
-  have hp' := act.param_l Z top.height ht hp pp (.inr (.inl img))
+  haveₛ⟨_,_,_,lx,_⟩ := uq.order
+  have hp' := (act.elementary.s0_l I).param_l Z hw uq.source.model uq.target (ja_value_trans_l K lx)
+    uq.collapse.transitive uq.source.amenable.1 top.height ht hp pp (.inr (.inl img))
   have solid' := act.solid_l Z top.height top.layer.theory keep hp.1 solid pp hh
   haveₛ⟨_,_,_,_,_,height,inside⟩ := top.layer.initial
   have ww := (act.bounded_l Z).omega_l k Z hw (inside _ ((height _).mp top.layer.wide).1)

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGradeFragment
-import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateParameterFormula
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateParallelFormula
 
 /-! # 一次整表查询的有界投影
 -/
@@ -8,7 +8,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
-variable {ω X c R f a n z t H D p u v w E B Q T σ κ θ K : M.Domain}
+variable {Y A S e ω X c R f a n z t H D p u v w E B Q T σ κ θ K : M.Domain}
 
 
 /-- 由一个外部大表编码 u，读出一份低实参表编码 w。
@@ -36,13 +36,15 @@ theoremₛ Rg_part_d.sound_l (hw : M.IsOmega ω) (ot : M.IsOrdinal θ) (tr : M.T
   haveₛ⟨low,hit⟩ := sec.sound_l Z hw ot tr plot read lev ks fx line ex px tx
   exact ⟨a,low,p,px,t,tx,hit,small⟩
 
-theoremₛ rg_part_formula_l (hs : Spred_d I c X B R) (tr : M.TransitiveSet X) :
-    Rp_form_d hs (l := 4) (fun z => Rg_part_d (z 2) X (z 3) (z 0) (z 1)) := by
+theoremₛ rj_part_l (hs : Spred_d I c X B R) (tr : M.TransitiveSet X)
+    (ht : Spred_d I e Y A S) (ty : M.TransitiveSet Y) :
+    Rj_form_d hs ht (l := 4) (fun z => Rg_part_d (z 2) X (z 3) (z 0) (z 1))
+      (fun z => Rg_part_d (z 2) Y (z 3) (z 0) (z 1)) := by
   let Φ := fun z : Fin 12 → M.Domain => Rd_triple_d (z 8) (z 7) (z 6) (z 5) ∧
     Rd_triple_d (z 9) (z 4) (z 3) (z 2) ∧ Rg_fragment_d (z 10) (z 11) (z 7) (z 6) (z 5)
       (z 1) (z 0) (z 4) (z 3) (z 2)
-  have test : Rp_form_d hs Φ := by
-    refine rp_delta_l Z hs tr
+  have test : Rj_form_d hs ht Φ Φ := by
+    refine rj_delta_l Z hs ht tr ty
       (set! (E T t p a Q f κ u w ω v)
         ⟪⌜rd_triple0_m⌝ₚ(u,κ,f,Q) ∧ ⌜rd_triple0_m⌝ₚ(w,a,p,t) ∧
           ⌜rg_fragment_m⌝ₚ(ω,v,κ,f,Q,T,E,a,p,t)⟫)
@@ -52,8 +54,11 @@ theoremₛ rg_part_formula_l (hs : Spred_d I c X B R) (tr : M.TransitiveSet X) :
     exact (Formula.satisfies_conj_iff ..).trans (and_congr (rd_triple0_sat_l Z.1 ..)
       ((Formula.satisfies_conj_iff ..).trans (and_congr (rd_triple0_sat_l Z.1 ..)
         (rg_fragment_sat_l k ..))))
-  have rules := rp_closed_l hs
-  exact rules.ex (rules.ex (rules.ex (rules.ex (rules.ex (rules.ex (rules.ex (rules.ex test)))))))
+  exact test.ex_l.ex_l.ex_l.ex_l.ex_l.ex_l.ex_l.ex_l
+
+theoremₛ rg_part_formula_l (hs : Spred_d I c X B R) (tr : M.TransitiveSet X) :
+    Rp_form_d hs (l := 4) (fun z => Rg_part_d (z 2) X (z 3) (z 0) (z 1)) :=
+  (rj_part_l Z hs tr hs tr).left_l
 
 theoremₛ rg_part_def_l (hs : Spred_d I c X B R) (tr : M.TransitiveSet X)
     (wx : M.mem ω X) (vx : M.mem v X) :

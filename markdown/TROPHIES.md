@@ -17,7 +17,7 @@
 1. [旗舰成果总览（一致性、独立性、元数学、大基数 AD 与 Pmax 最大性）](#1-旗舰成果总览一致性独立性元数学大基数-ad-与-pmax-最大性)
 2. [力迫法、超限支撑迭代、Proper 力迫、理想与 MA_ω₁](#2-力迫法超限支撑迭代proper-力迫理想与-ma_ω₁)
 3. [内模型、可容许集合计算、OD/HOD 与 EM 不可分辨元](#3-内模型可容许集合计算odhod-与-em-不可分辨元)
-4. [大基数、迭代树、类型博弈与 L(ℝ) ⊨ AD](#4-大基数迭代树类型博弈与-lℝ--ad)
+4. [大基数、迭代树与泛 Baire 谓词的决定性](#4-大基数迭代树与泛-baire-谓词的决定性)
 5. [全平稳塔、可数平稳塔、实数 Sharp 与 L(ℝ) 测度树表示](#5-全平稳塔可数平稳塔实数-sharp-与-lℝ-测度树表示)
 6. [Woodin Pmax 力迫、L(𝒫(ω₁)) ⊨ ZFC 与含 NS_ω₁ 谓词的 Π₂ 最大性](#6-woodin-pmax-力迫l𝒫ω₁--zfc-与含-ns_ω₁-谓词的-π₂-最大性)
 7. [Woodin Ω 逻辑、集合论复宇宙与复复宇宙](#7-woodin-ω-逻辑集合论复宇宙与复复宇宙)
@@ -43,7 +43,7 @@
 | **Martin 公理 $\mathrm{MA}_{\omega_1}$ 与真实 $\mathrm{NS}_{\omega_1}$ 陡峭性准备** | [Prep/MAExtension](../YesMetaZFC/SetTheory/Pmax/Prep/MAExtension.lean)：`ma_decided_forces_ma_l`；[LevyMAExtension](../YesMetaZFC/SetTheory/Pmax/Condition/LevyMAExtension.lean)：`co_levy_ma_extension_l`；[PreparationPrecipitous](../YesMetaZFC/SetTheory/Pmax/Condition/PreparationPrecipitous.lean)：`co_lcoll_precipitous_l` | 构造二步准备偏序 $\mathop{\mathrm{Coll}}\nolimits(\omega_1, <\eta) * \dot{R}$，证明扩张满足 $\mathrm{MA}_{\omega_1}$ 与 $2^\omega = \omega_2 = \eta$；当 $\eta$ 为 Woodin 基数时，由半适当反射与 $\omega$-c.c. 保持证明扩张的真实非平稳理想 $\mathrm{NS}_{\omega_1}$ 为陡峭理想（precipitous）。 |
 | **可构造宇宙 $L \models \mathrm{ZFC}+\mathrm{GCH}$ 与 $\mathrm{HOD}$ 理论** | [GCH/Model](../YesMetaZFC/SetTheory/InnerModel/GCH/Model.lean)：`l_model_gch_l`；[HOD/BracketChoice](../YesMetaZFC/SetTheory/InnerModel/HOD/BracketChoice.lean)：`hb_model_zfc_l`；[Homogeneous/HOD](../YesMetaZFC/Model/Forcing/Homogeneous/HOD.lean)：`whom_hod_comparison_l` | 仅需背景模型满足 $\mathrm{ZF}$，证明其内部 Jensen 可构造宇宙 $L \models \mathrm{ZFC}+\mathrm{GCH}$、$\mathrm{HOD}[A] \models \mathrm{ZFC}$、$\mathrm{HOD}(A) \models \mathrm{ZF}$，以及弱齐性 $\mathrm{OD}$ 力迫下的包含比较 $\mathrm{HOD}^{\mathcal{M}[U]} \subseteq e[\mathrm{HOD}^{\mathcal{M}}]$。 |
 | **纯 $\mathrm{ZF}$ 下的 Suslin 定理与完美集定理** | [Topology/Analytic](../YesMetaZFC/SetTheory/Descriptive/Topology/Analytic.lean)：`suslin_l`、`an_perfect_l`、`borel_perfect_l`；[Topology/Projective](../YesMetaZFC/SetTheory/Descriptive/Topology/Projective.lean)：`projective_strict_l` | 无需 $\mathrm{AC}_\omega$ 或 $\omega_1$ 正则性，在任意 $\mathrm{ZF}$ 模型内部证明不交解析集的 Borel 分离、$\Delta^1_1 = \mathrm{Borel}$（Suslin 定理）、解析集与有码 Borel 集的完美集二分定理，以及射影层级沿内部 $\omega$ 的严格增长。 |
-| **$\omega$ 个 Woodin 及其上一个可测基数推出 $L(\mathbb{R}) \models \mathrm{AD}$** | [Determinacy/LReal](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)：`wd_lr_ad_l` | 任意满足 $\mathrm{ZFC}$ 的模型（允许外部非良基），若内部有严格递增的 $\omega$ 个 Woodin 基数且全部低于同一个可测基数，其规范相对可构造内模型 $L(\mathbb{R})$ 满足决定性公理。 |
+| **$\omega$ 个 Woodin 及其上一个可测基数推出 $A\in\Gamma^\infty\Rightarrow L(A,\mathbb R)\models\mathrm{AD}$** | [Determinacy/LReal](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) 中的 `wd_ub_lar_ad_d`、`wd_gamma_lar_ad_l`、`wd_lr_ad_l` | 在 ZFC 上加入一个大基数闭句，即可推导所有内部泛 Baire 谓词的相对决定性。允许外部非良基模型。空谓词恢复 $L(\mathbb R)\models\mathrm{AD}$。 |
 | **双平稳塔、实数 Sharp（$\mathbb{R}^\#$）与 $L(\mathbb{R})$ 测度树表示** | [Stationary/FullP](../YesMetaZFC/SetTheory/Stationary/FullP.lean)：`fe_extension_p_l`；[SingleTowerWellFounded](../YesMetaZFC/SetTheory/Stationary/SingleTowerWellFounded.lean)：`ct_quotient_wf_l`；[CountableSharpMeasuredTrees](../YesMetaZFC/SetTheory/Stationary/CountableSharpMeasuredTrees.lean)：`cr_sharp_measured_trees_l` | 形式化完整 $\mathcal{P}(X)$ 全平稳塔与可数平稳塔、Jónsson 反射、SH14 双层公平调度捕获与对称坍缩 club 比较 $B_N = A_H^\#$，构造 $\mathbb{R}^\#$ 及任意 $A \in \mathcal{P}(\mathbb{R}) \cap L(\mathbb{R})$ 的共用完备测度池互补树表示。 |
 | **Woodin $\mathbb{P}_{\max}$ 扩张：$L(\mathbb{R})[G] = L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC} + \psi_{\mathrm{AC}}$** | [Closure/CriticalPairedAxiom](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedAxiom.lean)：`co_pmax_canonical_lr_l`；[PowersetExtension](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetExtension.lean)：`co_pmax_powerset_lr_l`；[ExtensionChoice](../YesMetaZFC/SetTheory/Pmax/Closure/ExtensionChoice.lean)：`co_pmax_zfc_lr_l` | 在外部良基 $\mathrm{ZFC}$ 背景及 Woodin 极限 $\Lambda < \text{可测 } m$ 下，$L(\mathbb{R})$ 的 $\mathbb{P}_{\max}$ 偏序可数闭、无新实数、保持 $\omega_1$ 与 $HC$，泛型理想精确等于真实 $\mathrm{NS}_{\omega_1}$，成立 $\psi_{\mathrm{AC}}$，且 $L(\mathbb{R})[G] = L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC}$。 |
 | **含任意 $A \in L(\mathbb{R})$ 与 $\mathrm{NS}_{\omega_1}$ 谓词的 $\mathbb{P}_{\max}$ $\Pi_2$-最大性** | [Closure/WitnessForced](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessForced.lean)：`co_pmax_max_l`、`co_pmax_max_local_l`；[WitnessMaximality](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessMaximality.lean)：`co_pmax_max_forced_l` | 同上前提下，对任意 $A_0 \in \mathcal{P}(\mathbb{R}) \cap L(\mathbb{R})$ 及秩低于 $\Lambda$ 的力迫偏序，若某非零条件在互补树解释下迫使 $\langle H(\omega_2), \in, \mathrm{NS}_{\omega_1}, A^H \rangle$ 的 $\Pi_2$ 见证矩阵，则每个 $L(\mathbb{R})[G]$ 均相对于自身 $\mathrm{NS}_{\omega_1}$ 与 $j(A_0)$ 实现该 $\Pi_2$ 真值。 |
@@ -126,9 +126,9 @@
 
 ---
 
-## 4. 大基数、迭代树、类型博弈与 L(ℝ) ⊨ AD
+## 4. 大基数、迭代树与泛 Baire 谓词的决定性
 
-总入口为 `YesMetaZFC.SetTheory.LargeCardinal`；证明大纲见 [LR_AD.md](LR_AD.md) 与 [大基数模块导览](../YesMetaZFC/SetTheory/LargeCardinal/README.md)。
+总入口为 `YesMetaZFC.SetTheory.LargeCardinal`。参见[带谓词的证明](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md)、[无参情形](LR_AD.md) 和[大基数模块导览](../YesMetaZFC/SetTheory/LargeCardinal/README.md)。
 
 ### 4.1 可数传递壳、Woodin 基数、短扩展器与内部超幂
 
@@ -147,13 +147,13 @@
 | **嵌套源内部短扩展器与迭代树后继/极限延拓** | [SourceLimit](../YesMetaZFC/SetTheory/LargeCardinal/Extender/SourceLimit.lean)：`It_local_d.source_wf_l`；[Iteration/Overview](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/Overview.lean)：`it_root_l`、`it_fork_l`；[Padding](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/Padding.lean)：`it_wf_branch_extend_l` | 在嵌套施加源中为较小模型的内部短扩展器构造良基超幂与后继节点，形式化内部序数树序上的迭代树分叉与极限共尾良基枝延拓。 |
 | **$P_n$ 全前驱递归、整树复制与 Neeman 定理 2.3 / 推论 2.4** | [Iteration/Descent](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/Descent.lean)：`pn_history_extend_l`、`it_nice_no_drop_l`；[CopyTree](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/CopyTree.lean)：`Ic_row_d.copy_l`；[NiceReturn](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/NiceReturn.lean)：`it_nice_return_l`；[Weak](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/Weak.lean)：`it_nice_weakly_iterable_l` | 通过联合尝试树与可数闭模型上的 nice 整树复制构造 $P_n$ 全前驱 $\omega$-历史，反证导出 **可数 nice $\omega$-树初等返回原秩层定理（Neeman Theorem 2.3）** 与 **$\omega_1$-弱可迭代性（Corollary 2.4）**。 |
 
-### 4.3 弹性类型、三阶段辅助闭博弈、双树决定性与 $L(\mathbb{R}) \models \mathrm{AD}$
+### 4.3 弹性类型、三阶段辅助闭博弈、双树决定性与 $L(A,\mathbb R)\models\mathrm{AD}$
 
 | 成果 | 核心声明与源码入口 | 前提与范围说明 |
 | --- | --- | --- |
 | **后继秩层满足关系、弹性类型与局部不可分辨对** | [RankSatisfaction](../YesMetaZFC/Model/SetTheory/Reflection/RankSatisfaction.lean)：`ft_rank_satisfaction_l`；[WoodinTypeStep](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinTypeStep.lean)：`woodin_elastic_l`、`woodin_elastic_step_l`；[OneStep](../YesMetaZFC/SetTheory/LargeCardinal/Types/OneStep.lean)：`ee_one_step_l`；[LocalTypeTransportTuple](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/LocalTypeTransportTuple.lean)：`li_canonical_transport_l` | 在 $\mathrm{ZF}$ 中用 $V_{\nu+1}$ 精确表达 $V_\nu$ 全体内部公式满足关系并定义弹性类型（Neeman 3.13）；在 $\mathrm{ZFC}$ 中由 Woodin 基数构造弹性类型实例（3.22）与一步伸展（3.23），并建立局部不可分辨序数对的类型搬运。 |
 | **三阶段辅助闭博弈与地面 / $\mathrm{Col}(\omega,\delta)$ 策略二择一** | [RoundNativeScope](../YesMetaZFC/SetTheory/LargeCardinal/Game/RoundNativeScope.lean)：`tg_game_l`、`Tg_game_d.determined_l`；[Corollary610](../YesMetaZFC/SetTheory/LargeCardinal/Game/Corollary610.lean)：`tg_lemma61_l`、`tg_corollary67_l`、`tg_corollary610_l` | 将集合字母表 Gale–Stewart 闭博弈决定性实例化至完整七规则辅助类型博弈，导出地面获胜策略与 $\mathrm{Col}(\omega,\delta)$ 泛型扩张获胜策略的精确二择一（Neeman 6.1, 6.7, 6.10）。 |
-| **双树决定性、实数吸收、高度提升与 $L(\mathbb{R}) \models \mathrm{AD}$** | [TwinTreeOutward](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean)、[MeasuredRealLimit](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredRealLimit.lean)、[MeasuredTail](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredTail.lean)、[MeasuredCounterPayoff](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredCounterPayoff.lean) | 同步复制高层测度返回图，在极限处恢复原低层返回图及实数迹。正规尾迭代越过测试壳，将固定参数的双树决定性送到末模型。由规范策略实数回传排除原反例。 |
+| **带谓词的双树决定性与实数吸收** | [滤子空间](../YesMetaZFC/SetTheory/Descriptive/FilterReading.lean)、[谓词返回](../YesMetaZFC/Model/Forcing/Ground/BaireReturn.lean)、[正负查询树](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean)、[正规尾迭代与反证](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredCounterPayoff.lean) | 以泛 Baire 性质构造对称谓词名，两次识别 $A\cap\mathbb R^*[H]$。正规尾迭代把固定参数的最小坏码排除句送到高度超过测试壳的末模型。传回胜策，排除原反例。 |
 
 ---
 

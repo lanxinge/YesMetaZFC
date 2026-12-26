@@ -34,7 +34,7 @@ theoremₛ Eu_base_d.decide_l (test : Ru_def_d src.model kind Φ) :
   haveₛ⟨z,zero,zw⟩ := src.omega.1.1
   have key : Co_inj0_d z L z := ⟨⟨fun _ h => (zero _ h).elim,fun _ h => (zero _ h).elim,
     fun _ h => (zero _ h).elim⟩,fun i h => (zero i h).elim⟩
-  haveₛ⟨n,a,D,nw,inj,_,dh,sp,fs,rep⟩ := src.common_l Z nodes zw key
+  haveₛ⟨n,a,D,nw,inj,_,dh,sp,_,fs,rep⟩ := src.common_l Z nodes zw key
   haveₛ⟨U,au⟩ := base.measures.total _ _ nw inj.1
   have ultra := base.measures.at_l Z.1 au inj.1 sp
   haveₛ⟨Q,qh,read⟩ := src.section_l Z dh (fs := fs) (fun i => (rep i).1) test

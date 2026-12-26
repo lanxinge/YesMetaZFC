@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Degree.Row
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBlockFirstReflection
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGradeElementaryMap
 
 /-! # 站间单表查询的双向识别
@@ -9,7 +10,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 variable {ω X Y c e R S j i a b A V n h D q p v w β E : M.Domain}
-variable {B T U W ξ ρ τ θ K l : M.Domain}
+variable {B T U W ξ ρ σ τ θ K l : M.Domain}
+
+theoremₛ Ild_move_d.lift_l (move : Ild_move_d j D ρ V σ) : Rth_lift_d j D ρ V σ :=
+  fun _ _ _ _ _ _ ab pq tu hit => ⟨(move _ _ ab).1.mp hit.1,(move _ _ ab).2 _ _ _ _ pq tu hit.2⟩
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -48,21 +52,5 @@ theoremₛ Ild_move_d.case_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     ⟨fun i => ⟨w i,fn.output_mem_of_pairMember (val i)⟩,fun _ => ⟨w 0,fn.output_mem_of_pairMember (val 0)⟩⟩
   have sat := (rs_sat_iff_l sx cl η).trans ((map.source _ cl pr η ξ val).trans (rs_sat_iff_l sy cl ξ).symm)
   exact and_congr sat (move.low_l Z hw ob src dst map.inject (val 0) (val 1) (val 2))
-
-theoremₛ Ild_move_d.block_up_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
-    (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
-    (src : Rth_level_d k ω c X θ n D ρ) (dst : Rth_level_d k ω e Y β n E τ)
-    (map : Spred_s1map_d I c R e S j sx.1 sy.1) (move : Ild_move_d j D ρ E τ)
-    {l : Nat} {φ : Formula 1 (l+3)} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed)
-    {v w : Fin l → M.Domain} (val : ∀ i, Rd_entry_d (v i) (w i) j)
-    (hit : Rg_block_d sx D ρ φ v) : Rg_block_d sy E τ φ w := by
-  haveₛ⟨T,tx,p,px,a,ax,yes⟩ := hit
-  haveₛ⟨V,vy,tv⟩ := map.inject.1.2.2 _ tx
-  haveₛ⟨q,qy,pq⟩ := map.inject.1.2.2 _ px
-  haveₛ⟨b,by',ab⟩ := map.inject.1.2.2 _ ax
-  refine ⟨V,vy,q,qy,b,by',?_⟩
-  exact (move.case_l Z hw ob sx sy src dst map pr cl (w := Fin.cases b (Fin.cases q (Fin.cases V w)))
-    (v := Fin.cases a (Fin.cases p (Fin.cases T v)))
-    (Fin.cases ab (Fin.cases pq (Fin.cases tv val)))).mp yes
 
 end YesMetaZFC.SetTheory.LargeCardinal

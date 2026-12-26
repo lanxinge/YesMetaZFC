@@ -33,7 +33,7 @@ theoremₛ Ild_limit_d.block_at_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     Rg_block_d src.2.1 D ρ φ v ↔ Rg_block_d sy E τ φ w := by
   have start := sys.elementary_l Z src.1 src.2.1 sy
   have first := exact' _ _ _ _ _ _ _ _ _ src
-  refine ⟨first.block_up_l Z hw ob src.2.1 sy src.2.2.2 dst start pr cl val,?_⟩
+  refine ⟨first.lift_l.up_l src.2.1 sy (start.s0_l I) pr cl val,?_⟩
   rintro ⟨T,ty,p,py,a,ay,hit⟩
   haveₛ⟨t,U,C,g,j,b,q,W,later,edge,ba,qp,wt⟩ := sys.triple_l Z src.1 ay py ty
   haveₛ⟨u,Q,γ,V,σ,row⟩ := sys.row_l Z hw dst.unfold_l.1 later
@@ -58,19 +58,15 @@ theoremₛ Ild_limit_d.blocks_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
   have start := sys.elementary_l Z src.1 src.2.1 sy
   constructor
   · intro reflected t U C g u Q γ V σ j row edge l φ pr cl v w val
-    haveₛ⟨_,oa,lu⟩ := (sys.leg row.1).1
-    haveₛ⟨_,xu⟩ := row.2.1.1.2.1
-    have og := (row.2.2.1.nonempty_limit_l Z oa lu xu).1
     have step := sys.arrow_l Z src row edge
-    refine ⟨(stable.move_l src row edge).block_up_l Z hw og src.2.1 row.2.1 src.2.2.2
-      row.2.2.2 step pr cl val,fun hit => ?_⟩
+    refine ⟨(stable.move_l src row edge).lift_l.up_l src.2.1 row.2.1 (step.s0_l I) pr cl val,fun hit => ?_⟩
     have target := sys.elementary_l Z row.1 row.2.1 sy
     haveₛ⟨z,out⟩ := ew_tuple_l fun i => start.inject.1.2.2 _ (step.inject.1.input_mem_of_pairMember (val i))
     have fz : ∀ i, Rd_entry_d (v i) (z i) f := fun i => (out i).2
     have gz : ∀ i, Rd_entry_d (w i) (z i) g := fun i =>
       sys.commutes_l Z src.1 row.1 edge (val i) (fz i)
     exact (reflected pr cl fz).mpr
-      ((exact' _ _ _ _ _ _ _ _ _ row).block_up_l Z hw ob row.2.1 sy row.2.2.2 dst target pr cl gz hit)
+      ((exact' _ _ _ _ _ _ _ _ _ row).lift_l.up_l row.2.1 sy (target.s0_l I) pr cl gz hit)
   intro all l φ pr cl v w val
   exact sys.block_at_l Z hw ob sy dst exact' src pr cl val fun _ _ _ _ _ _ _ _ _ _ row edge _ vz =>
     (all _ _ _ _ _ _ _ _ _ _ row edge pr cl vz).mpr

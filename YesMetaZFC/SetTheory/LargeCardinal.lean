@@ -71,15 +71,16 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinInitial
 import YesMetaZFC.Model.Forcing.Order.QueryContext
 import YesMetaZFC.Model.Forcing.Collapse.NameCode
 
-/-! # 大基数与 L(ℝ) 的决定性
+/-! # 大基数与 L(A, ℝ) 的决定性
 
-`wd_lr_ad_l` 从背景 ZFC、一列递增的 ω 个 Woodin 及其上一个可测基数得到 `Axioms.lr_ad`。
-`lr_ad_axiom_sat_l` 把它解释为规范 L(ℝ) 满足内部 AD。
+`wd_ub_lar_ad_d` 从 ZFC、一列严格递增的 ω 个 Woodin 及其上一个可测基数
+推导 `Axioms.ub_lar_ad`。对任意内部泛 Baire 集 A，`wd_gamma_lar_ad_l`
+给出 L(A, ℝ) 满足 AD。空谓词的推论 `wd_lr_ad_l` 给出原句子 `Axioms.lr_ad`。
 
 本入口汇总 Cardinals、Extender、Iteration、Types、Game、Demand、Absorption、Determinacy。
-原关系超幂、完整复制历史、奇枝深度调度、实数吸收与高度提升均由实际构造提供。
+同一个配对名字在查询树吸收和正规尾迭代中返回实数迹及其上的 A。
 固定参数的双树决定性识别同一收益，规范策略实数和有界获胜条件完成最后下传。
 
 目录职责及可调用模块见 [大基数导航](LargeCardinal/README.md)，
-数学路线与所用前提见 [L(ℝ) 的 AD](../../markdown/LR_AD.md)。
+证明路线见 [带谓词的决定性](LargeCardinal/Determinacy/README.md)。
 -/

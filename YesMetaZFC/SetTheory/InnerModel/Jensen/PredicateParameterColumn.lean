@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateParameterFormula
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateParallelFormula
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureQuery
 
 /-! # 只用一个自然数指定理论查询列
@@ -8,7 +8,8 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
-variable {X c R j i x y a b z t h q u v w η B s K l : M.Domain}
+variable {X Y c e R S j i x y a b A z t h q u v w η B s : M.Domain}
+variable {K l : M.Domain}
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -28,11 +29,13 @@ variable (hs : Spred_d I c X B R) (tr : M.TransitiveSet X)
 include hs tr
 
 /-- 由序数编号恢复统一查询列。只用等式、有界检查和两个存在量词。 -/
-theoremₛ rp_label_l : Rp_form_d hs (l := 2) (fun v => Rth_label_d X (v 0) (v 1)) := by
-  have rules := rp_closed_l hs
-  have part : Rp_form_d hs (l := 4) (fun v => Num_d 0 (v 0) ∧ KPair_d M (v 3) (v 2) (v 1) ∧
-      Rd_entry_d (v 0) (v 0) (v 1) ∧ ∀ w, M.mem w (v 1) → KPair_d M w (v 0) (v 0)) := by
-    refine rp_delta_l Z hs tr
+theoremₛ rj_label_l (ht : Spred_d I e Y A S) (ty : M.TransitiveSet Y) :
+    Rj_form_d hs ht (l := 2) (fun v => Rth_label_d X (v 0) (v 1))
+      (fun v => Rth_label_d Y (v 0) (v 1)) := by
+  let Φ := fun v : Fin 4 → M.Domain => Num_d 0 (v 0) ∧ KPair_d M (v 3) (v 2) (v 1) ∧
+    Rd_entry_d (v 0) (v 0) (v 1) ∧ ∀ w, M.mem w (v 1) → KPair_d M w (v 0) (v 0)
+  have part : Rj_form_d hs ht Φ Φ := by
+    refine rj_delta_l Z hs ht tr ty
       (set! (z s j t) ⟪⌜num0_m 0⌝ₚ(z) ∧ ⌜kpair0_m⌝ₚ(t,j,s) ∧ ⌜rd_entry0_m⌝ₚ(z,z,s) ∧
         ∀ w ∈ s, ⌜kpair0_m⌝ₚ(w,z,z)⟫)
       (.conj (num0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..)
@@ -41,6 +44,9 @@ theoremₛ rp_label_l : Rp_form_d hs (l := 2) (fun v => Rth_label_d X (v 0) (v 1
     simp only [Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,num0_sat_l Z.1,
       kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
-  exact rules.ex (rules.ex part)
+  exact part.ex_l.ex_l
+
+theoremₛ rp_label_l : Rp_form_d hs (l := 2) (fun v => Rth_label_d X (v 0) (v 1)) :=
+  (rj_label_l Z hs tr hs tr).left_l
 
 end YesMetaZFC.SetTheory.InnerModel

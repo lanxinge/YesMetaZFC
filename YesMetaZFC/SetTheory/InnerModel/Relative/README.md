@@ -1,11 +1,12 @@
-# 相对 Jensen 构造、规范内模型 $L(\mathbb{R})$ 与博弈收益集呈示
+# 相对 Jensen 构造、规范内模型 $L(A,\mathbb R)$ 与博弈收益集呈示
 
 [返回内模型总览](../README.md)
 
 本目录在 $\mathrm{KPi}$ 与 $\mathrm{ZF}$ 背景下形式化以任意传递集合 $S$ 为起层的相对 Jensen 层级 $J_\alpha(S)$ 及其并类 $L(S) = \bigcup_{\alpha \in \mathrm{Ord}} J_\alpha(S)$。特别地，在任意 $\mathrm{ZF}$ 模型中取内部 Baire 空间（全体集合函数 $\omega \to \omega$）$B = \mathbb{R}^{\mathcal{M}}$ 及传递闭包种子 $S = \mathrm{TC}(\{B\})$，即唯一确定规范内模型 **`lr_model_l`（$L(\mathbb{R})$）**。
 
 - **`lr_model_zf_l`**：仅需背景满足 $\mathrm{ZF}$（无需选择公理或大基数假设），证明 $L(\mathbb{R})$ 满足完整的 $\mathrm{ZF}$ 公理与公理模式，且保留背景模型的全部序数与全部实数（`lr_real_l`）。
-- **与 $L(\mathbb{R}) \models \mathrm{AD}$ 的衔接**：本目录建立“$L(\mathbb{R})$ 满足决定性公理 $\mathrm{AD}$”的一阶句子 `Axioms.lr_ad` 与内模型语义的等价对应，并提供用单一公式、二值实数参数与序数定义码呈示 $L(\mathbb{R})$ 中全体博弈收益集的规范接口，供大基数层的 [`wd_lr_ad_l`](../../LargeCardinal/Determinacy/LReal.lean) 调用（详见 [LR_AD.md](../../../../markdown/LR_AD.md)）。
+- 在同一背景下，`lar_model_l hZF A` 使用包含 $A$ 和 $B$ 的最小传递集。`lar_model_zf_l` 给出 ZF，`lar_model_empty_eq_l` 在 $A=\varnothing$ 时给出与 `lr_model_l` 的结构等式。
+- `lar_ad_sat_l` 解释带参数的 AD 公式，`lr_ad_axiom_sat_l` 解释原闭句。泛 Baire 条件和大基数假设在[决定性证明](../../LargeCardinal/Determinacy/README.md)中引入。
 
 ---
 
@@ -19,6 +20,9 @@
 | [OrdinalSupport.lean](OrdinalSupport.lean) | 相对 Jensen 层中对象由基底传递集 $S$ 的有限参数序列与序数参数生成的支撑刻画。 |
 | [TruthImage.lean](TruthImage.lean) | 实数集 $\mathbb{R}$ 及其传递闭包种子 $\mathrm{TC}(\{\mathbb{R}\})$ 沿隶属满单射嵌入的保持性质，以及派生相对 Jensen 模型中的有界断言向目标模型的传输。 |
 | [PayoffLayer.lean](PayoffLayer.lean) | 相对内模型 $L(\mathbb{R})$ 中任意博弈收益集 $A \subseteq \omega^\omega$ 所在较低相对 Jensen 层的提取与有界化。 |
-| [PayoffImage.lean](PayoffImage.lean) | 当两个模型共享同一较低相对 Jensen 层 $J_\alpha(\mathrm{TC}(\{\mathbb{R}^*\}))$ 时，定义在该层上的博弈收益集在两模型间的精确恒等搬运。 |
-| [PayoffModelMinimum.lean](PayoffModelMinimum.lean) | **收益集的单参数规范呈示 `Jp_d`**：将 $L(\mathbb{R})$ 中对象的内部有限实数参数序列合并编码为单个二值实数参数 $a \in 2^\omega$，结合固定解码公式与单个序数代码呈示 $L(\mathbb{R})$ 中的任意博弈收益集，支持对“非决定收益”取**唯一最小坏序数码**。 |
-| [PayoffQuerySound.lean](PayoffQuerySound.lean) | **`lr_ad_axiom_sat_l`**（一阶句子 `Axioms.lr_ad` 与内模型 `lr_model_l` 满足 $\mathrm{AD}$ 的等价性）；**`lr_counterexample_data_l`**（从 $\neg\mathrm{AD}^{L(\mathbb{R})}$ 提取固定二值实数参数、序数码、反例收益集及 $\Delta_0$ 非决定性证书）；以及有界决定性与完整博弈策略见证的往返验证。 |
+| [LarSeed.lean](LarSeed.lean) | 两参数种子、规范模型、ZF、空谓词特例和并类内部的种子识别 |
+| [LarParameters.lean](LarParameters.lean) | 在固定种子下，以有限实数参数和序数码呈示相对层元素 |
+| [PayoffImage.lean](PayoffImage.lean) | 在共同的相对 Jensen 层上恢复同一个收益集 |
+| [PayoffModelMinimum.lean](PayoffModelMinimum.lean) | 固定种子、二值实数参数和序数码，呈示 $L(A,\mathbb R)$ 中的博弈收益集，并对固定参数选取唯一最小坏码 |
+| [PayoffQuerySound.lean](PayoffQuerySound.lean) | `lar_ad_sat_l`、`lar_counterexample_data_l`、正负成员查询及传递见证的有界核验 |
+| [LarTruth.lean](LarTruth.lean) | 在种子相同的共同层上传带谓词的真值见证 |

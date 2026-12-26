@@ -359,7 +359,7 @@ theoremₛ cr_sharp_top_read_l {ω A P R W σ δ o c σw σδ σc : M.Domain}
   let φ := cr_sharp_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have sat : Formula.satisfies η φ ↔ Cr_sharp_d z (j ω) B (j δ) (j c) := cr_sharp_sat_l z η ..
   haveₛ⟨S,X,c₀,R,J,hw',above,tc,_,_,lev,src,tasks,club,_,_,bp,ind⟩ := cert
-  exact (name.top_truth_l Z hw fa.1 product empty gen φ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ params η values).trans
+  exact ((name.sym_l Z product).top_truth_l Z hw fa.1 product empty gen φ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ params η values).trans
     (sat.trans (fillₛ cr_sharp_read_l via [j c]))
 
 end YesMetaZFC.SetTheory.Stationary

@@ -55,7 +55,7 @@ theoremₛ Eu_base_d.realize_l {Ψ : (Fin (l+1) → M.Domain) → Prop}
       ∀ y, M.mem y X → (Ψ (Fin.cases y v) ↔ y = x))) :
     ∃ p, Eg_word_d ω P d L X p ∧ Eu_true_d ω d L F (Fin.cases p ps) Φ := by
   haveₛ⟨m,b,U,S,mw,mb,bu,su,force⟩ := yes
-  haveₛ⟨n,a,D,nw,key,ba,dh,sp,fs,rep⟩ := src.common_l Z nodes mw mb
+  haveₛ⟨n,a,D,nw,key,ba,dh,sp,_,fs,rep⟩ := src.common_l Z nodes mw mb
   haveₛ⟨V,av⟩ := base.measures.total _ _ nw key.1
   have ultra := base.measures.at_l Z.1 av key.1 sp
   haveₛ⟨Q,qv,hit⟩ := Ew_forces_d.pull_l Z base mw nw mb key ba bu av su force

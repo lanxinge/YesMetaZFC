@@ -980,7 +980,7 @@ theoremₛ ab_test_run_l {Ω c X R cY Y S θ j G i : M.Domain} (hΩ : M.IsOmega 
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) ω A)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) ω A Q U)
     (generic : Gset_d Q.val U.val Q.val X G) (hi : M.mem i Ω)
-    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (x : Fin n → M.Domain) (real : ∀ k, Fn0_d Ω Ω (x k))
+    {k n} (φ : Formula 1 k) (hc : φ.FreeClosed) (x : Fin n → M.Domain) (real : ∀ i, Fn0_d Ω Ω (x i))
     {l} (z : Fin l → M.Domain) :
     ∃ m L Z x₀ T α V d W P b R₀ π,
     ∃ test : Rf_hull_d hZF Ω T (ab_test_queries_l φ hc)

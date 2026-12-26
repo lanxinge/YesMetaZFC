@@ -12,15 +12,16 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原目标秩层排除最小坏代码，把同一收益参数和排除句一起送入越界的末模型。 -/
-theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
+theoremₛ nm_lar_counterexample_close_l {Ω A κ B₀ τ₀ U₀} (hw : M.IsOmega Ω)
     (seq : Wd_sequence_d I Ω A) (bound : M.IsSetFunctionFromTo I A Ω κ)
-    (meas : Measurable_d I κ) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) : False := by
+    (meas : Measurable_d I κ) (top : Ds_baire_top_d I Ω B₀ τ₀) (ub : Ub_top_d Z Ω B₀ τ₀ U₀)
+    (bad : ¬ (lar_model_l Z U₀).SatisfiesSentence Axioms.ad_axiom) : False := by
   haveₛ⟨A',o,K,α,Vα,seq',bound',empty,first,hK,hα,rα,wα,αK⟩ := nm_woodin_tail_l Z hw seq bound
   haveₛ⟨x,U,Y,dY,a,X,T,b,V,W,j,mV,rV,src,cert,tX,
-    w,A₁,μ,o₁,ξ,p,Q,G,wΩ,px,binary,fn,zero,initial,K',o',empty',first',image,
+    w,A₁,μ,o₁,ξ,p,Q,G,U₁,imageU,wΩ,px,binary,fn,zero,initial,K',o',empty',first',image,
     T₀,β,V₀,d₀,S₀,P₀,c₀,R₀,π₀,z,test,γ,ℓ,height,limOrd,γℓ,
-    y,yi,ey,eyp,seed,finite,data,number,no,i,p₀,F,r,s,v,izero,ip,ps,vr,
-    ev₀,ev₁,_,ev₃,ev₄,ev₅,ev₆,C,V',W',finish⟩ := nm_counterexample_run_l via [seq']
+    y,yi,ey,eyp,U₂,traceU,seed,finite,data,number,no,i,p₀,F,r,s,v,izero,ip,ps,vr,
+    ev₀,ev₁,_,ev₃,ev₄,ev₅,ev₆,C,V',W',finish⟩ := nm_counterexample_run_l hZFC hw seq' bound' meas ub.baire ub.sub bad
   have eo : o' = o := Z.1.eq_of_empty_l empty' empty
   have imageK : Rd_entry_d ξ.val K j := by chaseₛ
   haveₛ⟨H,R₁,R₂,c,N,R,J,σ,A₀,Q₀,G₀,H₀,η,_,_,lim,_,_,ret,rootLeg,
@@ -64,7 +65,8 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
   have f₀₀ : Fn0_d (e₀ w) (e₀ μ) (e₀ A₁) := by
     transferₛ from fsrc via pe₀ using [srcZF.1, old.1] reading fn0_sat_l
   have f₀ := fn0_function_l (ZF.modelsKP old) f₀₀
-  obtain ⟨σ₀,name₀⟩ := rp_name_exists_l old clock₀ f₀ prod₀
+  -- 在吸收极限重新构造唯一的对称配对名，原九槽排除句同时携带两个值。
+  obtain ⟨σ₀,name₀⟩ := rp_lar_exists_l old clock₀ f₀ prod₀ (e₀ U₁)
   let ρ : Env O 9 := ⟨fun i => [e₀ w,e₀ A₁,e₀ Q,e₀ G,e₀ μ,σ₀,e₀ p,e₀ o₁,e₀ ξ].get i,fun _ => e₀ w⟩
   have eω : (e (e₀ w)).val = Ω := ret.1.1.1.2 _ _ _ (row (e₀ w))
     (ew₀.symm ▸ ret.omega_l I Z hw lim.transitive (v_transitive_l I rV) lim.model mV lim.inside.1)
@@ -72,11 +74,18 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
     haveₛ⟨t,qt,tK⟩ := (comm.2 ξ.val K).mp imageK
     have eq := root.1.1.1.2 _ _ _ (row₀ ξ) qt
     exact ret.1.1.1.2 _ _ _ (row (e₀ ξ)) (eq.symm ▸ tK)
+  have eU : (e (e₀ U₁)).val = U₀ := by
+    obtain ⟨t,qt,tu⟩ := (comm.2 U₁.val U₀).mp imageU
+    have eq := root.1.1.1.2 _ _ _ (row₀ U₁) qt
+    exact ret.1.1.1.2 _ _ _ (row (e₀ U₁)) (eq.symm ▸ tu)
   have cv := lim.theory.map_l Z hw mV.1 ret
   let target := ZFC.models_zf_l (cv.native_l I Z hw)
   have seq₁ : Wd_sequence_d (kp_pair_l (ZF.modelsKP old)) (e₀ w) (e₀ A₁) :=
     ewL.symm ▸ eaL.symm ▸ lim.alphabet
   haveₛ seqV := Wd_sequence_d.image_l .. (kp_pair_l (ZF.modelsKP target)) old.1 target.1 e pe seq₁
+  have nameV : Rp_lar_d target (e (e₀ w)) (e (e₀ A₁)) (e (e₀ Q)) (e (e₀ G)) (e (e₀ U₁)) (e σ₀) := by
+    transferₛ from name₀ via pe using [old,target] reading rp_lar_sat_l
+  have ubV : Ub_top_d Z Ω B₀ τ₀ (e (e₀ U₁)).val := eU.symm ▸ ub
   have αsub (t : M.Domain) (ht : M.mem t α) : M.mem t K :=
     hK.1.1.transitive α αK t ht
   let ψ := nm_payoff_safe_m lr_payoff_m
@@ -85,7 +94,7 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
   have safeV : Formula.satisfies (image_env_l e ρ) ψ :=
     nm_payoff_safe_rank_l hZFC lr_payoff_closed_l mV rV (image_env_l e ρ)
       (eω.symm ▸ hw) (eω.symm ▸ cv) (eω.symm ▸ eξ.symm ▸ hK)
-      seqV hα rα (eω.symm ▸ wα) (eξ.symm ▸ αsub)
+      seqV nameV (eω.symm ▸ top) (eω.symm ▸ ubV) hα rα (eω.symm ▸ wα) (eξ.symm ▸ αsub)
   have safe := (pf ψ ψc ρ).mp ((pe ψ ψc ρ).mpr safeV)
   let τ := image_env_l f ρ
   have fix' (t : O.Domain) : (f t).val = t.val := tail.1.1.1.2 _ _ _ (rf t) (fix t.val t.property)
@@ -97,8 +106,6 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
   have fτ₀ : Fn0_d (τ.bound 0) (τ.bound 4) (τ.bound 1) := by
     transferₛ from f₀₀ via pf using [old.1, final.1] reading fn0_sat_l
   have fτ := fn0_function_l (ZF.modelsKP final) fτ₀
-  have name : Rp_name_d final (τ.bound 0) (τ.bound 1) (τ.bound 2) (τ.bound 5) := by
-    transferₛ from name₀ via pf reading rp_name_sat_l
   have binary₂ : Bc_binary_d (τ.bound 0) (τ.bound 6) := by
     transferₛ from binary via [pe₀, pf] using [srcZF.1, final.1] reading bc_binary_sat_l
   have zero₂ : ∀ t, ¬ (smdl_structure_l I (R := D₂) mN₂.1.2.1).mem t (τ.bound 7) := by
@@ -111,10 +118,11 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
     ew.symm ▸ ea.symm ▸ eq.symm ▸ eg.symm ▸ prod₂
   have genτ : Gset_d (τ.bound 2).val (τ.bound 3).val (τ.bound 2).val N₂ H₀ :=
     (congrArg Subtype.val eq).symm ▸ (congrArg Subtype.val eg).symm ▸ eq₂.symm ▸ eg₂.symm ▸ gen₂
-  exact nm_payoff_close_l hZFC (H₀ := H₀) hw test.transitive
+  exact nm_payoff_close_l Z (H₀ := H₀) hw test.transitive
     (fun t => by chaseₛ [test.map.1.1]) ey height γℓ high limOrd.1
-    seed finite data number no mN₂ tN₂ cert₂ τ ((congrArg Subtype.val ew).trans ew₂) ep
-    clock₂ safe fτ prodτ name binary₂ zero₂ first₂ genτ
+    seed finite data number no mN₂ tN₂ final lim.model lim.transitive old mV rV target
+    ret e pe row f pf fix' ρ name₀ prod₀ clock₀ top ubV (by rw [eU]; exact traceU)
+    ((congrArg Subtype.val ew).trans ew₂) ep clock₂ safe fτ prodτ binary₂ zero₂ first₂ genτ
     (fun t => by rw [ew, ea, eg]; exact same t)
 
 end YesMetaZFC.SetTheory.LargeCardinal

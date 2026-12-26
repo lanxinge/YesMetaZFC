@@ -53,7 +53,6 @@ theoremₛ Ild_limit_d.commutes_l (src : Ild_leg_d H P i X A f)
     (dst : Ild_leg_d H P t U C g) (edge : It_map_d G i t j)
     (xu : Rd_entry_d x u j) (xy : Rd_entry_d x y f) : Rd_entry_d u y g := by
   haveₛ⟨⟨_,_,_,_,_,_,step⟩,comp⟩ := sys.link src dst edge
-  haveₛ⟨_,_,_,_,_,_,_,leg⟩ := sys.leg dst
-  exact (comp.value_l (fn0_of_function_l k step.inject.1) (fn0_of_function_l k leg.inject.1) xu).mp xy
+  chaseₛ [comp.1, comp.2, step.inject.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

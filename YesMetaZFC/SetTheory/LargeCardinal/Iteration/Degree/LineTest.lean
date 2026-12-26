@@ -10,7 +10,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 variable {ω X Y c e R S j f g P i x y a b A n z t H D q : M.Domain}
-variable {p u v w β E B T U W G ρ τ θ K C l : M.Domain}
+variable {p u v w β E B B' T U W G A' ρ τ θ K C l : M.Domain}
 
 variable (l : M.Models KP) in
 /-- 关于下一行的单个条目的双向传递。不要求对应的理论集本身属于载体。 -/
@@ -35,7 +35,8 @@ include Z
 
 /-- 在两站之间，整表存在块的初等性蕴含这个内部判据。 -/
 theoremₛ Ild_query_d.of_blocks_l (hw : M.IsOmega ω)
-    (lx : Ra_level_d A X) (ly : Ra_level_d B Y)
+    (lx : Ra_level_d A' X) (ly : Ra_level_d B' Y)
+    (cx : Ra_closed_d A X) (cy : Ra_closed_d B Y)
     (sx : Spred_d I c X A R) (sy : Spred_d I e Y B S)
     (low : M.MemberSubset ρ X) (sub : M.MemberSubset τ Y)
     (fn : M.IsSetFunctionFromTo I j X Y) (map : Rg_map_d sx sy D ρ E τ j) :
@@ -47,9 +48,9 @@ theoremₛ Ild_query_d.of_blocks_l (hw : M.IsOmega ω)
   let u : Fin 3 → M.Domain := fun i => [z,a,p].get i
   let w : Fin 3 → M.Domain := fun i => [v,b,q].get i
   have val : ∀ i, Rd_entry_d (u i) (w i) j := by rowₛ
-  have src := read (D := D) oa x sx (ja_value_closed_l K oa x) low u
+  have src := read (D := D) oa x sx cx low u
     (fun i => fn.input_mem_of_pairMember (val i))
-  have dst := read (D := E) ob y sy (ja_value_closed_l K ob y) sub w
+  have dst := read (D := E) ob y sy cy sub w
     (fun i => fn.output_mem_of_pairMember (val i))
   exact src.trans ((map pr cl val).trans dst.symm)
 

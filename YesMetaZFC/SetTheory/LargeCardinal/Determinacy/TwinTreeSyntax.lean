@@ -117,8 +117,8 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A₀ ω W₀)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V)
-    (name : Rp_name_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P σ)
-    (binary : Bc_binary_d ω a₀) (empty : ∀ x, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem x o)
+    (name : Rp_lar_pair_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V σ)
+    (empty : ∀ x, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem x o)
     (alphabet : Entry_d (smdl_structure_l I (R := R) source.1.2.1) o κ A₀) (hκ : M.IsUncountableCardinal I ω.val κ.val)
     (ca : Check_d (smdl_structure_l I (R := R) source.1.2.1) o a₀ sa)
     (cq : Check_d (smdl_structure_l I (R := R) source.1.2.1) o q₀ sq)
@@ -179,7 +179,7 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
   haveₛ⟨_,τ,named,old⟩ := capture via [base ω.val]
   have named₀ := named
   haveₛ⟨_,y,value,_,_,_⟩ := named₀
-  haveₛ⟨go,side⟩ := name.query_top_l native hc hwN fa product binary empty ca cq minimum gN value (old y value)
+  haveₛ⟨go,side⟩ := name.query_top_l native hc hwN fa product empty ca cq minimum gN value (old y value)
   have target : Fn0_d (j ω.val) (j ω.val) (ι x) := by
     have moved := fn0_of_function_l (ZF.modelsKP hB) (image_function_l ι ii ifull fx)
     simpa only [commute] using moved
@@ -188,7 +188,7 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
       (p : (N).Domain) (hp : G p.val) (force : Qs_force_d (dq_signed_m φ sign) P V σ ω a₀ τ o p) :
       Tp_projection_d (kp_pair_l (ZF.modelsKP hC)) (k ω.val) (k ω.val) (k Yn) (k Fn) (k Aq) x := by
     haveₛ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
-      (product.order_l native) g j ji jf ground sh gn joint link params hp go target named name.name force
+      (product.order_l native) g j ji jf ground sh gn joint link params hp go target named (name.name native) force
     have project : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j Aq) (ι x) :=
       ⟨z,by balance [fn0_function_l] ,branch,by balance [fn0_function_l] ,projection⟩
     have project' : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (ι (k ω.val)) (ι (k ω.val))

@@ -40,7 +40,8 @@ theoremₛ Ild_jump_d.gain_l (hw : M.IsOmega ω) (jump : Ild_jump_d k ω G H P n
   haveₛ⟨t,U,C,g,u,Q,γ,E,σ,j,b,q,W,later,edge,rb,aq,hit⟩ :=
     all _ _ _ _ _ _ _ _ _ _ row ry a ax
   have rs := aligned _ _ _ _ _ _ _ _ _ _ later edge
-  have eq := (sys.arrow_l Z row later edge).inject.1.1.2 _ _ _ rb rs
+  have fn := (sys.arrow_l Z row later edge).inject.1
+  have eq : b = σ := by chaseₛ
   exact ⟨t,U,C,g,u,Q,γ,E,σ,j,q,W,later,edge,rs,aq,eq ▸ hit⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -24,7 +24,7 @@
 | **7. 统一局部 $\Sigma_1$ 良序** | [Order](Order/README.md) | 有序微层级 $S(U) = s(U \cup \{U\})$ 的端延拓递归、宏观层 $J_\alpha$ 截口识别，以及无需单层可容许性的 $J_\alpha$ 层内统一局部 $\Sigma_1/\Delta_1$ 良序与同层初段定理 `jh_*` | $\mathrm{KPi}$ |
 | **8. $\Sigma_1$ 凝聚引理** | [Condensation](Condensation/README.md) | 外延 $\Sigma_1$ 初等子结构 $X \prec_{\Sigma_1} J_\alpha$ 向唯一宏观层 $J_\beta$ 的 Mostowski 传递坍塌凝聚引理与高度单射界 $\beta \hookrightarrow X$ | $\mathrm{KPi}$ / $\mathrm{ZF}$ |
 | **9. $L$ 中的 $\mathrm{GCH}$** | [GCH](GCH/README.md) | 结合 $\kappa$-小初等壳、$\Sigma_1$ 凝聚、$\lvert J_{\kappa^+}\rvert \le \kappa^+$ 与 Hartogs 上界，在纯 $\mathrm{ZF}$ 背景下证明 $L \models \mathrm{ZFC} + \mathrm{GCH}$ | $\mathrm{ZF}$ |
-| **10. 相对构造与 $L(\mathbb{R})$** | [Relative](Relative/README.md) | 以传递集 $\mathrm{TC}(\{A\})$ 为起层的相对 Jensen 层级、规范内模型 $L(\mathbb{R}) \models \mathrm{ZF}$、博弈收益集呈示与最小坏码提取 | $\mathrm{KPi}$ / $\mathrm{ZF}$ |
+| **10. 相对构造与 $L(A,\mathbb R)$** | [Relative](Relative/README.md) | 传递集上的相对 Jensen 层级、规范内模型 $L(A,\mathbb R)\models\mathrm{ZF}$、博弈收益集呈示与最小坏码提取 | $\mathrm{KPi}$ / $\mathrm{ZF}$ |
 | **11. 序数可定义类 $\mathrm{OD}$** | [OD](OD/README.md) | 基于内部 $V_\theta$ 满足关系的 $\mathrm{OD}$ 定义、单序数定义码、$\Sigma_2$ 复杂度、最小码良序及带参数版本 $\mathrm{OD}[A]$ 与 $\mathrm{OD}(A)$ | $\mathrm{ZF}$ |
 | **12. 遗传序数可定义类 $\mathrm{HOD}$** | [HOD](HOD/README.md) | $\mathrm{HOD}$ 的 $\Sigma_2$ 定义与选择公理、$\mathrm{HOD}[A] \models \mathrm{ZFC}$、$\mathrm{HOD}(A) \models \mathrm{ZF}$ 及用于弱齐性力迫比较的序数良基关系呈现 | $\mathrm{ZF}$ |
 
@@ -40,8 +40,8 @@
 | **全局及逐层局部 Jensen 良序** | [Order/Statement](Order/Statement.lean)：`jh_order_model_l`；[Uniform](Order/Uniform.lean)：`jh_local_sigma1_l` | 在 $\mathrm{KPi}$ 下构造单一无参数 $\Sigma_1$ 公式，在每个非空 $J_\alpha$ 层内定义 $\Delta_1$ 良序（无需假设单层可容许），且每个元素的完整前驱初段均留在同层 |
 | **Mostowski 坍塌与 $\Sigma_1$ 凝聚** | [Condensation](Condensation.lean)：`jc_bounded_condensation_l` | 在 $\mathrm{KPi}$ 下证明：任意内部基数大小的 $\Sigma_1$ 初等子结构 $X \prec_{\Sigma_1} J_\alpha$ 坍缩为唯一的 $J_\beta$ 层，并给出高度单射 $\beta \to X$ |
 | **$L$ 满足 $\mathrm{ZFC} + \mathrm{GCH}$** | [GCH/Model](GCH/Model.lean)：`l_model_gch_l` | 仅需背景满足 $\mathrm{ZF}$，证明同一内模型 $L$ 满足完整的 **$\mathrm{ZFC} + \mathrm{GCH}$**（后继基数与幂集均在 $L$ 内部解释） |
-| **相对 Jensen 构造与 $L(\mathbb{R})$** | [Relative](Relative/README.md)：`la_model_zf_l`、`lr_model_zf_l` | 层递归与统一层界仅需 $\mathrm{KPi}$；在 $\mathrm{ZF}$ 下构造以 $\mathrm{TC}(\{\mathbb{R}\})$ 起步的规范内模型 $L(\mathbb{R})$，证明其满足 $\mathrm{ZF}$ 并保留全部序数与实数 |
-| **Woodin 基数与 $L(\mathbb{R}) \models \mathrm{AD}$** | [决定性语义](Relative/PayoffQuerySound.lean)、[大基数模块](../LargeCardinal/README.md) | 建立对象语言句子与模型语义的对应；由 `wd_lr_ad_l` 证明 $\mathrm{ZFC}$ + 真类个 Woodin 基数推出 $L(\mathbb{R}) \models \mathrm{AD}$ |
+| **相对 Jensen 构造与 $L(A,\mathbb R)$** | [Relative](Relative/README.md) 中的 `la_model_zf_l`、`lar_model_zf_l`、`lr_model_zf_l` | 在 $\mathrm{ZF}$ 下以 $\mathrm{TC}(\{A,\mathbb R\})$ 构造规范相对内模型。空谓词时与原 $L(\mathbb R)$ 相同 |
+| **泛 Baire 集与决定性** | [决定性语义](Relative/PayoffQuerySound.lean)、[大基数主定理](../LargeCardinal/Determinacy/LReal.lean) | `wd_ub_lar_ad_d` 在 ZFC 加 $\omega$ 个 Woodin 与上方一个可测基数下推导 $A\in\Gamma^\infty\Rightarrow L(A,\mathbb R)\models\mathrm{AD}$ |
 | **$\mathrm{OD}/\mathrm{HOD}$、最小码与选择集** | [OD](OD.lean)、[HOD](HOD.lean)：`od_iff_external_l`、`hod_sigma_sat_l`、`hod_model_choice_l` | 在 $\mathrm{ZF}$ 下完成内部定义、$\Sigma_2$ 成员刻画、$\mathrm{OD}$ 最小序数代表与全局良序，以及 $\mathrm{HOD}$ 内部选择集构造 |
 | **带参数内模型 $\mathrm{HOD}[A]$ 与 $\mathrm{HOD}(A)$** | [BracketChoice](HOD/BracketChoice.lean)：`hb_model_zfc_l`；[Models](HOD/Models.lean)：`hp_model_zf_l` | 在 $\mathrm{ZF}$ 下证明：固定整集参数 $A$ 的 $\mathrm{HOD}[A]$ 满足 $\mathrm{ZFC}$；允许 $A$ 的内部有限序列作参数的 $\mathrm{HOD}(A)$ 满足 $\mathrm{ZF}$ |
 | **弱齐性力迫下的 $\mathrm{HOD}$ 比较** | [Homogeneous/HOD](../../Model/Forcing/Homogeneous/HOD.lean)：`whom_hod_comparison_l`、`whom_hb_comparison_l` | 在 $\mathrm{ZF}$ 下证明：若弱齐性力迫偏序具有 $\mathrm{OD}$（或 $\mathrm{OD}[A]$）呈现，则泛型扩张的 $\mathrm{HOD}$ 包含于地模型 $\mathrm{HOD}$ 的嵌入像（含 Cohen 力迫实例） |
@@ -184,7 +184,6 @@ def cp_product_l : Cp_code 2 := setfn! (x, y) {
 | 待扩展课题 | 当前已具备的基础与待完成的结论 |
 | --- | --- |
 | **带谓词的相对构造 $L[A]$** | 已完成以传递集 $\mathrm{TC}(\{A\})$ 为起层的 $L(A)$ 型构造及 $L(\mathbb{R}) \models \mathrm{ZF}$；每步对额外谓词 $A \cap J_\alpha$ 取闭包的方括号内模型 $L[A]$ 尚未实现。 |
-| **较弱大基数前提下的 $L(\mathbb{R}) \models \mathrm{AD}$** | “$\mathrm{ZFC}$ + 真类个 Woodin 基数”版本已完成；Neeman 原文中“$\omega$ 个 Woodin 基数 + 上方一个可测基数”的较弱前提仍需补充测度尾部的复制返回构造（见 [LargeCardinal](../LargeCardinal/README.md)）。 |
 | **一般可容许递归语法归一化** | 已完成单存在量词 `S1_binary` 正规形及互补 $\Delta_1$ 关系与 $J$-搜索程序的等价；一般 Lévy $\Sigma_1$ 公式向该正规形的自动语法归约，以及模型内部非标准 DSL 程序码的统一解释器尚未展开。 |
 | **归纳强度的进一步下探** | 当前总 $J$-搜索、$J_\alpha$ 层递归与全局良序构建在 $\mathrm{KPi}$ 上；将相关端点进一步下探至基础 $\mathrm{KP} + V=L$ 仍需独立证明。 |
 | **不同 $L$/$J$ 层级定义的等价性** | 本库固定使用 13 项 rudimentary 有限基与宏观层方程 $J_0 = \emptyset$、$J_{\alpha+1} = \mathop{\mathrm{Rud}}\nolimits(J_\alpha \cup \{J_\alpha\})$、$J_\lambda = \bigcup_{\alpha < \lambda} J_\alpha$；它与一般 rudimentary 项定义或基于 $\mathop{\mathrm{Def}}\nolimits(L_\alpha)$ 的传统 Gödel $L_\alpha$ 层级之间的逐层对应尚未单独形式化。 |

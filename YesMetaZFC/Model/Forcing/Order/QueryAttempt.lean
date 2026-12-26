@@ -2,7 +2,6 @@ import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.SetTheory.LevyReflection.Arguments
 import YesMetaZFC.Model.SetTheory.Embedding.AttemptRelative
-import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
 import YesMetaZFC.Model.Forcing.Truth.ClosedTruth
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
@@ -218,7 +217,7 @@ end YesMetaZFC.Model.Forcing.Internal
 名字保持原对象。真值定理双向连接实际派生见证与原泛型接受的条件。
 -/
 namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.InnerModel.Relative
+open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
@@ -318,19 +317,6 @@ theoremₛ qs_truth_l {φ : Formula 1 4} (hc) {r ω a τ b : M.Domain} (hb : G b
     haveₛ⟨s,cs,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 ω
     haveₛ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 a
     balance via [(read s t cs ct).mpr truth]
-
-/-- 同一最小坏代码对任意原查询产生一侧被原泛型接受的真实力迫条件。 -/
-theoremₛ qs_cover_l .. (hc) {r ω a τ b} (hb : G b)
-    (j ground)
-    {Z x c} (value query)
-    (hw : (E).IsOmega (j ω)) (binary : Descriptive.Bc_binary_d (j ω) (j a))
-    (least : Dm_min_d (preserves_zf_l O hZF generic) φ Z (j a) c) (hx : (E).mem x Z) :
-    (∃ p, G p ∧ Qs_force_d (dq_signed_m φ true) Q T r ω a τ b p) ∨ ∃ p, G p ∧ Qs_force_d (dq_signed_m φ false) Q T r ω a τ b p := by
-  let hE := preserves_zf_l O hZF generic
-  have accept s := (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc s envₛ[Z, j ω, j a, x]).mpr
-  have read s := (qs_truth_l hZF O generic (φ := dq_signed_m φ s) (dq_signed_closed_l hc s) (ω := ω) (a := a) hb j ground value query).mpr
-  exact (least.signed_queries_l hE hc hw binary x hx).imp (fun h => read true (accept true h))
-    (fun h => read false (accept false h))
 
 end YesMetaZFC.Model.Forcing.Internal
 

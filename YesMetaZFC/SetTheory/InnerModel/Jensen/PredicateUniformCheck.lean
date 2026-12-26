@@ -84,7 +84,7 @@ theoremₛ Rk_data_d.pass_l (cap : ∀ i, M.mem i V → M.IsOrdinal i → M.mem 
       by_cases zv : M.mem z V
       · haveₛ⟨r,rv,uz,same⟩ := all _ zv
         haveₛ⟨mem,line⟩ := check iv uv wx qx tx tag val single zv rv uz
-        exact mem.symm.trans (same.trans (line.trans (prior.read_l hit).symm))
+        exact mem.symm.trans (same.trans (line.trans (prior.row.read_l hit).symm))
       exact iff_of_false (fun h => zv (sub _ h)) (fun h => zv (small _ h))
     exact ⟨w,wx,yes,i,low,u,inside _ uv,iu,val,single,q,qx,t,tx,eq.symm ▸ hit,tag⟩
   rintro ⟨w,wx,yes,i,low,u,ux,iu,val,single,q,qx,t,tx,hit,tag⟩
@@ -99,6 +99,6 @@ theoremₛ Rk_data_d.pass_l (cap : ∀ i, M.mem i V → M.IsOrdinal i → M.mem 
   intro z zv
   haveₛ⟨r,rv,uz⟩ := cv.pair_l k uv zv
   haveₛ⟨mem,line⟩ := check iv uv wx qx tx tag val single zv rv uz
-  exact ⟨r,rv,uz,mem.trans ((prior.read_l hit).trans line.symm)⟩
+  exact ⟨r,rv,uz,mem.trans ((prior.row.read_l hit).trans line.symm)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -22,7 +22,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       Rf_hull_d hZF Ω T₀ (ab_test_queries_l lr_ad_m lr_ad_closed_l) z α₀ V₀ d₀ W₀ P b₀ R₀ π₀ ∧
       M.mem Ω P ∧ ∃ y : Fin 18 → M.Domain, (∀ k, M.mem (y k) P) ∧
       y 0 = Ω ∧ Rb_reals_d P Ω (y 2) ∧ Tc_d (y 2) (y 1) ∧ Fseq_space_d I Ω Ω (y 3) ∧
-      Jp_counter_d lr_payoff_m y ∧ Gs_number_d I Ω (y 3) (y 7) ∧
+      Jp_counter_d lr_payoff_m (y 2) y ∧ Gs_number_d I Ω (y 3) (y 7) ∧
       ¬ Gs_det_d Ω (y 2) (y 3) (y 7) (y 8) (y 6) ∧
     ∃ D : Structure.{u}, ∃ native : D.Models ZF, ∃ e : D.Domain → M.Domain,
       Function.Injective e ∧ (∀ a x, M.mem x (e a) ↔ ∃ b, D.mem b a ∧ e b = x) ∧
@@ -97,7 +97,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       ((fillₛ la_model_delta_l .. tc.1 (KP.ord0_delta_l .newest) η).mpr
         ((KP.ord0_sat_l (ZF.modelsKP hE) (image_env_l (M := D) (N := E) Subtype.val η) .newest).mpr ou))
     exact ⟨t,ot,fu⟩
-  haveₛ⟨square, cert, _, _, ⟨p,hp,γ,hγ,q,hq,V,hV,pair,pc,γV,hB,hparam,hindex,define⟩, _, _⟩ := data.check
+  haveₛ⟨square, cert, _, _, ⟨p,hp,γ,hγ,q,hq,V,hV,pair,pc,γV,hS,hB,hparam,hindex,define⟩, _, _⟩ := data.check
   have code := ((square.codes_l hZF γ q (y 5)).mpr ⟨p,hp,pair,pc⟩).1
   have layer : Ja_d (y 1) γ V :=
     ⟨square.1.mem hγ,(rc_value_sat_l hZF.1 ..).mpr (cert.value_l γV)⟩
@@ -106,7 +106,8 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   have code' : Oc_pair_d I (e γ') (e q') (y 5) := eγ.symm ▸ eq.symm ▸ code
   have layer' : Ja_d (e s) (e γ') V := es.symm ▸ eγ.symm ▸ layer
   haveₛ⟨c',A',present,ec,eA⟩ := jp_pull_l hD hZF e ei ef lr_payoff_closed_l oγ oq code' layer'
-    (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex) (eb.symm ▸ ep.symm ▸ eq.symm ▸ define)
+    (es.symm ▸ hS) (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex)
+    (es.symm ▸ eb.symm ▸ ep.symm ▸ eq.symm ▸ define)
   exact_pack ⟨Ω,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,owned,eyω,reals,seed₀,finite,data,number,no,
     D,hD,e,ei,ef,w',b,s,T,a',c',A',eω,eb,es,ep,ec,eA,seed,finite',present,determined c' A' present⟩
 

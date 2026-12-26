@@ -832,7 +832,7 @@ noncomputable defₛ ab_test_queries_l {n} (φ : Formula 1 n) (hc : φ.FreeClose
   [⟨7, ab_record_native_m, ab_record_native_closed_l⟩,
    ⟨4, ab_record_step_m (.bound 0) (.bound 1) (.bound 2) (.bound 3), ab_record_step_native_closed_l⟩,
    ⟨7, ab_next_m, ab_next_m_freeClosed⟩,
-   ⟨n+1, Relative.dr_m φ .newest (fun i => .bound i.succ), Relative.dr_closed_l φ hc _ _ rfl (fun _ => rfl)⟩,
+   ⟨n, φ, hc⟩,
    ⟨33, ab_record_body_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6),
      ab_record_body_closed_l (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
        rfl rfl rfl rfl rfl rfl rfl⟩]
@@ -842,7 +842,7 @@ theoremₛ ab_test_l (hZFC : M.Models ZFC) {ω X G c R} (hw : M.IsOmega ω)
     (trans : M.TransitiveSet X) (hω : M.mem ω X)
     (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (R := R) source.1.2.1).Models KP)
     (count : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X ω)
-    (subG : M.MemberSubset G X) {n} (φ hc)
+    (subG : M.MemberSubset G X) {k n} (φ : Formula 1 k) (hc : φ.FreeClosed)
     (x : Fin n → M.Domain) (real : ∀ i, Fn0_d ω ω (x i)) {m} (v : Fin m → M.Domain)
     (extra : List Lr_formula := []) :
     ∃ T α V d S P b U π,

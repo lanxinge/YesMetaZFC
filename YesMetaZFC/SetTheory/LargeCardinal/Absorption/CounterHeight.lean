@@ -125,7 +125,7 @@ theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       Rf_hull_d hZF Ω T₀ (ab_test_queries_l lr_ad_m lr_ad_closed_l) z α₀ V₀ d₀ W₀ P b₀ R₀ π₀ ∧
       M.mem Ω P ∧ ∃ y : Fin 18 → M.Domain, (∀ k, M.mem (y k) P) ∧
       y 0 = Ω ∧ Rb_reals_d P Ω (y 2) ∧ Tc_d (y 2) (y 1) ∧
-      Fseq_space_d I Ω Ω (y 3) ∧ Jp_counter_d lr_payoff_m y ∧ Gs_number_d I Ω (y 3) (y 7) ∧
+      Fseq_space_d I Ω Ω (y 3) ∧ Jp_counter_d lr_payoff_m (y 2) y ∧ Gs_number_d I Ω (y 3) (y 7) ∧
       Jp_d I lr_payoff_m (y 1) (y 2) (y 4) (y 5) (y 6) ∧
       ¬ Gs_det_d Ω (y 2) (y 3) (y 7) (y 8) (y 6) ∧
     ∃ β, Oh_bound_d P β ∧ M.CardinalLessOrEqual I β Ω ∧

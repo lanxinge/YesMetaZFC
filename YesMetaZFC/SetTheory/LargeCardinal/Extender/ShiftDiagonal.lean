@@ -28,10 +28,10 @@ private set_predicate Ew_constant_on_d / ew_constant_on_m (D x f) in M :=
 private theoremₛ ew_constant_on_delta_l {l} (D x f : Term l) : (ew_constant_on_m D x f).IsDelta0 :=
   .forallMem _ (rd_entry0_delta_l ..)
 
-theoremₛ Ew_raw_d.replace_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
-    (lx : InnerModel.Ja_value_d A β X) (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
-    (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R U J)
-    (pg : M.mem p G) (qy : Rd_entry_d q y J)
+/-- 对任意能分离不同集合的代表类，逐点相同的两个名字有相同坍塌值。 -/
+theoremₛ Ew_raw_d.replace_l (hw : M.IsOmega ω) (base : Ew_source_d k ω d ζ H F)
+    (sep : Ew_separates_d ω d ζ P X F) (raw : Ew_raw_d ω d ζ P X F G R)
+    (col : Wc_map_d G R U J) (pg : M.mem p G) (qy : Rd_entry_d q y J)
     (same : ∀ e, Fn0_d ζ d e → ∃ x, Ew_value_d d ζ p e x ∧ Ew_value_d d ζ q e x) :
     Rd_entry_d p y J := by
   haveₛ⟨v,_,pv⟩ := col.function.2.1 p pg
@@ -41,7 +41,7 @@ theoremₛ Ew_raw_d.replace_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     refine (ew_cmp_iff_l true).mpr (base.all_l Z hw fun e fe x z px qz => ?_)
     haveₛ⟨t,pt,qt⟩ := same e fe
     exact (np.unique_l k fe px pt).trans (nq.unique_l k fe qt qz)
-  exact (raw.equal_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col pv qy).mpr eq ▸ pv
+  exact (raw.equal_l Z hw base sep col pv qy).mpr eq ▸ pv
 
 theoremₛ Ew_const_d.image_l (hw) (src : Eg_source_d ω d X) (ne : ∃ t, M.mem t d)
     (map : Ra_delta_map_d k X Y π) (dd : Rd_entry_d d d' π)
@@ -69,7 +69,8 @@ theoremₛ Ew_const_d.move_l (hw src ne map dd) (sub : M.MemberSubset δ d')
   exact (Ew_value_d.read_l qt).mpr ⟨t,ct,(read t y).mpr
     ⟨ct.1,(fillₛ px.image_l via [ct.1.mono_target_l sub])⟩⟩
 
-theoremₛ Ew_square_d.diagonal_l (hw src ne map dd sub raw) (out : Ew_raw_d ω δ ζ' Y Y F' G' R')
+theoremₛ Ew_square_d.diagonal_l (hw src ne map dd sub) (raw : Ew_raw_d ω d ζ X X F G R)
+    (out : Ew_raw_d ω δ ζ' Y Y F' G' R')
     (oa : M.IsOrdinal α) (ly : InnerModel.Ja_value_d B α Y) (dy : M.mem δ Y)
     (target : Ew_source_d k ω δ ζ' Y F') (motion : Ew_motion_d ζ ζ' δ π s G G' L)
     (col) (image : Wc_map_d G' R' V J')
@@ -80,7 +81,7 @@ theoremₛ Ew_square_d.diagonal_l (hw src ne map dd sub raw) (out : Ew_raw_d ω 
   have pg := (col.function.bound_l pu).1
   haveₛ⟨r,rg,pr⟩ := motion.1.2.1 p pg
   haveₛ ry := px.move_l via [(raw.node p).mp pg, motion.2 pr]
-  exact (sq u v).mpr ⟨p,r,pu,pr,out.replace_l Z hw oa ly dy target image rg qv
+  exact (sq u v).mpr ⟨p,r,pu,pr,out.replace_l Z hw target (ew_zero_separates_l Z hw oa ly dy target) image rg qv
     (fun e fe => ⟨y,ry e fe,qy e fe⟩)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

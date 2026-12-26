@@ -1,6 +1,6 @@
 # $\omega$ 个 Woodin 基数、上方一个可测基数与 $L(\mathbb{R})$ 的决定性
 
-本文档说明主定理 `wd_lr_ad_l` 的精确数学陈述、证明各阶段的接口衔接以及关键技术不变量。模块目录导航见 [YesMetaZFC/SetTheory/LargeCardinal/README.md](../YesMetaZFC/SetTheory/LargeCardinal/README.md)。
+本文档说明 `wd_lr_ad_l` 的无参情形。当前主证明 `wd_ub_lar_ad_d` 适用于每个内部泛 Baire 集 $A$，并在 $A=\varnothing$ 时由 `lar_model_empty_eq_l` 恢复原模型。[带谓词的证明大纲](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) 说明拓扑定义、对称名字和两次谓词返回。
 
 ---
 
@@ -33,7 +33,7 @@ $$
 
 | 证明阶段 | 核心可调用入口 | 产出的数学对象与性质 |
 | --- | --- | --- |
-| **1. 提取原反例** | [PayoffQuerySound.lean](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean)：`lr_counterexample_data_l` | 固定二值实数参数 $a$、序数定义码、非决定收益集及其 $\Delta_0$ 非决定性证书 |
+| **1. 提取原反例** | [PayoffQuerySound.lean](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean) 中的 `lar_counterexample_data_l` | 固定谓词及二值实数参数 $a$，取得序数定义码、非决定收益集及其 $\Delta_0$ 非决定性证书 |
 | **2. 初始可数传递源** | [MeasuredRoot.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredRoot.lean)、[MeasuredWoodinTail.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredWoodinTail.lean) | 可数传递高层壳携带正规测度，低秩段保留实数参数、后继指标上的 Woodin 序列及初始泛型。原序列首项用作双树论证中的较小 Woodin |
 | **3. 实数与稠密任务吸收** | [MeasuredStart.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredStart.lean)、[MeasuredRealLimit.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredRealLimit.lean) | 每轮同步复制高层返回图。吸收极限的高层返回图限制为原低层返回图，低层派生实数迹满足 $\mathbb{R}^*[H] = \mathbb{R} \cap P$ |
 | **4. 高度提升** | [MeasuredTail.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredTail.lean)：`nm_tail_step_l`、`ab_tail_reals_l` | 正规超幂尾迭代使末模型高度超过测试壳，逐点固定旧低秩段并保持同一泛型及派生实数迹 |
@@ -75,7 +75,7 @@ $$
    \mathbb{R}^*[H] = \mathbb{R} \cap P.
    $$
 
-3. 同一构造给出 $\Sigma_1(\mathbb{R})$ 单向正确性引理 `ab_lemma85_l`（[QueryHull.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/QueryHull.lean)）：在派生模型中成立的带有限实数参数的 $\Sigma_1$ 存在见证，可通过共同的较低 Jensen 层提升回背景模型的真实 $L(\mathbb{R})$ 中。
+3. [`ab_lar_lemma85_l`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/QueryHull.lean) 在同一实数前缀上保留谓词 $A$ 与实数族。派生模型中的传递见证经共同的较低 Jensen 层返回背景中的 $L(A,\mathbb R)$，空谓词时给出这里所需的 $L(\mathbb R)$ 结论。
 
 ### 3.6 最小坏收益、双树决定性与高度提升反证
 - **双树决定性排除最小坏收益**：在固定实数参数 $a$ 下，若存在序数码定义了非决定收益，可取最小坏序数码（由“无新序数”与尾部齐性知该最小码属于地模型且由顶条件迫使）。构造正、负两棵查询树，其分支在坍缩扩张中分别生成见证实数属于或不属于该最小坏收益的可数源与泛型。由 $\Sigma_1(\mathbb{R})$ 单向正确性知两棵树的投影在真实 $L(\mathbb{R})$ 中互斥，且在坍缩扩张中覆盖全部实数；应用双树决定性定理即得地面获胜策略，导出固定参数收益的决定性（`qs_derived_det_l`）。
@@ -94,5 +94,9 @@ $$
 
 ```lean
 import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LReal
--- 核心定理：YesMetaZFC.SetTheory.LargeCardinal.wd_lr_ad_l
+open YesMetaZFC.SetTheory.LargeCardinal
+#check wd_gamma_lar_ad_l
+#check wd_lr_ad_l
+#print axioms wd_ub_lar_ad_d
+#print axioms wd_lr_ad_d
 ```

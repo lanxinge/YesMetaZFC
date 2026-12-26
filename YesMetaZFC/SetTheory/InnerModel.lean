@@ -120,20 +120,11 @@ Rth_drop_d.previous_l 由旧层的序数编号推出所有较低级投射均不�
 `dj_core_singular_l` 和 `dj_singular_successor_l` 进一步证明 K 识别背景奇异基数并正确计算其后继。
 宏层的有界历史在包含该层的传递 rudimentary 闭包内构造。有限生成的见证可统一
 界在同一个微层，逐元素的 Σ₁ 查询由此把坍塌识别为拉回谓词的 Jensen 层。
-`Relative.lr_model_l` 以 TC({ℝ}) 为起层构造规范 L(ℝ)，保留全部序数与实数；
-`lr_ad_axiom_sat_l` 精确识别 L(ℝ) 中 AD 的原句子；大基数层的
-`LargeCardinal.RealDeterminacy.wd_lr_ad_l` 已在 ZFC 加真类 Woodin 前提下证明该句子。
-相对层元素的有限实数参数及单序数码已构造；完整实数族下合并为一个二值实数。
-lr_min_counterexample_l 从原 lr_ad 目标的否定取得 L(ℝ) 内唯一最小坏收益代码，
-并为每个原查询实数生产四个实数参数的正负 Sr_truth_d 断言；声音性允许非传递见证。
-规范代码方块、同一 Jensen 递归图及完整旧收益覆盖也已纳入同一 Δ₀ 矩阵。
-非传递见证已由有限成员同余条件构造实际满坍塌，序数性与最小归纳性识别其背景 ω。
-常零、后继实数的有限条件已接入工厂；规范化同时恢复完整自然数支撑并固定全部二值实数。
-有限规范解码闭包已恢复值域的完整背景实数覆盖，并识别真实 Baire 空间；所选二值参数被固定。
-有限局面、编号、偶数集合及种子的 Δ₀ 识别已接入；最小坏收益存在断言已完成 Σ₁(ℝ) 封装。
-一般原坍缩派生模型无新实数已由 Model.Forcing.Applications.Collapse.ProductNoNewReals 证明。
-la_reals_l 与 la_real_self_l 只要求并类上的准确实数刻画，派生模型的完整 Baire 空间及原种子已有实际实例。
-带符号成员性由同一坍塌图及唯一解码准确恢复，两个断言对应同一最小坏收益。
-PayoffModelMinimum 给出派生最小坏代码的精确原公式、代码序数性和唯一性。
-具体统一力迫判定已由 Model.Forcing 的 ProductMinimumUniform 完成；双侧见证树仍待构造。
+`Relative.lar_model_l` 以 TC({A, ℝ}) 为种子构造规范 L(A, ℝ)，
+`lar_model_zf_l` 证明其满足 ZF。空谓词由 `lar_model_empty_eq_l` 还原到 L(ℝ)。
+`lar_ad_sat_l` 将带参数的 AD 公式解释为该模型满足内部 AD。
+`lar_counterexample_data_l` 从 AD 的否定提取固定实数参数、最小坏收益和有界证书。
+`PayoffQuerySound` 借助传递见证识别同一谓词、同一参数下的正负成员查询。
+大基数层的 `LargeCardinal.wd_ub_lar_ad_d` 从 ZFC、ω 个 Woodin 和上方一个
+可测基数推导所有泛 Baire 谓词的 L(A, ℝ) 满足 AD，`wd_lr_ad_l` 给出原无参情形。
 -/

@@ -737,23 +737,32 @@ theoremₛ Fp_tail_d.prefix_names_l {ω A P R F n C S b}
       fun ⟨hp,eq⟩ => ⟨hp,eq.symm ▸ point p hp⟩⟩
   exact fun s ns => (restrict s s ns).mpr (nmap_identity_l hZF identity ns)
 
+/-- 被所有保长自同构固定的名字可与任意旧前缀参数共用尾部齐性。 -/
+structure Fp_sym_name_d (P R r : M.Domain) : Prop where
+  name : Name_d M P r
+  fixed : ∀ {F}, Fp_aut_d I P R F → Nmap_d M F r r
+
+theoremₛ Rp_name_d.sym_l {ω A P R r} (name : Rp_name_d hZF ω A P r)
+    (product : Fp_product_d hZF ω A P R) : Fp_sym_name_d hZF P R r :=
+  ⟨name.name,name.aut_fixed_l hZF product⟩
+
 /-- 共用打包：将混合出现 `r` 与旧前缀 `C` 名字的参数列同时送入 `P`-名字性与尾部固定性。 -/
 private theoremₛ rp_params_names_l {ω A P R r n C S b}
-    (name : Rp_name_d hZF ω A P r) (product stage hn)
+    (sym : Fp_sym_name_d hZF P R r) (product stage hn)
     {k} {ρ : Env M k} (params : ∀ i, ρ.bound i = r ∨ Name_d M C (ρ.bound i)) :
     (∀ i, Name_d M P (ρ.bound i)) ∧
       ∀ {F}, Fp_tail_d I n P R F → ∀ i, Nmap_d M F (ρ.bound i) (ρ.bound i) :=
   let sub : M.MemberSubset C P := fun q hq => ((stage.stage.product_read_l hZF product hn).1 q).mp hq |>.1
-  ⟨fun i => (params i).elim (fun eq => eq.symm ▸ name.name) (name_conditions_mono_l sub),
-    fun tail i => (params i).elim (fun eq => eq.symm ▸ name.aut_fixed_l hZF product tail.1)
+  ⟨fun i => (params i).elim (fun eq => eq.symm ▸ sym.name) (name_conditions_mono_l sub),
+    fun tail i => (params i).elim (fun eq => eq.symm ▸ sym.fixed tail.1)
       (tail.prefix_names_l hZF product stage hn (ρ.bound i))⟩
 
-theoremₛ Rp_name_d.tail_eq_l {ω A P R r F n s p} (name product tail)
+theoremₛ Fp_sym_name_d.tail_eq_l {ω A P R r F n s p} (sym product tail)
     (image : Nmap_d M F r s) (hp : M.mem p P) : Eq_force_d M P R P p s r := by
-  have eq := nmap_unique_l M hZF.1 (check_ind_l M hZF) F r s r image (name.aut_fixed_l hZF product tail.1)
-  exact eq.symm ▸ eq_force_refl_l (product.order_l hZF) hZF hp name.name
+  have eq := nmap_unique_l M hZF.1 (check_ind_l M hZF) F r s r image (sym.fixed tail.1)
+  exact eq.symm ▸ eq_force_refl_l (product.order_l hZF) hZF hp sym.name
 
-theoremₛ Rp_name_d.tail_forces_l {ω A P R r F n C S b} (name product stage hn tail)
+theoremₛ Fp_sym_name_d.tail_forces_l {ω A P R r F n C S b} (sym product stage hn tail)
     {a k} (φ : Formula a k) (closed : φ.FreeClosed) (ρ : Env M k)
     (params) {p q} (pq : Entry_d M p q F) :
     Forces_d M P R P φ ρ p ↔ Forces_d M P R P φ ρ q := by
@@ -772,21 +781,21 @@ theoremₛ Fp_tail_d.comp_l {n P R F G} (h : Fp_tail_d I n P R F) (k : Fp_tail_d
     balance [h.2, k.2]
 
 /-- 任意实际尾坐标交换自动给出同一规范名字的固定证书。 -/
-theoremₛ Rp_name_d.coordinate_swap_l {ω A P R r i κ a b n} (name product) (fa : M.IsSetFunction I A) (alphabet : Entry_d M i κ A)
+theoremₛ Fp_sym_name_d.coordinate_swap_l {ω A P R r i κ a b n} (sym product) (fa : M.IsSetFunction I A) (alphabet : Entry_d M i κ A)
     (pa : Pfn_d I ω κ a) (pb : Pfn_d I ω κ b) (outside : ¬ M.mem i n) :
     ∃ F, Fp_tail_d I n P R F ∧ Nmap_d M F r r ∧
       ∀ s t, Entry_d M s t F ↔ M.mem s P ∧ Fc_swap_d i a b s t := by
   haveₛ⟨F,aut,edges,_,tails⟩ := fp_coordinate_swap_l hZF fa alphabet pa pb product
-  balance [name.aut_fixed_l]
+  exact ⟨F,tails n outside,sym.fixed aut,edges⟩
 
 /-- 从两条原乘积条件的实际尾坐标自动恢复交换参数，无需另给局部力迫实例。 -/
-theoremₛ Rp_name_d.swap_l {ω A P R r i p q a b n} (name product) (hw : M.IsOmega ω) (fa hp) (hq : M.mem q P) (ip : Entry_d M i a p) (iq : Entry_d M i b q)
+theoremₛ Fp_sym_name_d.swap_l {ω A P R r i p q a b n} (sym product) (hw : M.IsOmega ω) (fa hp) (hq : M.mem q P) (ip : Entry_d M i a p) (iq : Entry_d M i b q)
     (outside) : ∃ F, Fp_tail_d I n P R F ∧ Nmap_d M F r r ∧
       ∀ s t, Entry_d M s t F ↔ M.mem s P ∧ Fc_swap_d i a b s t := by
   haveₛ⟨m,_,fp⟩ := (product.conditions p).mp hp
   haveₛ⟨k,_,fq⟩ := (product.conditions q).mp hq
   haveₛ⟨κ,_,iκ,_,_⟩ := fp.coordinates i a ip
-  exact name.coordinate_swap_l hZF product fa iκ
+  exact sym.coordinate_swap_l hZF product fa iκ
     (fp_coord_pfn_l hZF hw fa iκ fp ip) (fp_coord_pfn_l hZF hw fa iκ fq iq) outside
 
 /-- 在指定固定域下的尾齐性把强迫条件精确约减为其基底条件。 -/
@@ -806,7 +815,7 @@ private theoremₛ rp_homogeneous_force_l {ω A P R n p a u k}
   have transported := (fillₛ aut_forces_closed_l via [tail.1.aut, transport tail ps]).mp forced
   exact ⟨v,⟨vs.1,vs.2.1,vq⟩,regular.1 s v (tail.1.aut.domain p s ps).2 vs transported⟩
 
-theoremₛ Rp_name_d.tail_reduce_l {ω A P R r n C S b p a} (name hw fa product stage hn)
+theoremₛ Fp_sym_name_d.tail_reduce_l {ω A P R r n C S b p a} (sym hw fa product stage hn)
     {u k} (φ closed ρ params hp) (ha : M.mem a C) (cut : M.IsRestrictionOf I a p n) :
     Forces_d M P R P φ ρ p ↔ Forces_d M P R P φ ρ a := by
   have sub : M.MemberSubset C P := fun q hq => ((stage.stage.product_read_l hZF product hn).1 q).mp hq |>.1
@@ -822,7 +831,7 @@ theoremₛ Rp_name_d.tail_reduce_l {ω A P R r n C S b p a} (name hw fa product 
     (fun tail _ => hP.2 tail)
 
 /-- 真值的证据总可取自已固定的前缀滤子，尾部泛型不再参与判定。 -/
-theoremₛ Rp_name_d.prefix_truth_l {ω A P R r n C S b W} (name hw) (fa : M.IsSetFunctionFromTo I A ω W) (product stage hn)
+theoremₛ Fp_sym_name_d.prefix_truth_l {ω A P R r n C S b W} (sym hw) (fa : M.IsSetFunctionFromTo I A ω W) (product stage hn)
     {G} (generic : Generic_d M P R P G)
     {k} (φ : Formula 1 k) (closed : φ.FreeClosed) (ρ params)
     (η : Env (extension_l M hZF P R P G) k) (values : ∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i)) :
@@ -841,9 +850,9 @@ theoremₛ Rp_name_d.prefix_truth_l {ω A P R r n C S b W} (name hw) (fa : M.IsS
   have hcp := (product.conditions c).mpr ⟨n,hn,fc⟩
   have cg := generic.upward u c hu hcp ((product.order u c).mpr
     ⟨(generic.proper u hu).1,hcp,fun i s is => ⟨s,((cut.2 i s).mp is).2,fun _ h => h⟩⟩)
-  haveₛ regular := forces_closed_regular_l via [(rp_params_names_l hZF name product stage hn params).1]
+  haveₛ regular := forces_closed_regular_l via [(rp_params_names_l hZF sym product stage hn params).1]
   have forceu := regular.1 p u (generic.proper p hp).1 ⟨(generic.proper u hu).1,(generic.proper u hu).2,up⟩ forced
-  exact ⟨c,hc,cg,(fillₛ name.tail_reduce_l via [fa.1, (generic.proper u hu).1]).mp forceu⟩
+  exact ⟨c,hc,cg,(fillₛ sym.tail_reduce_l via [fa.1, (generic.proper u hu).1]).mp forceu⟩
 
 theoremₛ Fp_product_d.whom_l {ω A P R} (product hw fa) : Whom_d M P R P := by
   letₛ o := ⟪∅[M]⟫
@@ -869,36 +878,36 @@ theoremₛ Fp_aut_d.empty_fixed_l {ω A P R o F} (product hw empty) (aut : Fp_au
     exact empty i ((dom i).mpr ⟨s,⟨v,pair,hv⟩⟩)) (empty v))
   exact eq ▸ oq
 
-/-- 允许规范实数并名字与任意有限地参数；不把实数并名字冒充检查名字。 -/
-theoremₛ Rp_name_d.top_force_l {ω A P R r o} (name hw fa product empty)
+/-- 允许任意对称名字与任意有限地参数；不把实数并名字冒充检查名字。 -/
+theoremₛ Fp_sym_name_d.top_force_l {ω A P R r o} (sym hw fa product empty)
     {a k} (φ closed ρ)
     (params : ∀ i, ρ.bound i = r ∨ ∃ x, Check_d M o x (ρ.bound i)) :
     ∀ p, M.mem p P → (Forces_d M P R P φ ρ p ↔ Forces_d M P R P φ ρ o) := by
   haveₛ⟨ho,top⟩ := product.empty_top_l hZF hw empty
   exact fun p hp => rp_homogeneous_force_l hZF hw fa product φ closed ρ
-    (fun i => (params i).elim (fun eq => eq.symm ▸ name.name) (fun ⟨_,check⟩ => check_name_l M (check_range_l M hZF) ho check))
+    (fun i => (params i).elim (fun eq => eq.symm ▸ sym.name) (fun ⟨_,check⟩ => check_name_l M (check_range_l M hZF) ho check))
     hp ho (top p hp) (fun _ _ i hi => (empty i hi).elim)
     (fun tail _ i => let fixed := tail.1.empty_fixed_l hZF product hw empty
-      (params i).elim (fun eq => eq.symm ▸ name.aut_fixed_l hZF product tail.1)
+      (params i).elim (fun eq => eq.symm ▸ sym.fixed tail.1)
         (fun ⟨_,check⟩ => aut_check_fixed_l hZF tail.1.aut fixed check))
 
-theoremₛ Rp_name_d.top_decides_l {ω A P R r o} (name hw fa product empty) {a k} (φ closed ρ params) :
+theoremₛ Fp_sym_name_d.top_decides_l {ω A P R r o} (sym hw fa product empty) {a k} (φ closed ρ params) :
     Forces_d M P R P φ ρ o ∨ Forces_d M P R P (.neg φ) ρ o := by
   rcases Classical.em (Forces_d M P R P φ ρ o) with yes | no
   · exact Or.inl yes
   · exact Or.inr ((forces_neg_l hZF.1 φ ρ o).mpr (fun p hp forced =>
-      no ((name.top_force_l hZF hw fa product empty φ closed ρ params p hp.1).mp forced)))
+      no ((sym.top_force_l hZF hw fa product empty φ closed ρ params p hp.1).mp forced)))
 
-theoremₛ Rp_name_d.top_truth_l {ω A P R r o} (name hw fa product empty) {G} (generic)
+theoremₛ Fp_sym_name_d.top_truth_l {ω A P R r o} (sym hw fa product empty) {G} (generic)
     {k} (φ closed ρ params η values) :
     Forces_d M P R P φ ρ o ↔ Formula.satisfies η φ := by
   haveₛ truth := forcing_closed_truth_l via [product.order_l hZF]
   constructor
   · intro forced
     obtainₛ p from generic.inhabited
-    balance [truth.mp, name.top_force_l, generic.proper]
+    balance [truth.mp, sym.top_force_l, generic.proper]
   · intro valid
     haveₛ⟨p,hp,forced⟩ := truth.mpr valid
-    balance [name.top_force_l, generic.proper]
+    balance [sym.top_force_l, generic.proper]
 
 end YesMetaZFC.Model.Forcing.Internal

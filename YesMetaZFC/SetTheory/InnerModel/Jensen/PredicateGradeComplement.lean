@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
-variable {ω X c R i x y a b r A n z t D F q p u v w α χ : M.Domain}
-variable {E B Q s T G a' x' y' i' σ τ θ p' K : M.Domain}
+variable {ω X c R i x a b r A n z t D F q p v w α χ E B : M.Domain}
+variable {Q s G σ τ θ K : M.Domain}
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -31,19 +31,8 @@ theoremₛ Rg_set_d.answer_l (sx : M.MemberSubset σ X)
   haveₛ⟨z,_,zw⟩ := hw.1.1
   haveₛ⟨v,vx,query⟩ := rg_sentence_l Z hs hw tr cl.1
   refine ⟨a,i,s,v,z,ax,low _ iw,sX,vx,low _ zw,fun x p Q xx pack hit => ?_⟩
-  refine (query.next_l cl.1 sx next hit (hw.isOrdinal k) low).trans
-    ((and_iff_right zw).trans (Iff.trans ?_ ((read x).trans (and_iff_right xx)).symm))
-  constructor
-  · rintro ⟨b,bs,q,qx,T,tx,line,u,⟨w,qt,y,bw,py⟩,p',y',x',a',i',s',key,tag,run⟩
-    obtain ⟨rfl,rfl⟩ := I.injective py key
-    obtain ⟨rfl,rfl,rfl,rfl⟩ := (se_quad_l.mp pack).unique_l (se_quad_l.mp tag)
-    have input : Rg_input_d X D σ y := ⟨b,bs,q,qx,T,tx,line,w,qt,bw⟩
-    exact ⟨y,input,(rs_run_iff_l Z hs hw oa lx cl xx (input.mem_l Z cl.1 sx) code iw sX).mp run⟩
-  rintro ⟨y,input,yes⟩
-  have run := (rs_run_iff_l Z hs hw oa lx cl xx (input.mem_l Z cl.1 sx) code iw sX).mpr yes
-  obtain ⟨b,bs,q,qx,T,tx,line,w,qt,bw⟩ := input
-  haveₛ⟨u,py⟩ := I.total p y
-  exact ⟨b,bs,q,qx,T,tx,line,u,⟨w,qt,y,bw,py⟩,p,y,x,a,i,s,py,pack,run⟩
+  exact (query.program_l Z hs hw oa lx cl sx next code iw sX xx pack hit (hw.isOrdinal k) low zw).trans
+    ((read x).trans (and_iff_right xx)).symm
 
 /-- 对上一行的一次询问，在下一行中以准确表的同一槽判定肯定和否定。
 两个方向都要求找到表，故缺少表不能当作阴性答案。 -/

@@ -5,6 +5,8 @@
 | 模块 | 数学内容 |
 | --- | --- |
 | [BackgroundExtension](BackgroundExtension.lean) | 泛型名字商的实际背景集合编码；原名字商在背景模型中的传递呈示；背景传递呈示逐点还原地模型 |
+| [BaireTopology](BaireTopology.lean) | 通过成员满且包含全部子集的映射，把柱拓扑和泛 Baire 条件拉回目标秩层 |
+| [BaireReturn](BaireReturn.lean) | 返回嵌入固定内部有限前缀。由源泛型像的上闭包识别返回实数族上的谓词迹 |
 | [CheckPool](CheckPool.lean) | 成员满嵌入反射有序对、后继和条件序；规范检查名字在成员满嵌入下的双向绝对性；大泛型沿成员满地包含回读为原泛型；保持地参数的中间同构运输同一个第二步滤子 |
 | [Collapse](Collapse.lean) | 规范名称的地模型嵌入与有界结构保持；与基条件无关的地模型值；旧部分函数图的成员满嵌入保持；沿同一地参数识别的完整函数图解释 |
 | [DenseEnumeration](DenseEnumeration.lean) | 每个可数阶段出生的全部稠密任务都有实际编号 |

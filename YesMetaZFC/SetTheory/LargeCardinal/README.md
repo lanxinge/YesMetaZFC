@@ -1,11 +1,11 @@
-# 大基数、迭代树与 $L(\mathbb{R})$ 的决定性
+# 大基数、迭代树与 $L(A,\mathbb R)$ 的决定性
 
-本目录在模型内部形式化 Woodin 基数、短扩展器（short extenders）、迭代树（iteration trees）、弹性类型（elastic types）、辅助闭博弈与实数吸收理论。主定理从 ZFC、一列递增的 $\omega$ 个 Woodin 基数及其上一个可测基数推出 $L(\mathbb{R}) \models \mathrm{AD}$。
+本目录在模型内部形式化 Woodin 基数、短扩展器、迭代树、弹性类型、辅助闭博弈与实数吸收。主定理从 ZFC、一列严格递增的 $\omega$ 个 Woodin 基数及其上一个可测基数推出 $\forall A\in\Gamma^\infty,\ L(A,\mathbb R)\models\mathrm{AD}$。
 
-- **主定理入口**：[Determinacy/LReal.lean](Determinacy/LReal.lean) 中的 `wd_lr_ad_l`
+- [主定理](Determinacy/LReal.lean) 中的 `wd_ub_lar_ad_d` 给出纯隶属语言推导。
   - 模型 $\mathcal{M}$ 满足 $\mathrm{ZFC}$，并给出内部 $\omega$ 上严格递增的 Woodin 序列（`Wd_sequence_d`），取值全部低于同一个可测基数（`Measurable_d`）。
-  - 输出：$\mathcal{M}$ 满足对象语言句子 `Axioms.lr_ad`（经 [PayoffQuerySound.lean](../InnerModel/Relative/PayoffQuerySound.lean) 的 `lr_ad_axiom_sat_l`，等价于其规范相对可构造内模型 $L(\mathbb{R})$ 满足决定性公理 $\mathrm{AD}$）。
-- **证明大纲与数学说明**：详见 [markdown/LR_AD.md](../../../markdown/LR_AD.md)。
+  - `wd_gamma_lar_ad_l` 对内部泛 Baire 集 $A$ 给出 `lar_model_l hZF A` 满足 `Axioms.ad_axiom`。空谓词特例 `wd_lr_ad_l` 保持原有的 `Axioms.lr_ad` 结论。
+- [带谓词的证明大纲](Determinacy/README.md) 说明如何同步返回谓词与实数。[原无参证明](../../../markdown/LR_AD.md) 详述迭代和高度提升。
 - **命名空间约定**：所有数学声明均位于 `YesMetaZFC.SetTheory.LargeCardinal` 命名空间，源文件按数学职责划分为以下八个子目录。
 
 ---
@@ -20,8 +20,8 @@
 | [4. Types](Types/README.md) | 后继秩层中的内部类型、前驱算子、弹性类型（elastic types，Neeman 3.13）、一步伸展（3.22–3.23）与局部不可分辨对 |
 | [5. Game](Game/README.md) | 三阶段辅助闭博弈（Type Game）、历史恢复、Gale–Stewart 闭博弈决定性实例，以及地面策略与 $\mathrm{Col}(\omega,\delta)$ 泛型策略的二择一（Neeman 6.1–6.10） |
 | [6. Demand](Demand/README.md) | 奇祖先深度调度、内部幂集编码与可数枚举、demanding 运行与非偶数共尾枝上的任务全覆盖 |
-| [7. Absorption](Absorption/README.md) | 实数与稠密任务的联合吸收列、交换返回因子、派生模型实数迹相等 $\mathbb{R}^*[H] = \mathbb{R} \cap P$、$\Sigma_1(\mathbb{R})$ 单向正确性与正规测度尾迭代 |
-| [8. Determinacy](Determinacy/README.md) | 正负查询树、坍缩覆盖、双树决定性与胜策秩、最小坏收益反证，以及规范策略实数的下传与最终 $L(\mathbb{R}) \models \mathrm{AD}$ 证明 |
+| [7. Absorption](Absorption/README.md) | 实数与稠密任务的联合吸收、派生实数迹 $\mathbb R^*[H]=\mathbb R\cap P$、谓词迹 $A\cap\mathbb R^*[H]$、查询见证的返回及正规测度尾迭代 |
+| [8. Determinacy](Determinacy/README.md) | 正负查询树、坍缩覆盖、双树胜策与反方树秩、最小坏收益反证和 $L(A,\mathbb R)\models\mathrm{AD}$ 的形式推导 |
 
 ---
 
@@ -37,7 +37,7 @@
 4. **实数吸收与高度提升反证**：
    - `Demand` 与 `Absorption` 层沿迭代分支按奇祖先深度调度，同时吸收测试壳 $P$ 中的实数与稠密任务，使极限派生模型满足 $\mathbb{R}^*[H] = \mathbb{R} \cap P$，并保持返回初等嵌入的交换方块。
    - 同步复制携带正规测度的高层返回图，吸收极限处的低秩限制等于原返回图。正规尾迭代逐点固定旧低秩段，末模型的高度超过测试壳，保留同一乘积泛型 $H$ 和派生实数族 $\mathbb{R}^*$。
-   - 原反例收益所在的较低 Jensen 层与派生模型中的最小坏收益在背景坍塌下精确识别为同一集合；将派生模型中得到的获胜策略编码为实数（属于 $\mathbb{R} \cap P$），连同 $\Delta_0$ 获胜条件一并传回原模型，即与反例的非决定性矛盾。
+   - 在查询树吸收和正规尾迭代两处，[`ap_background_image_l`](../../Model/Forcing/Ground/BaireReturn.lean) 将谓词名字的返回值识别为 $A\cap\mathbb R^*[H]$。据此在共同的 Jensen 层上恢复同一反例收益，传回编码为实数的胜策，排除反例。
 
 ---
 
@@ -47,7 +47,8 @@
 | --- | --- |
 | [Model/SetTheory/Internal](../../Model/SetTheory/Internal/README.md) | 内部集合结构码、有限指令程序、真值表、Lévy 反射、内部超幂及模型间初等映射 |
 | [Model/Forcing/Collapse](../../Model/Forcing/Collapse/README.md) | 有限支撑坍缩乘积、前缀名称、尾部自同构齐性、派生实数空间 $\mathbb{R}^*$ 与“无新实数”定理 |
-| [SetTheory/InnerModel/Relative](../InnerModel/Relative/README.md) | 规范相对内模型 $L(\mathbb{R})$、收益集呈示、最小坏码选取及带符号见证 |
+| [SetTheory/InnerModel/Relative](../InnerModel/Relative/README.md) | 规范相对内模型 $L(A,\mathbb R)$、收益集呈示、最小坏码及带符号的传递见证 |
+| [SetTheory/Descriptive/FilterReading](../Descriptive/FilterReading.lean) | 用泛 Baire 性质得到条件下的稠密判定 |
 | [SetTheory/Descriptive/Game](../Descriptive/Game/README.md) | 内部无限博弈策略、Gale–Stewart 闭博弈决定性及有限局面空间的策略实数编码 |
 
 ---
@@ -59,7 +60,7 @@
 - **等价刻画**：当前 `Woodin_d` 采用 $V_\delta$ 内的 $A$-strong 刻画并给出了对象公式与语义对应；与其他常见 Woodin 基数定义之间的完整形式化等价尚未单独展开。
 
 ```bash
-# 单独构建 L(ℝ) ⊨ AD 主定理模块或整个大基数目录
+# 单独构建 L(A, ℝ) ⊨ AD 主定理模块或整个大基数入口
 lake build YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LReal
 lake build YesMetaZFC.SetTheory.LargeCardinal
 ```

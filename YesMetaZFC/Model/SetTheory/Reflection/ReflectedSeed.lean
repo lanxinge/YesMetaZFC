@@ -645,23 +645,41 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
+/-- 测试壳中谓词的原像就是它在实数迹上的限制。 -/
+theoremₛ Rf_hull_d.pred_trace_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+    {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
+    (hw : M.IsOmega ω) (hω : M.mem ω P) {U A B Z} (au : Rd_entry_d U A π)
+    (bz : Rd_entry_d B Z π) (trace : Rb_reals_d P ω B) (sub : M.MemberSubset A Z) :
+    ∀ x, M.mem x U ↔ M.mem x B ∧ M.mem x A := by
+  have fixed x hx := h.real_fixed_l hZF hw hω ((trace x).mp hx).1 ((trace x).mp hx).2
+  intro x
+  constructor
+  · intro hx
+    have own := h.transitive U (h.map.1.1.input_mem_of_pairMember au) x hx
+    chaseₛ [h.map.1] at x as ⟨y,_,xy⟩
+    have ya := (h.map.member_l I hZF hw h.model h.target xy au).mp hx
+    have xb := (h.map.member_l I hZF hw h.model h.target xy bz).mpr (sub y ya)
+    exact ⟨xb,(h.map.member_l I hZF hw h.model h.target (fixed x xb) au).mp hx⟩
+  · exact fun h' => (h.map.member_l I hZF hw h.model h.target (fixed x h'.1) au).mpr h'.2
+
 theoremₛ Rf_hull_d.counterexample_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P) {φ : Formula 1 4} (hc : φ.FreeClosed)
     {x y : Fin 18 → M.Domain} (ew : x 0 = ω) (images : ∀ i, Rd_entry_d (y i) (x i) π)
-    (space : Baire_d I ω (x 2)) (bad : Jp_counter_d φ x) :
-    y 0 = ω ∧ y 4 = x 4 ∧ Rb_reals_d P ω (y 2) ∧ Tc_d (y 2) (y 1) ∧
-      Fseq_space_d I ω ω (y 3) ∧ Jp_counter_d φ y ∧ Jp_d I φ (y 1) (y 2) (y 4) (y 5) (y 6) ∧
+    {A U} (au : Rd_entry_d U A π)
+    (space : Baire_d I ω (x 2)) (bad : Jp_counter_d φ A x) :
+    y 0 = ω ∧ y 4 = x 4 ∧ Rb_reals_d P ω (y 2) ∧ Lar_tc_d U (y 2) (y 1) ∧
+      Fseq_space_d I ω ω (y 3) ∧ Jp_counter_d φ U y ∧ Jp_d I φ (y 1) (y 2) (y 4) (y 5) (y 6) ∧
       ¬ Gs_det_d ω (y 2) (y 3) (y 7) (y 8) (y 6) := by
   have vt := v_transitive_l I h.rank
   have fixed := h.map.omega_l I hZF hw h.transitive vt h.model h.target hω
   have zeroImage : Rd_entry_d (y 0) ω π := by rw [← ew]; exact images 0
   have sw : y 0 = ω := by balance [h.map.1.2]
-  let ρ : Env M 18 := ⟨y,fun _ => ω⟩
-  let η : Env M 18 := ⟨x,fun _ => ω⟩
+  let ρ : Env M 19 := ⟨Fin.cases U y,fun _ => ω⟩
+  let η : Env M 19 := ⟨Fin.cases A x,fun _ => ω⟩
   have transfer := smap_delta_l I hZF hw h.transitive vt h.model h.target h.map
-    (jp_counter_m φ) (jp_counter_closed_l hc) (jp_counter_delta_l φ) ρ η images
-  have data := (jp_counter_sat_l (ZF.modelsKP hZF) hc ρ).mp
+    (jp_counter_m φ) (jp_counter_closed_l hc) (jp_counter_delta_l φ) ρ η (Fin.cases au images)
+  have data : Jp_counter_d φ U y := (jp_counter_sat_l (ZF.modelsKP hZF) hc ρ).mp
     (transfer.mpr ((jp_counter_sat_l (ZF.modelsKP hZF) hc η).mpr bad))
   have binary : Bc_binary_d ω (y 4) := sw ▸ data.binary
   have ha := h.map.1.1.input_mem_of_pairMember (images 4)
@@ -672,9 +690,9 @@ theoremₛ Rf_hull_d.counterexample_l {ω T α V d S P c R π : M.Domain} {Φ : 
   have eC : C = x 2 := hZF.1.eq_of_same_members _ _ (fun r => (complete.2 r).trans (space.2 r).symm)
   have eB : B = y 2 := h.map.1.2 _ _ _ (eC ▸ bc) (images 2)
   have trace : Rb_reals_d P ω (y 2) := eB ▸ reals
-  have seed : Tc_d (y 2) (y 1) :=
-    (rf_seed0_iff_l (ZF.modelsKP hZF) (hw.transitive (ZF.modelsKP hZF))
-      (fun r hr => ((trace r).mp hr).2) ⟨y 4,(trace (y 4)).mpr ⟨ha,binary.1⟩⟩).mp (sw ▸ data.seed)
+  have seed : Lar_tc_d U (y 2) (y 1) :=
+    (rf_lar_seed0_iff_l (ZF.modelsKP hZF) (hw.transitive (ZF.modelsKP hZF))
+      (fun r hr => ((trace r).mp hr).2) ⟨y 4,(trace (y 4)).mpr ⟨ha,binary.1⟩⟩ data.sub).mp (sw ▸ data.seed)
   -- 局面空间的像、原像均由完整有限图的成员方程唯一确定。
   haveₛ⟨K,hK,finite⟩ := h.fseq_l hZF hw hω hω
   chaseₛ [h.map.1] at K as ⟨K',_,kk⟩

@@ -64,17 +64,17 @@ See the [Inner Model Guide](YesMetaZFC/SetTheory/InnerModel/README.md) and [EM T
 
 ---
 
-### 4. Large Cardinals, Iteration Trees, and Determinacy in $L(\mathbb{R})$
+### 4. Large Cardinals, Iteration Trees, and Determinacy in $L(A,\mathbb R)$
 
-Main entry point: [`wd_lr_ad_l`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) · See [LargeCardinal/README.md](YesMetaZFC/SetTheory/LargeCardinal/README.md) and [Proof Outline (LR_AD.md)](markdown/LR_AD.md)
+[Formal derivation `wd_ub_lar_ad_d`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) · [Proof outline](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [Large cardinals](YesMetaZFC/SetTheory/LargeCardinal/README.md)
 
-> **Theorem**: Every model of $\mathrm{ZFC}$ (including externally ill-founded models) with an internal proper class of Woodin cardinals satisfies the Axiom of Determinacy ($\mathrm{AD}$) in its canonical inner model $L(\mathbb{R})$.
+> Over $\mathrm{ZFC}$, a strictly increasing $\omega$-sequence of Woodin cardinals with a measurable cardinal above it implies $L(A,\mathbb R)\models\mathrm{AD}$ for every universally Baire set $A\in\Gamma^\infty$. The model-theoretic result `wd_gamma_lar_ad_l` allows externally ill-founded models. Taking $A=\varnothing$ recovers `wd_lr_ad_l`.
 
 The proof is carried out internally along Neeman's iteration-tree and auxiliary-game architecture:
 1. **Short extenders & internal ultrapowers**: Unbounded measurables below a Woodin cardinal, finite-support short extender systems, internal Łoś's theorem, and well-foundedness of direct limits under $\mathrm{ZF} + \mathrm{DC}$ (`ep_limit_wf_l`, `woodin_extender_l`).
 2. **Iteration trees & elementary return**: Cross-model two-step copying, full $P_n$ predecessor histories, the elementary return theorem for countable nice $\omega$-trees back to the original rank level (**Neeman Theorem 2.3**, `it_nice_return_l`), and $\omega_1$-weak iterability (**Corollary 2.4**, `it_nice_weakly_iterable_l`).
 3. **Elastic types, three-stage auxiliary closed games & twin-tree determinacy**: $V_\nu$ satisfaction coded inside $V_{\nu+1}$, one-step stretching of elastic types (Neeman 3.22–3.23), instantiation of Gale–Stewart closed determinacy to the seven-rule type game, and twin-tree determinacy over $\mathrm{Col}(\omega,\delta)$ (`td_determinacy_l`).
-4. **Real absorption & spare-Woodin height lifting**: Simultaneous absorption of reals and dense tasks ($\mathbb{R}^*[H] = \mathbb{R} \cap P$), height lifting via a spare Woodin cardinal absorbing well-order codes, and downward transfer of the canonical strategy real to refute the least bad payoff.
+4. **Universally Baire predicates and real absorption**. A continuous reading map on a space of filters gives a symmetric name for the predicate. Both query-tree absorption and the normal measure iteration recover the trace $A\cap\mathbb R^*[H]$. Once the final model is tall enough, transferring the real that codes the winning strategy rules out the original counterexample.
 
 ---
 
@@ -139,7 +139,7 @@ In addition to module-level `README.md` files, global architecture guides, mathe
 | General model theory, Zermelo tree model, small-graph & Boolean-valued models, internal satisfaction | [Model/README.md](YesMetaZFC/Model/README.md) · [Internal/README.md](YesMetaZFC/Model/SetTheory/Internal/README.md) |
 | Forcing, CH/AC independence, proper forcing, transfinite iterations, and precipitous ideals | [Forcing/README.md](YesMetaZFC/Model/Forcing/README.md) · [ITERATION.md](YesMetaZFC/Model/Forcing/ITERATION.md) · [Ideal/README.md](YesMetaZFC/SetTheory/Ideal/README.md) |
 | Jensen's $J/L$, `setfn!` DSL, $\mathrm{OD}/\mathrm{HOD}$, forcing comparisons, and EM indiscernibles | [InnerModel/README.md](YesMetaZFC/SetTheory/InnerModel/README.md) · [EM/README.md](YesMetaZFC/Model/SetTheory/EM/README.md) |
-| Woodin cardinals, short extenders, iteration trees, auxiliary games, and $L(\mathbb{R}) \models \mathrm{AD}$ | [LargeCardinal/README.md](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [LR_AD.md](markdown/LR_AD.md) |
+| Woodin cardinals, iteration trees, and determinacy in $L(A,\mathbb R)$ for universally Baire $A$ | [Large cardinals](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [Proof outline](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [The empty predicate](markdown/LR_AD.md) |
 | Full & countable stationary towers, $\mathbb{R}^\#$, and measure-pool tree production in $L(\mathbb{R})$ | [Stationary/README.md](YesMetaZFC/SetTheory/Stationary/README.md) · [PMAX_REPRESENTATION.md](markdown/PMAX_REPRESENTATION.md) |
 | Woodin's $\mathbb{P}_{\max}$, $\mathrm{MA}_{\omega_1}$ preparation, $L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC}$, and $\Pi_2$-maximality | [PMAX_MAXIMALITY.md](markdown/PMAX_MAXIMALITY.md) · [PMAX_DAG.md](markdown/PMAX_DAG.md) · [PMAX_CLOSURE.md](markdown/PMAX_CLOSURE.md) |
 | Woodin's $\Omega$-logic, generic multiverse, Gitman–Hamkins multiverse, and multi-multiverse | [OmegaLogic/README.md](YesMetaZFC/Model/SetTheory/OmegaLogic/README.md) · [Multiverse/README.md](YesMetaZFC/Model/SetTheory/Multiverse/README.md) |

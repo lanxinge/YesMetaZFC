@@ -22,7 +22,7 @@ def Eu_lower_d (l : M.Models KP) (ω c X b Y θ m d L F J j : M.Domain)
         Rk_prev_d l ω c X θ A g ∧ Rk_prev_d l ω b Y β E tgt ∧
         ∀ p q, Rd_entry_d p q j → Rp_gen_d ω ρ hs g p → Rp_gen_d ω ν sy tgt q) ∧
       ∀ p h p' h', Rd_entry_d p p' j → Rd_entry_d h h' j →
-        (M.mem ρ θ → (Rp_data_d A ρ p h ↔ Rp_data_d E ν p' h')) ∧
+        (Rp_data_d A ρ p h ↔ Rp_data_d E ν p' h') ∧
         (Rp_std_d l ω θ A ρ p h → Rp_solid_d A p h →
           Rp_std_d l ω β E ν p' h' ∧ Rp_solid_d E p' h')
 
@@ -51,7 +51,7 @@ theoremₛ Eu_action_d.lower_degrees_l : Eu_lower_d k ω c X b Y θ m d L F J j 
   exact ⟨E,ν,dst,keep,act.projection_image_l Z ht lev nm dst keep,
     ⟨g,tgt,a,a',f,f',fun _ _ => act.lower_generation_l Z ht lev nm dst a a' f⟩,
     fun p h p' h' pp hh =>
-    ⟨fun rt => act.parameter_iff_l Z ht lev nm dst rt pp hh,
+    ⟨act.parameter_iff_l Z ht lev nm dst pp hh,
       fun std solid => act.lower_standard_l Z ht lev nm dst std solid pp hh⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

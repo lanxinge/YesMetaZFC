@@ -43,7 +43,10 @@ theoremₛ Eu_action_d.next_data_l (ir : M.mem i ρ) (wi : M.MemberSubset ω i)
 
 theoremₛ Eu_action_d.next_solid_l (ok : Rmp_valid_d k ω ρ p ζ)
     (solid : Rp_solid_d D p h) : Rp_solid_d V p' h' := by
-  refine act.solid_of_data_l Z ok.1.1.1 solid pp ?_
+  have uq := act.quot
+  haveₛ⟨_,_,_,lx,_⟩ := uq.order
+  refine (act.elementary.s0_l I).solid_of_data_l Z uq.source.omega uq.source.model uq.target
+    (ja_value_trans_l K lx) uq.collapse.transitive uq.source.amenable.1 ok.1.1.1 solid pp ?_
   intro i y W U ip iy wu hit
   exact act.next_data_l Z ht hy row dst up hh wu (ok.1.1.2.1 _ ip)
     (fun _ t => ok.1.1.2.2 i ip _ (ok.2 _ t)) iy hit

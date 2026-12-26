@@ -28,7 +28,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 
-private theoremₛ ab_seq_fn_to_l {N : Structure.{u}} (hN : N.Models ZF) {w a : N.Domain}
+theoremₛ ab_seq_fn_to_l {N : Structure.{u}} (hN : N.Models ZF) {w a : N.Domain}
     (fn : N.IsSetFunction (kp_pair_l (ZF.modelsKP hN)) a)
     (dom : N.IsDomainOf (kp_pair_l (ZF.modelsKP hN)) w a) :
     ∃ W, N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hN)) a w W := by
@@ -40,7 +40,7 @@ private theoremₛ ab_seq_fn_to_l {N : Structure.{u}} (hN : N.Models ZF) {w a : 
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private theoremₛ ab_leg_proj_l {ω c₀ d P₀ X R₀ R₁ f}
+theoremₛ ab_leg_proj_l {ω c₀ d P₀ X R₀ R₁ f}
     (hΩ : M.IsOmega ω) (bt : M.TransitiveSet P₀) (lt : M.TransitiveSet X)
     (bm : Smem_d I c₀ P₀ R₀) (lm : Smem_d I d X R₁) (hω₀ : M.mem ω P₀) (hω₁ : M.mem ω X)
     {Q T} {hQ} {hT}
@@ -667,8 +667,9 @@ theoremₛ Ab_limit_d.real_name_l {ω cY Y F C U d X V J σ A Q T H B}
   haveₛ⟨Z,value,members⟩ := name.value_l hL lim.clock fa lim.product g
   haveₛ⟨j,ground,forward,backward⟩ :=
     rp_background_l hZF lim.model lim.transitive hL lim.clock fa lim.product generic
-  refine_pack ⟨r,name,fun _ _ _ _ tail image hp => name.tail_eq_l hL lim.product tail image hp,
-    name.decision_l hL lim.clock lim.alphabet.function lim.product,Z,value,members,j,ground,?_,?_⟩
+  have sym := name.sym_l hL lim.product
+  refine_pack ⟨r,name,fun _ _ _ _ tail image hp => sym.tail_eq_l hL lim.product tail image hp,
+    sym.decision_l hL lim.clock lim.alphabet.function lim.product,Z,value,members,j,ground,?_,?_⟩
   · intro y hy
     haveₛ⟨fy,x,⟨real,read⟩,unique⟩ := forward y ((members y).mp hy)
     exact ⟨fy,x,⟨(same x).mp real,read⟩,fun z hz => unique z ⟨(same z).mpr hz.1,hz.2⟩⟩

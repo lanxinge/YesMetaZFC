@@ -14,7 +14,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 
 /-! # 双树覆盖反射中原源模型的十二个实际参数
 
-顺序为 ω、字母表列、主条件域、主顺序、值域界、规范实数并名字、
+顺序为 ω、字母表列、主条件域、主顺序、值域界、谓词与实数族的配对名字、
 固定收益参数、空顶条件、第一大基数、最小代码及其两个检查名字。
 相对公式只量化原载体；成员证书将每个参数实际读为原模型对象。
 -/
@@ -31,7 +31,7 @@ attribute [local simp] dm_min_closed_l
 private set_predicate Qs_source_native_d[φ] / qs_source_fields_m[φ] (v:assign[12]) in M
     using hZF, hZF.1, (kp_pair_l (ZF.modelsKP hZF)) :=
   ⟪(Formula.satisfies_isFunctionFromTo_iff(v[1] ,v[0] ,v[4]) ∧ fp_product_sat_l(v[0] ,v[1] ,v[2] ,v[3]) ∧
-    rp_name_sat_l(v[0] ,v[1] ,v[2] ,v[5]) ∧ bc_binary_sat_l(v[0] ,v[6]) ∧ Formula.satisfies_isEmpty_iff(v[7]) ∧
+    rp_lar_pair_sat_l(v[0] ,v[1] ,v[2] ,v[3] ,v[5]) ∧ bc_binary_sat_l(v[0] ,v[6]) ∧ Formula.satisfies_isEmpty_iff(v[7]) ∧
     entry_sat_l(v[7] ,v[8] ,v[1]) ∧ check_sat_l(v[7] ,v[6] ,v[10]) ∧ check_sat_l(v[7] ,v[9] ,v[11])) ∧
     force_at_sat_l[(dm_min_m φ)] (rowₛ[v[5] ,v[10] ,v[11]] ,v[2] ,v[3] ,v[2] ,v[7])⟫
 
@@ -45,7 +45,7 @@ theoremₛ qs_source_closed_l {φ} (hc : φ.FreeClosed) : (qs_source_m φ).FreeC
 structure Qs_source_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 12) : Prop where
   function : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) (ρ.bound 1) (ρ.bound 0) (ρ.bound 4)
   product : Fp_product_d hZF (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3)
-  name : Rp_name_d hZF (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 5)
+  name : Rp_lar_pair_d hZF (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 5)
   binary : Bc_binary_d (ρ.bound 0) (ρ.bound 6)
   empty : ∀ x, ¬ M.mem x (ρ.bound 7)
   alphabet : Entry_d M (ρ.bound 7) (ρ.bound 8) (ρ.bound 1)
@@ -58,7 +58,7 @@ theoremₛ qs_source_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 12) :
     Formula.satisfies ρ (qs_source_m φ) ↔ Qs_source_d hZF φ ρ := by
   simp only [qs_source_m, qs_source_fields_m, Formula.satisfies_conj_iff,
     Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1, fp_product_sat_l hZF,
-    rp_name_sat_l hZF, bc_binary_sat_l hZF.1, Formula.satisfies_isEmpty_iff,
+    rp_lar_pair_sat_l hZF, bc_binary_sat_l hZF.1, Formula.satisfies_isEmpty_iff,
     entry_sat_l M hZF.1, check_sat_l M hZF.1, force_at_sat_l]
   constructor
   · rintro ⟨⟨f,p,n,b,e,a,ca,cq⟩,force⟩
@@ -248,7 +248,7 @@ theoremₛ Qs_cover_data_d.countable_cover_l (hZFC : M.Models ZFC) {φ} (hc : φ
   have minimum := (forces_env_l (M := N) (B := ν.bound 2) (R := ν.bound 3) (z := ν.bound 2)
     native.1 (dm_min_m φ) (dm_min_closed_l hc) δ δ' (fun _ => rfl) (ν.bound 7)).mp seed.minimum
   exact qs_collapse_cover_l hZFC data.model data.transitive (ν.bound 0) data.omega data.theory hc data.rank
-    seed.function seed.product seed.name seed.binary seed.empty seed.alphabet data.large seed.a_check seed.q_check minimum
+    seed.function seed.product seed.name seed.empty seed.alphabet data.large seed.a_check seed.q_check minimum
     data.sh data.gn data.joint data.link data.pos data.neg data.params data.collapse data.bound O data.order s onto small
 
 theoremₛ Qs_cover_data_d.countable_forces_l (hZFC) .. (hc ρ data s onto) :
@@ -319,7 +319,7 @@ theoremₛ qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ 
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A₀ ω W₀)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V)
-    (name : Rp_name_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P σ)
+    (name : Rp_lar_pair_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V σ)
     (binary : Bc_binary_d ω a₀) (empty : ∀ x, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem x o)
     (alphabet : Entry_d (smdl_structure_l I (R := R) source.1.2.1) o κ A₀) (hκ : M.IsUncountableCardinal I ω.val κ.val)
     (ca : Check_d (smdl_structure_l I (R := R) source.1.2.1) o a₀ sa)
@@ -427,7 +427,7 @@ theoremₛ qs_force_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : 
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A₀ ω W₀)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V)
-    (name : Rp_name_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P σ)
+    (name : Rp_lar_pair_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V σ)
     (binary : Bc_binary_d ω a₀) (empty : ∀ x, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem x o)
     (alphabet : Entry_d (smdl_structure_l I (R := R) source.1.2.1) o κ A₀) (hκ : M.IsUncountableCardinal I ω.val κ.val)
     (ca : Check_d (smdl_structure_l I (R := R) source.1.2.1) o a₀ sa)
@@ -732,8 +732,8 @@ end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 原正负查询树的互补性与实际赢家
 
-统一小坍缩给出地面覆盖；原 8.5 的声音性把两侧投影送到真实 L(ℝ)
-中的同一参数。最小坏收益唯一性排除交集，再由双树定理取得普通
+统一小坍缩给出地面覆盖。两侧投影上传至真实 L(A, ℝ)，
+保留相同的谓词和实数参数。最小坏收益唯一性排除交集，再由双树定理取得普通
 投影博弈的策略和反方树秩。无需另设正负互斥或见证正确性假设。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -748,6 +748,12 @@ theoremₛ Qs_cover_data_d.determinacy_l {φ} (hc : φ.FreeClosed)
     (sequence : let ν := qs_source_env_l hZF ρ data.model data.inside
       Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (data.theory.native_l I hZF data.omega))))
         (ν.bound 0) (ν.bound 1))
+    (U : (smdl_structure_l I (R := ρ.bound 3) data.model.1.2.1).Domain)
+    (name : let ν := qs_source_env_l hZF ρ data.model data.inside
+      Rp_lar_d (ZFC.models_zf_l (data.theory.native_l I hZF data.omega))
+        (ν.bound 0) (ν.bound 1) (ν.bound 2) (ν.bound 3) U (ν.bound 5))
+    {B₀ τ₀} (top : Ds_baire_top_d I (ρ.bound 0) B₀ τ₀) (ub : Ub_top_d hZF (ρ.bound 0) B₀ τ₀ U.val)
+    (UC : ∃ i, Rd_entry_d i U.val (ρ.bound 42))
     (AC : ∃ i, Rd_entry_d i (ρ.bound 5) (ρ.bound 42))
     (σC : ∃ i, Rd_entry_d i (ρ.bound 9) (ρ.bound 42))
     (aC : ∃ i, Rd_entry_d i (ρ.bound 10) (ρ.bound 42))
@@ -757,9 +763,9 @@ theoremₛ Qs_cover_data_d.determinacy_l {φ} (hc : φ.FreeClosed)
       (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) ∧
     (∀ x, M.IsSetFunctionFromTo I x (ρ.bound 0) (ρ.bound 0) →
       (Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70) x ↔
-        Relative.Lq_signed_d hZF φ true (ρ.bound 0) (ρ.bound 10) x) ∧
+        Relative.Lq_signed_d hZF φ true (ρ.bound 0) U.val (ρ.bound 10) x) ∧
       (Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) x ↔
-        Relative.Lq_signed_d hZF φ false (ρ.bound 0) (ρ.bound 10) x)) ∧
+        Relative.Lq_signed_d hZF φ false (ρ.bound 0) U.val (ρ.bound 10) x)) ∧
     ∃ b H J B W σ, Td_winner_d hZF b (ρ.bound 0) (ρ.bound 0)
       (ρ.bound 65) (ρ.bound 68) (ρ.bound 70) (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) H J B W σ := by
   let N := smdl_structure_l I (R := ρ.bound 3) data.model.1.2.1
@@ -770,10 +776,10 @@ theoremₛ Qs_cover_data_d.determinacy_l {φ} (hc : φ.FreeClosed)
   have ba := (bc_binary_image_l Subtype.val ni (smem_full_l I data.model data.transitive) native.1 hZF.1).mp seed.binary
   have sound (sign : Bool) (T : M.Domain) (tree : Qs_tree_d hZF (dq_signed_m φ sign) data.link.tree (ρ.bound 9) (ρ.bound 10) T)
       (x : M.Domain) (projected : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) T x) :
-      Relative.Lq_signed_d hZF φ sign (ρ.bound 0) (ρ.bound 10) x :=
+      Relative.Lq_signed_d hZF φ sign (ρ.bound 0) U.val (ρ.bound 10) x :=
     qs_tree_truth_l hZFC hc data.model data.transitive data.rank
-      (ν.bound 0) (ν.bound 1) (ν.bound 2) (ν.bound 3) (ν.bound 5) (ν.bound 6) data.omega data.theory
-      sequence seed.product seed.name ba.1 data.sh data.gn data.joint data.link tree data.params AC σC aC projected
+      (ν.bound 0) (ν.bound 1) (ν.bound 2) (ν.bound 3) (ν.bound 5) (ν.bound 6) U data.omega data.theory
+      sequence seed.product name top ub ba.1 data.sh data.gn data.joint data.link tree data.params AC σC aC UC projected
   have disjoint x (yes : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70) x)
       (no : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) x) : False :=
     (sound true _ data.pos x yes).disjoint_l hZF hc (sound false _ data.neg x no)
@@ -791,10 +797,9 @@ end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 原双树运行排除最小坏收益
 
-任取一个真实对局，覆盖给出一侧上传见证，从中解码 L(ℝ) 内的实际
-最小坏收益。所有查询仍使用同一实数参数，所以正树投影恰好刻画此收益。
-双树赢家于是赢得原收益；同实数模型间的决定性绝对性将它传回 L(ℝ)，
-与该收益的非决定性矛盾。整个论证消费原吸收、构枝及小坍缩覆盖的实际输出。
+任取一个真实对局，覆盖给出一侧的传递见证。其有界矩阵在背景中恢复
+最小坏收益及其非决定性。所有查询使用同一谓词和实数参数，故唯一性
+使正树投影在每个对局上符合这个收益。双树给出的胜策随即导出矛盾。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
@@ -808,59 +813,47 @@ theoremₛ Qs_cover_data_d.no_minimum_l {φ} (hc : φ.FreeClosed)
     (sequence : let ν := qs_source_env_l hZF ρ data.model data.inside
       Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (data.theory.native_l I hZF data.omega))))
         (ν.bound 0) (ν.bound 1))
+    (U : (smdl_structure_l I (R := ρ.bound 3) data.model.1.2.1).Domain)
+    (name : let ν := qs_source_env_l hZF ρ data.model data.inside
+      Rp_lar_d (ZFC.models_zf_l (data.theory.native_l I hZF data.omega))
+        (ν.bound 0) (ν.bound 1) (ν.bound 2) (ν.bound 3) U (ν.bound 5))
+    {B₀ τ₀} (top : Ds_baire_top_d I (ρ.bound 0) B₀ τ₀) (ub : Ub_top_d hZF (ρ.bound 0) B₀ τ₀ U.val)
+    (UC : ∃ i, Rd_entry_d i U.val (ρ.bound 42))
     (AC : ∃ i, Rd_entry_d i (ρ.bound 5) (ρ.bound 42))
     (σC : ∃ i, Rd_entry_d i (ρ.bound 9) (ρ.bound 42))
     (aC : ∃ i, Rd_entry_d i (ρ.bound 10) (ρ.bound 42))
     {V} (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V)
     (inside : M.mem (ρ.bound 0) V) : False := by
-  haveₛ⟨cover,truth,p,H,J,B,W,σ,winner⟩ := data.determinacy_l hZFC hc ρ sequence AC σC aC hd rank inside
-  haveₛ⟨_,r,_,basis⟩ := mc_nat_exists_l (ZF.modelsKP hZF) data.omega
-  have fr := fn0_function_l (ZF.modelsKP hZF) basis.constant
-  have query : ∃ sign, Lq_signed_d hZF φ sign (ρ.bound 0) (ρ.bound 10) r := by
+  haveₛ⟨cover,truth,p,H,J,B,W,σ,winner⟩ := data.determinacy_l hZFC hc ρ sequence U name top ub UC AC σC aC hd rank inside
+  obtain ⟨r,hr⟩ := lar_baire_ne_l hZF ub.baire
+  have fr := (ub.baire.2 r).mp hr
+  have query : ∃ sign, Lq_signed_d hZF φ sign (ρ.bound 0) U.val (ρ.bound 10) r := by
     rcases cover r fr with yes | no
     · exact ⟨true,((truth r fr).1).mp yes⟩
     · exact ⟨false,((truth r fr).2).mp no⟩
   haveₛ⟨sign,query⟩ := query
-  haveₛ⟨w,b,a,x₀,S,T,c,A,ew,ea,_,space,seed,finite,present,least,bad,_⟩ := query.native_l hZF hc
-  let L := Relative.lr_model_l hZF
-  have hL : L.Models ZF := Relative.lr_model_zf_l hZF
-  have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  have full (t : L.Domain) (y : M.Domain) : M.mem y t.val ↔ ∃ z : L.Domain, L.mem z t ∧ z.val = y :=
-    ⟨fun hy => ⟨⟨y,Relative.lr_transitive_l hZF t.property hy⟩,hy,rfl⟩,fun ⟨_,hy,eq⟩ => eq ▸ hy⟩
-  -- 收益识别只在实际实数上进行；每一个实数都属于真实 L(ℝ)。
-  have payoff x (fx : M.IsSetFunctionFromTo I x (ρ.bound 0) (ρ.bound 0)) :
-      Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70) x ↔ M.mem x A.val := by
-    have fx' : M.IsSetFunctionFromTo I x w.val w.val := by simpa only [ew] using fx
-    let y : L.Domain := ⟨x,by balance [Relative.lr_real_l, Iff.mpr, space.2]⟩
-    have reads p (q : Lq_signed_d hZF φ p (ρ.bound 0) (ρ.bound 10) x) : Jp_sign_d p y A := by
-      have q' : Lq_signed_d hZF φ p w.val a.val y.val := by simpa only [ew,ea] using q
-      balance [q'.sign_l]
-    refine ⟨fun yes => reads true (((truth x fx).1).mp yes),fun hx => ?_⟩
-    exact (cover x fx).elim id (fun no => (reads false (((truth x fx).2).mp no) hx).elim)
-  have agrees x (hx : M.mem x B) : M.mem x W ↔ M.mem x A.val :=
-    (winner.payoff x).trans ((and_iff_right hx).trans (payoff x ((winner.runs x).mp hx)))
+  obtain ⟨B',S,T,c,A,seed,finite,present,least,bad,_⟩ := query.native_l hZF hc
+  have eB : B = B' := hZF.1.eq_of_same_members _ _ fun x => (winner.runs x).trans (seed.1.2 x).symm
+  have eH : H = T := hZF.1.eq_of_same_members _ _ fun s => (winner.finite s).trans (finite s).symm
+  subst B' T
+  have agrees x (hx : M.mem x B) : M.mem x W ↔ M.mem x A := by
+    have fx := (winner.runs x).mp hx
+    have both := truth x fx
+    refine (winner.payoff x).trans ((and_iff_right hx).trans ⟨?_,?_⟩)
+    · exact fun yes => (both.1.mp yes).sign_l hZF hc seed finite present least
+    · intro xa
+      exact (cover x fx).elim id fun no => ((both.2.mp no).sign_l hZF hc seed finite present least xa).elim
   have gm := cg_win_gm_l hZF winner.turns winner.win
-  have win : Gm_win_d I p (ρ.bound 0) B H A.val σ := by
+  have win : Gm_win_d I p (ρ.bound 0) B H A σ := by
     refine ⟨gm.1,fun x hx follows => ?_⟩
     have result := gm.2 x hx follows
     cases p with
     | false => exact fun hxA => result ((agrees x hx).mpr hxA)
     | true => exact (agrees x hx).mp result
-  have decided : Det_d I (ρ.bound 0) B H A.val := by
-    cases p with
-    | false => exact Or.inr ⟨σ,win⟩
-    | true => exact Or.inl ⟨σ,win⟩
-  -- 两侧有限历史空间及实数空间均是原完整空间；随后反射实际策略实数。
-  have finite' := image_fseq_l hL hZF Subtype.val inj full seed.1.1 space.1 finite
-  have finiteM : Fseq_space_d I (ρ.bound 0) (ρ.bound 0) T.val := by
-    have h : Fseq_space_d I w.val w.val T.val := finite'
-    simpa only [ew] using h
-  have eB : B = b.val := hZF.1.eq_of_same_members _ _ (fun x => (winner.runs x).trans (by
-    simpa only [ew] using (space.2 x).symm))
-  have eT : H = T.val := hZF.1.eq_of_same_members _ _ (fun s => (winner.finite s).trans (finiteM s).symm)
   apply bad
-  apply (det_image_l hL hZF Subtype.val inj full seed.1 finite space).mpr
-  simpa only [← ew,eB,eT] using decided
+  cases p with
+  | false => exact Or.inr ⟨σ,win⟩
+  | true => exact Or.inl ⟨σ,win⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -881,11 +874,12 @@ theoremₛ qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
-    {A₀ P V W₀ σ a₀ o κ q₀ sa sq : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+    {A₀ P V W₀ σ a₀ o κ q₀ sa sq D₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A₀ ω W₀)
     (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V)
-    (name : Rp_name_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P σ)
+    (name : Rp_lar_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) ω A₀ P V D₀ σ)
+    {B₀ τ₀} (top : Ds_baire_top_d I ω.val B₀ τ₀) (ub : Ub_top_d hZF ω.val B₀ τ₀ D₀.val)
     (binary : Bc_binary_d ω a₀) (empty : ∀ x, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem x o)
     (alphabet : Entry_d (smdl_structure_l I (R := R) source.1.2.1) o κ A₀) (hκ : M.IsUncountableCardinal I ω.val κ.val)
     (ca : Check_d (smdl_structure_l I (R := R) source.1.2.1) o a₀ sa)
@@ -900,8 +894,8 @@ theoremₛ qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
     (B := e) (fun x hx => (he x hx).elim)
     (ZF.finite_countable_l I hZF hw (ZF.finite_empty_l I hZF hw he))
   haveₛ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l hZF hw X P.val V.val
-  obtainₛ base, fb, _ := ⟪ω.val ↦ ω.val⟫ using I via ω.property
-  haveₛ⟨C,params,AC,σC,aC,_,Z,W,Y,a,b,c',d',l,r,F,A,joint,
+  obtainₛ base, fb, graph := ⟪ω.val ↦ D₀.val⟫ using I via D₀.property
+  haveₛ⟨C,params,AC,σC,aC,registered,Z,W,Y,a,b,c',d',l,r,F,A,joint,
       de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link,positive,negative,pos,neg⟩ :=
     qs_context_l hZF (dq_signed_closed_l hc) hw sh gn P.property V.property A₀.property σ.property a₀.property
       (fn0_of_function_l (ZF.modelsKP hZF) fb)
@@ -910,7 +904,7 @@ theoremₛ qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
   have hp : M.mem p Q := (collapse p).mpr ⟨p,hpω,ds_empty_fun_l I emptyP⟩
   have nz : p ≠ Q := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hp)
   obtain ⟨η,data⟩ := qs_cover_context_l hZFC hc source trans rank ω hw certificate
-    fa product name binary empty alphabet hκ ca cq minimum sh gn joint link pos neg params collapse bound order hp nz
+    fa product ⟨D₀,name⟩ binary empty alphabet hκ ca cq minimum sh gn joint link pos neg params collapse bound order hp nz
   let ρ : Env M 80 := qs_cover_env_l (fun i => [
     ω.val,c,X,R,θ, -- 原源模型
     A₀.val,P.val,V.val,W₀.val,σ.val,a₀.val,o.val,κ.val,q₀.val,sa.val,sq.val,
@@ -919,7 +913,8 @@ theoremₛ qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
     Zg,Yg,dg,hg,lg,rg,Fg,Ag,C, -- 泛型树及登记列
     Z,W,Y,a,b,c',d',l,r,F,A, -- 联合树
     de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,positive,negative].get i) η
-  exact data.no_minimum_l hZFC hc ρ sequence AC σC aC hα rankα inside
+  have present : Rd_entry_d p D₀.val base := by balance [graph]
+  exact data.no_minimum_l hZFC hc ρ sequence D₀ name top ub (registered _ _ present) AC σC aC hα rankα inside
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -941,9 +936,10 @@ theoremₛ qs_no_derived_minimum_l {φ} (hc : φ.FreeClosed) {c X R θ}
     (native : N.Models ZF) (e : N.Domain → (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (elem : Pe_d e) (ω : N.Domain) (hwN : N.IsOmega ω)
     (hw : M.IsOmega (e ω).val) (certificate : Zc_model_d I (e ω).val c X R)
-    {A₀ P V W₀ σ a₀ o κ}
+    {A₀ P V W₀ σ a₀ o κ D₀}
     (fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A₀ ω W₀)
-    (product : Fp_product_d native ω A₀ P V) (name : Rp_name_d native ω A₀ P σ)
+    (product : Fp_product_d native ω A₀ P V) (name : Rp_lar_d native ω A₀ P V D₀ σ)
+    {B₀ τ₀} (top : Ds_baire_top_d I (e ω).val B₀ τ₀) (ub : Ub_top_d hZF (e ω).val B₀ τ₀ (e D₀).val)
     (binary : Bc_binary_d ω a₀) (empty : ∀ x, ¬ N.mem x o)
     (alphabet : Entry_d N o κ A₀) (hκ : M.IsUncountableCardinal I (e ω).val (e κ).val)
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP native)) ω A₀)
@@ -959,18 +955,20 @@ theoremₛ qs_no_derived_minimum_l {φ} (hc : φ.FreeClosed) {c X R θ}
   intro G generic j ground Z q value minimum
   have target := ZFC.models_zf_l (certificate.native_l I hZF hw)
   haveₛ⟨q₀,o',sa,sq,_,empty',ca,cq,_,forced,_⟩ :=
-    name.minimum_top_l native hc hwN fa.1 product generic j ground value minimum
+    (name.sym_l native hwN product).minimum_top_l native hc hwN fa.1 product generic j ground value minimum
   have eq : o' = o := native.1.eq_of_same_members _ _ (fun x => iff_of_false (empty' x) (empty x))
   subst o'
   -- 统一原一阶公式同时搬运名字、检查名字和实际力迫，保留同一参数。
   let ρ : Env N 12 := ⟨fun i => [ω,A₀,P,V,W₀,σ,a₀,o,κ,q₀,sa,sq].get i,fun _ => σ⟩
-  have data : Qs_source_d native φ ρ := ⟨fa,product,name,binary,empty,alphabet,ca,cq,forced⟩
+  have data : Qs_source_d native φ ρ := ⟨fa,product,⟨D₀,name⟩,binary,empty,alphabet,ca,cq,forced⟩
   have moved := (qs_source_sat_l target hc (image_env_l e ρ)).mp
     ((elem (qs_source_m φ) (qs_source_closed_l hc) ρ).mp ((qs_source_sat_l native hc ρ).mpr data))
   have sequence' := sequence.image_l (kp_pair_l (ZF.modelsKP native))
     (kp_pair_l (ZF.modelsKP target)) native.1 target.1 e elem
+  have movedName : Rp_lar_d target (e ω) (e A₀) (e P) (e V) (e D₀) (e σ) := by
+    transferₛ from name via elem using [native,target] reading rp_lar_sat_l
   exact qs_no_minimum_l hZFC hc source trans rank (e ω) hw certificate moved.function moved.product
-    moved.name moved.binary moved.empty moved.alphabet hκ moved.a_check moved.q_check moved.minimum
+    movedName top ub moved.binary moved.empty moved.alphabet hκ moved.a_check moved.q_check moved.minimum
     sequence' hα rankα inside bound
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -1055,10 +1053,39 @@ theoremₛ qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S
   intro bad
   have failed : Jp_bad_d J φ w s b T a q := ⟨A,present,bad⟩
   haveₛ⟨d,least⟩ := jp_min_l hD (φ := φ) (ω := w) (S := s) (B := b) (T := T) (a := a) (c := q) hc failed
-  have minimum : Dm_min_d hE φ Z (j a₀) d.val := ⟨S,tc,b,a,d,eb,rfl,rfl,real,w,s,T,seed.1,seed.2,finite,least⟩
+  -- 以空谓词实例化配对查询。空名字的值仍是空集，旧的传递种子保持不变。
+  have no := name_empty_l N (KP.exists_pair (ZF.modelsKP native)) P o empty
+  have app : Ap_name_d ω o P V σ o := by
+    refine ⟨no,fun t p => ⟨?_,fun h => (h.2.2.1 empty).elim⟩⟩
+    rintro ⟨z,_,hz⟩
+    exact (empty z hz).elim
+  obtain ⟨r,pair⟩ := nkpair_l N native P o σ
+  have bundle : Rp_lar_d native ω A₀ P V o r := ⟨σ,o,name,app,pair⟩
+  have O := product.order_l native
+  obtain ⟨z,vz⟩ := name_value_l (R := V) (z := P) (U := G) no
+  obtain ⟨K',vk⟩ := name_value_l (R := V) (z := P) (U := G) (nkpair_name_l N native no name.name pair)
+  have key := nkpair_val_l O native generic pair vz value vk
+  have null (x : E.Domain) (hx : E.mem x z) : False := by
+    obtain ⟨_,_,⟨t,_,ht⟩,_⟩ := (qval_mem_l O native generic vz).mp hx
+    exact empty t ht
+  obtain ⟨u,hu,_⟩ := seed.1.1.1.1
+  have full := Relative.la_full_l (M := E) S (ZF.models_kpi_l hE) tc.1
+  have eqz : u.val = z := hE.1.eq_of_same_members _ _ fun x => iff_of_false (fun h =>
+    ((full u x).mp h).elim fun y hy => hu y hy.1) (null x)
+  have seed' := lar_empty_seed_l hD seed hu
+  have uz : E.mem z S := (congr (congrArg E.mem eqz) es).mp seed'.2.2.1
+  have both : Lar_tc_d z Z S := ⟨tc.1,uz,tc.2.1,fun t ht _ hz => tc.2.2 t ht hz⟩
+  have minimum : Dm_min_d hE φ K' (j a₀) d.val :=
+    ⟨z,Z,key,fun x hx => (null x hx).elim,S,both,u,b,a,d,eqz,eb,rfl,rfl,real,w,s,T,seed'.1,seed'.2,finite,least⟩
+  have eo : ∀ x, ¬ (smdl_structure_l I (R := S₀) target.1.2.1).mem x (e o) := by
+    transferₛ from empty via elem reading Formula.satisfies_isEmpty_iff
+  have eo' (x : M.Domain) (hx : M.mem x (e o).val) : False := by
+    obtain ⟨a,ha,_⟩ := (smem_full_l I target (v_transitive_l I rank) (e o) x).mp hx
+    exact eo a ha
+  obtain ⟨_,_,top,ub⟩ := ub_empty_l hZF hw' eo'
   exact qs_no_derived_minimum_l hZFC hc target (v_transitive_l I rank) rank native e elem ω hwN hw' cert'
-    fa product name binary empty alphabet card sequence hα rankα (eqω.symm ▸ inside) (eqκ.symm ▸ bound)
-    G generic j ground Z d.val value minimum
+    fa product bundle top ub binary empty alphabet card sequence hα rankα (eqω.symm ▸ inside) (eqκ.symm ▸ bound)
+    G generic j ground K' d.val vk minimum
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -41,7 +41,7 @@ theoremₛ cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} 
       Fin.cases (Or.inr ⟨ω,cs⟩) (Fin.cases (Or.inl rfl)
         (Fin.cases (Or.inr ⟨δ,ct⟩) (Fin.cases (Or.inr ⟨r,cu⟩) (fun i => Fin.elim0 i))))
     have values : ∀ i, Qval_d M B T B G (ρ.bound i) (ξ.bound i) := by rowₛ [check ω _ cs, value, check δ _ ct, check r _ cu]
-    exact (name.top_truth_l Z₀ hw heights.1 product empty gen φ
+    exact ((name.sym_l Z₀ product).top_truth_l Z₀ hw heights.1 product empty gen φ
       (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ params ξ values).trans (cr_sharp_sat_l z ξ ..)
   constructor
   · rintro ⟨e,s,t,u,ee,cs,ct,cu,h⟩

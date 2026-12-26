@@ -45,7 +45,7 @@ theoremₛ Eu_quot_d.table_name_l (ds : M.mem δ ρ)
   let ps : Fin 2 → M.Domain := Fin.cases p (fun _ => q)
   have nodes : ∀ i, Eg_word_d ω P d L X (ps i) := by rowₛ
   haveₛ⟨m,b',_,_,mw,key,_⟩ := id np
-  haveₛ⟨n,a,D,nw,inj,_,_,sp,fs,rep⟩ := uq.source.common_l Z nodes mw key
+  haveₛ⟨n,a,D,nw,inj,_,_,sp,_,fs,rep⟩ := uq.source.common_l Z nodes mw key
   haveₛ⟨E,ev,sq⟩ := small.space n nw
   have dv : M.mem D V := Z.1.eq_of_same_members E D (fun t => (sq t).trans (sp t).symm) ▸ ev
   haveₛ⟨h,hx,fh,tab⟩ := top.prior.table_family_l Z hw oa lx uq.source.model uq.source.amenable ot top.layer.theory
