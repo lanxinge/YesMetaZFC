@@ -4,23 +4,25 @@
 
 $$
  \mathrm{ZFC} + \text{一列严格递增的 }\omega\text{ 个 Woodin 基数及其上一个可测基数}
- \ \vdash\ \forall A\,\bigl(A\in\Gamma^\infty\to L(A,\mathbb R)\models\mathrm{AD}^+\bigr).
+ \ \vdash\ \forall A\,\bigl(A\in\Gamma^\infty\to L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}\bigr).
 $$
 
-证明沿[第二条路线](../../../../markdown/LAR_AD_PLUS_BASIS.md)。对假想的反例集合及其补集各建一张半尺度表，然后在同一个较大的 AD 模型中为该集合取得所需的码和策略。整个推导沿用 [LReal](LReal.lean) 的 `ZFCWoodinMeasurable`。
+证明沿[第二条路线](../../../../markdown/LAR_AD_PLUS_BASIS.md)。对假想的反例集合及其补集各建一张半尺度表，然后在同一个较大的 AD 模型中为该集合取得所需的码和策略。在相对模型中，固定实参数后用最小序数码确定后继。只需把有限的实参数历史编码为实数，就能用实数依赖选择恢复完整 DC。整个推导沿用 [LReal](LReal.lean) 的 `ZFCWoodinMeasurable`。
 
 ## 调用入口
 
 | 声明 | 用途 |
 | --- | --- |
-| `wd_ub_lar_ad_plus_d` | 给出 `Definitional.Project.Derives ZFCWoodinMeasurable Axioms.ub_lar_ad_plus` |
-| `ub_lar_ad_plus_axiom_sat_l` | 把结论闭句展开成对全部内部 `Gamma_infty_d` 谓词的模型断言 |
-| `wd_gamma_lar_ad_plus_l` | 由 `Gamma_infty_d hZF A` 得到 `lar_model_l hZF A` 满足 `Axioms.ad_plus` |
-| `wd_ub_lar_ad_plus_l` | 已给出柱拓扑和 `Ub_top_d` 见证时使用 |
-| `wd_tc_lar_ad_plus_l`、`wd_tc_lar_ad_plus_d` | 逐坐标双树版本。后一条将大基数、实数域与树条件一并置于前件，在 ZFC 中推导闭句 |
+| `wd_ub_lar_ad_plus_dc_d` | 给出 `Definitional.Project.Derives ZFCWoodinMeasurable Axioms.ub_lar_ad_plus_dc` |
+| [`ub_lar_ad_plus_dc_axiom_sat_l`](LarPlus.lean) | 将结论展开为对全部内部 `Gamma_infty_d` 谓词的断言，分别读出 AD⁺ 与完整 DC |
+| `wd_gamma_lar_ad_plus_dc_l` | 由 `Gamma_infty_d hZF A` 得到 `lar_model_l hZF A` 满足 `Axioms.ad_plus_dc`，可用 `ad_plus_dc_axiom_sat_l` 分开读取两项 |
+| `wd_ub_lar_ad_plus_dc_l` | 已给出柱拓扑和 `Ub_top_d` 见证时使用 |
+| `wd_tc_lar_ad_plus_dc_l`、`wd_tc_lar_ad_plus_dc_d` | 逐坐标双树版本。后一条将大基数、实数域与树条件一并置于前件，在 ZFC 中推导闭句 |
 | [`wd_tc_eventual_l`](CollapseMonotonicity.lean) | 对固定递增 Woodin 列，取与实数集无关的下标 $m$。每个 $n\ge m$ 的单项检验等价于整列检验。这里无需上方可测基数 |
-| [`wd_bounded_lar_ad_plus_l`、`wd_bounded_lar_ad_plus_d`](BoundedPlus.lean) | 在原大基数前提下，先固定一个 Woodin 坐标 $\delta$，再对所有通过该坐标检验的 $A$ 推出 $L(A,\mathbb R)\models\mathrm{AD}^+$ |
-| `wd_lr_ad_plus_l`、`wd_lr_ad_plus_d` | 空谓词对应的 $L(\mathbb R)$ 模型真值和对象推导 |
+| [`wd_bounded_lar_ad_plus_dc_l`、`wd_bounded_lar_ad_plus_dc_d`](BoundedPlus.lean) | 在原大基数前提下，先固定一个 Woodin 坐标 $\delta$，再对所有通过该坐标检验的 $A$ 推出 $L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}$ |
+| `wd_lr_ad_plus_dc_l`、`wd_lr_ad_plus_dc_d` | 空谓词对应的 $L(\mathbb R)$ 模型真值和对象推导 |
+| [`ub_lar_ad_plus_iff_dc_d`](LarPlus.lean) | 在 ZF 中推导原泛 Baire 闭句与联合闭句的等价 |
+| `wd_ub_lar_ad_plus_d` | 原 AD⁺ 推导，由联合主定理直接复用 |
 | `wd_ub_lar_ad_d` | 给出 `Project.Derives ZFCWoodinMeasurable Axioms.ub_lar_ad` |
 | `ZFCWoodinMeasurable.models_iff_l` | 把理论的模型条件展开为 ZFC 与内部大基数见证 |
 | `ub_lar_ad_axiom_sat_l` | 把结论闭句展开为对所有内部泛 Baire 集的模型论断言 |
@@ -43,6 +45,18 @@ $$
 
 外层的 `Gamma_infty_d` 留在背景模型中。[`lar_assert_sat_l`](../../InnerModel/Relative/LarAssertion.lean) 把后件解释在相对 Jensen 并类中，故策略、对局、连续函数、满射和码树都在该类内量化。
 
+## 完整 DC 的适用范围
+
+[`Axioms.ad_plus_dc`](../../Descriptive/Game/ADPlus.lean) 是上述 AD⁺ 闭句与 [`Axioms.dc_axiom`](../../Axioms/DependentChoice.lean) 的合取。后者量化任意集合 $X$、起点 $a\in X$ 以及在 $X$ 上处处有后继的关系。它要求模型内有一条从 $a$ 出发的 $\omega$ 链。
+
+| 前提 | 对象语言推导 | 结论 |
+| --- | --- | --- |
+| ZF | [`lar_dc_internal_d`](../../InnerModel/Relative/LarDC.lean) | 对任意 $A\subseteq\mathbb R$，$L(A,\mathbb R)$ 内的 $\mathrm{DC}_{\mathbb R}$ 与 DC 等价 |
+| ZFC | [`lar_dc_d`](../../InnerModel/Relative/LarDC.lean) | 对任意 $A\subseteq\mathbb R$，$L(A,\mathbb R)\models\mathrm{DC}$ |
+| ZF | [`dcr_iff_lar_dc_d`](../../InnerModel/Relative/LarDCExact.lean) | 背景的 $\mathrm{DC}_{\mathbb R}$ 等价于对所有实数集 $A$ 同时有 $L(A,\mathbb R)\models\mathrm{DC}$ |
+
+第一行在每个相对模型内比较两条选择原则，第三行则在背景中量化所有参数。证明和逆向所用的关系编码见[专题第 6.2 节](../../../../markdown/LAR_AD_PLUS.md#62-完整-dc-的精确背景条件)。
+
 ## 第二条路线的 Lean 证明
 
 | 步骤 | 可复用的定理与作用 |
@@ -53,15 +67,16 @@ $$
 | 比较表的树 | [`Tc_low_d.absorb_l`](MeasuredTrees.lean) 从查询树取得可数测度池。[`ct_scale_fixed_l`](../../Stationary/SingleTowerWords.lean) 固定共同不可达字母表上的 Martin–Solovay 树。[`mq_signed_l`](../../Stationary/ComparisonBranches.lean) 用任意封闭查询共用的投影分支解码和名字覆盖生成正负树。 |
 | 同一上方模型 | [`Tc_low_d.coded_scales_l`](StableComparisons.lean) 把两张表分别编码为通过全部检验的实数集。[`Tc_low_d.upper_l`](RecoverComparisons.lean) 把它们和 $A$ 合并成单个参数 $F$，再在 $L(F,\mathbb R)$ 中恢复原表。普通 AD 由 [`wd_tc_lar_ad_l`](CollapseTest.lean) 给出。 |
 | 逐项排除 | [`ss_plus_l`](../../Descriptive/Scale/Semiscale.lean) 从两侧半尺度取得目标集合的无穷 Borel 码和序数游戏胜策。只需对这个集合下传。最后 [`wd_tc_lar_ad_plus_l`](LRealPlus.lean) 消去背景可数性，`wd_ub_lar_ad_plus_d` 由强完备性给出推导。 |
+| 恢复 DC | [`lar_choice_l`](../../InnerModel/Relative/LarChoice.lean) 在固定实参数后按最小序数码选后继。由此得到 [ZF 下的闭句等价](LarPlus.lean)。`wd_ub_lar_ad_plus_dc_d` 将等价推导搬到原大基数理论，直接对原 AD⁺ 推导应用双条件消去。 |
 
 `Tc_stage_d` 对给定 $\delta$ 要求正负树在地面给出正确符号且 $\operatorname{Col}(\omega,\delta)$ 迫使覆盖全部实数。`Tc_each_d` 允许每一项有自己的树。该证明直接使用这项条件，未将任意小偏序版本的点类等价或完整派生模型定理作为输入。
 
 [单阶段推论](BoundedPlus.lean) 的量词顺序是
 $$
 \exists\delta\ \bigl(\operatorname{Woodin}(\delta)\land
-  \forall A\subseteq\mathbb R\ [\operatorname{TcStage}(\delta,A)\to L(A,\mathbb R)\models\mathrm{AD}^+]\bigr).
+  \forall A\subseteq\mathbb R\ [\operatorname{TcStage}(\delta,A)\to L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}]\bigr).
 $$
-[`Tc_stage_d.down_l`](CollapseMonotonicity.lean) 用积吸收把较小坍缩扩张嵌入大坍缩扩张，再用截面秩反射覆盖。于是较晚的单项检验同时给出 `tc_stable_l` 所需的两项。上方可测基数在从整列检验推出 AD⁺ 时才使用。
+[`Tc_stage_d.down_l`](CollapseMonotonicity.lean) 用积吸收把较小坍缩扩张嵌入大坍缩扩张，再用截面秩反射覆盖。于是较晚的单项检验同时给出 `tc_stable_l` 所需的两项。上方可测基数在从整列检验推出 AD⁺ 时才使用。恢复 DC 沿用同一坐标。
 
 ## 原 AD 证明中的谓词返回
 
@@ -92,15 +107,20 @@ import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.BoundedPlus
 open YesMetaZFC.SetTheory YesMetaZFC.SetTheory.LargeCardinal
 
 #check ZFCWoodinMeasurable.models_iff_l
-#check ub_lar_ad_plus_axiom_sat_l
+#check ub_lar_ad_plus_dc_axiom_sat_l
+#check ad_plus_dc_axiom_sat_l
 #check ad_plus_iff_l
-#check wd_gamma_lar_ad_plus_l
-#check wd_ub_lar_ad_plus_d
+#check wd_gamma_lar_ad_plus_dc_l
+#check wd_ub_lar_ad_plus_dc_d
+#check lar_dc_internal_d
+#check lar_dc_d
+#check dcr_iff_lar_dc_d
+#check ub_lar_ad_plus_iff_dc_d
 #check wd_tc_eventual_l
-#check bounded_lar_ad_plus_axiom_sat_l
-#print axioms wd_bounded_lar_ad_plus_d
-#print axioms wd_ub_lar_ad_plus_d
-#print axioms wd_tc_lar_ad_plus_d
-#print axioms wd_lr_ad_plus_d
-#print axioms wd_ub_lar_ad_d
+#check bounded_lar_ad_plus_dc_axiom_sat_l
+#print axioms wd_bounded_lar_ad_plus_dc_d
+#print axioms wd_ub_lar_ad_plus_dc_d
+#print axioms wd_tc_lar_ad_plus_dc_d
+#print axioms wd_lr_ad_plus_dc_d
+#print axioms dcr_iff_lar_dc_d
 ```

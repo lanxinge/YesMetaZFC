@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.SetTheory.ProjectConnectives
 import YesMetaZFC.SetTheory.InnerModel.Relative.LarSeed
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
 open scoped YesMetaZFC.Tactic.Slim
@@ -14,9 +15,8 @@ theoremₛ la_assert_sat_l (S : M.Domain) (hS : M.TransitiveSet S) {φ : Formula
       (la_model_l S (ZF.models_kpi_l hZF)).SatisfiesSentence (Sentence.ofFormula φ hc) := by
   let N := la_model_l S (ZF.models_kpi_l hZF)
   let η : Env N 0 := ⟨Fin.elim0,fun _ => ⟨S,la_seed_l S (ZF.models_kpi_l hZF)⟩⟩
-  rw [Structure.satisfiesSentence_iff]
-  refine (la_rel_sat_l (ZF.models_kpi_l hZF) S hS φ hc η ρ T Fin.elim0 hT (fun i => Fin.elim0 i)).trans ?_
-  exact ⟨fun h f => (Formula.closed_env_l φ hc (ρ := η) (η := ⟨Fin.elim0,f⟩) rfl).mp h,fun h => h η.free⟩
+  exact (la_rel_sat_l (ZF.models_kpi_l hZF) S hS φ hc η ρ T Fin.elim0 hT (fun i => Fin.elim0 i)).trans
+    (Sentence.sat_at_l (Sentence.ofFormula φ hc) η)
 
 noncomputable def lar_assert_m (φ : Formula 1 0) : Formula 1 1 := .existsE (.existsE (.existsE
   (.conj (baire_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
@@ -41,6 +41,19 @@ theoremₛ lar_assert_sat_l {φ : Formula 1 0} (hc : φ.FreeClosed) (ρ : Env M 
     obtain ⟨ω,B,S,seed⟩ := lar_seed_exists_l hZF (ρ.bound 0)
     rw [lar_model_eq_l hZF seed] at h
     exact ⟨ω,B,S,seed.1,seed.2,(la_assert_sat_l hZF S seed.2.1 hc (((ρ.push ω).push B).push S) .newest rfl).mpr h⟩
+
+/-- 参数条件 P 留在背景模型中，只把闭句 s 的量词限制到相对并类。 -/
+noncomputable def lar_all_s (P : Formula 1 1) (hc : P.FreeClosed) (s : Sentence) : Sentence :=
+  Sentence.ofFormula (.forallE (.imp P (lar_assert_m s.formula)))
+    ⟨hc,lar_assert_closed_l s.freeClosed⟩
+
+theoremₛ lar_all_sat_l {P : Formula 1 1} (hc : P.FreeClosed) (s : Sentence)
+    {R : M.Domain → Prop} (read : ∀ ρ : Env M 1, Formula.satisfies ρ P ↔ R (ρ.bound 0)) :
+    M.SatisfiesSentence (lar_all_s P hc s) ↔ ∀ A, R A → (lar_model_l hZF A).SatisfiesSentence s := by
+  rw [Structure.satisfiesSentence_iff]
+  simp only [lar_all_s,Sentence.ofFormula,Formula.satisfies_forall_iff,
+    Formula.satisfies_imp_iff,read,lar_assert_sat_l hZF s.freeClosed]
+  exact ⟨fun h A => h (fun _ => A) A,fun h _ A => h A⟩
 
 /-- 无外加谓词时，以实数域的传递闭包为种子。 -/
 noncomputable def lr_assert_m (φ : Formula 1 0) : Formula 1 0 := .existsE (.existsE (.existsE

@@ -19,7 +19,7 @@ $$
  \tag{E1}
 $$
 
-**Lean 已验证的范围。** 若把 $\Gamma_n$ 换成 `Tc_stage_d` 给出的单次坍缩检验类，把 $\Gamma$ 换成 `Tc_each_d` 给出的整列检验类，[`wd_tc_eventual_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/CollapseMonotonicity.lean) 在 ZFC 中只用这列 Woodin 即得上述量词顺序的稳定化。[`wd_bounded_lar_ad_plus_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean) 保留上方可测基数，推出通过某个固定坐标检验的每个谓词都给出 AD⁺。以下对全部小偏序的表述还涉及两种检验之间的转换。
+**Lean 已验证的范围。** 若把 $\Gamma_n$ 换成 `Tc_stage_d` 给出的单次坍缩检验类，把 $\Gamma$ 换成 `Tc_each_d` 给出的整列检验类，[`wd_tc_eventual_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/CollapseMonotonicity.lean) 在 ZFC 中只用这列 Woodin 即得上述量词顺序的稳定化。[`wd_bounded_lar_ad_plus_dc_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean) 保留上方可测基数，推出通过某个固定坐标检验的每个谓词都给出 AD⁺ 和完整 DC。以下对全部小偏序的表述还涉及两种检验之间的转换。
 
 这是局部点类的稳定化。与之相关的齐性点类结论见 [Steel，定理 2.7](https://math.berkeley.edu/~steel/papers/dm.pdf#page=11)。以下给出对互补树版本的直接证明，使用第一枚 Woodin 上的双树决定性和 Baire 性质。
 

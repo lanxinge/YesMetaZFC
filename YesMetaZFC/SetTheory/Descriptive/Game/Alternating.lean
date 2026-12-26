@@ -200,6 +200,18 @@ include base
 theoremₛ Alt_base_d.parity_l : ∀ i, M.mem i ω → (M.mem i V ↔ Gm_even_d I ω i) :=
   fun i hi => (base.turns i).trans (and_iff_right hi)
 
+/-- 将一对给定实数交织成对局，分别在偶数位和奇数位读回。 -/
+theoremₛ Alt_base_d.interleave_l {u v} (hu : M.mem u B) (hv : M.mem v B) :
+    ∃ w, M.mem w B ∧ Re_d I L w u ∧ Re_d I R w v := by
+  have hw := base.baire.1
+  obtain ⟨σ,fs,first⟩ := alt_write_l hZF (b := true) (J := V) hw base.space base.clock.first
+    ((base.baire.2 _).mp hu) (fun n i ni => (base.turns i).mpr
+      ⟨base.clock.first.1.output_mem_of_pairMember ni,base.clock.even_l hZF hw n i ni⟩)
+  obtain ⟨τ,ft,second⟩ := alt_write_l hZF (b := false) (J := V) hw base.space base.clock.second
+    ((base.baire.2 _).mp hv) (fun n i ni h => base.clock.odd_l hZF hw n i ni ((base.turns i).mp h).2)
+  obtain ⟨w,fw,sw,tw⟩ := cg_battle_l hZF (J := V) hw base.space fs ft
+  exact ⟨w,(base.baire.2 w).mpr fw,first _ fw sw,second _ fw tw⟩
+
 theoremₛ Alt_base_d.first_l {r v} (hr : M.mem r B) (hv : M.mem v B) :
     ∃ u, M.mem u B ∧ Alt_reply_d I true ω B F E V L R r u v := by
   have kp := ZF.modelsKP hZF

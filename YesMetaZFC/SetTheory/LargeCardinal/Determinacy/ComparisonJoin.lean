@@ -33,14 +33,6 @@ theoremₛ tc_join_l (s : Nat → M.Domain) (onto : Function.Surjective s) (base
     ∃ W, Tc_each_d I ω η B W ∧ Tc_join_d Z B X Y W := by
   let k := ZF.modelsKP Z
   obtain ⟨F,E,V,L,R,g⟩ := alt_base_l Z base
-  have both {u v} (hu : M.mem u B) (hv : M.mem v B) :
-      ∃ w, M.mem w B ∧ Re_d I L w u ∧ Re_d I R w v := by
-    obtain ⟨σ,fs,first⟩ := alt_write_l Z (b := true) (J := V) base.1 g.space g.clock.first ((base.2 _).mp hu)
-      (fun n i ni => (g.turns _).mpr ⟨g.clock.first.1.output_mem_of_pairMember ni,g.clock.even_l Z base.1 n i ni⟩)
-    obtain ⟨τ,ft,second⟩ := alt_write_l Z (b := false) (J := V) base.1 g.space g.clock.second ((base.2 _).mp hv)
-      (fun n i ni h => g.clock.odd_l Z base.1 n i ni ((g.turns _).mp h).2)
-    obtain ⟨w,fw,sw,tw⟩ := cg_battle_l Z (J := V) base.1 g.space fs ft
-    exact ⟨w,(base.2 _).mpr fw,first _ fw sw,second _ fw tw⟩
   obtainₛ W,read := ⟪w ∈ B | ∃ u ∈ B, ∃ v ∈ B,
     Re_d(L,w,u) ∧ Re_d(R,w,v) ∧ (u ∈ X ↔ v ∈ Y)⟫ using I
   have agree {w u v} (wb : M.mem w B) (hu : M.mem u B) (hv : M.mem v B)
@@ -66,7 +58,7 @@ theoremₛ tc_join_l (s : Nat → M.Domain) (onto : Function.Surjective s) (base
       exact (agree wb ((base.2 _).mpr fu) ((base.2 _).mpr fv) l r).mpr
         ((a _ _ wb l).symm.trans (cmp.trans (d _ _ wb r)))
   · intro u v hu hv
-    obtain ⟨w,wb,l,r⟩ := both hu hv
+    obtain ⟨w,wb,l,r⟩ := g.interleave_l Z hu hv
     exact ⟨fun h => ⟨w,(agree wb hu hv l r).mpr h,l,r⟩,
       fun ⟨_,h,l₀,r₀⟩ => (agree ((read _).mp h).1 hu hv l₀ r₀).mp h⟩
 

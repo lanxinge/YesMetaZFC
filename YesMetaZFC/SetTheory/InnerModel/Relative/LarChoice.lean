@@ -135,20 +135,41 @@ theoremₛ lar_choice_l (dc : Dcr_d I ω B) {A} (sub : M.MemberSubset A B)
   obtain ⟨_,_,v,w,pv,qw,vw⟩ := (edge p q).mp (step i j p q succ ip jq)
   exact fn.1.2 p v x pv px ▸ fn.1.2 q w y qw qy ▸ vw
 
+/-- 在每个实数集参数生成的相对并类内，完整 DC 与实数依赖选择等价。 -/
+theoremₛ lar_dc_iff_real_l {ω B A} (space : Baire_d I ω B) (sub : M.MemberSubset A B) :
+    (lar_model_l Z A).SatisfiesSentence Axioms.dc_axiom ↔
+    (lar_model_l Z A).SatisfiesSentence Axioms.dc_real := by
+  obtain ⟨S,tc⟩ := lar_tc_exists_l Z A B
+  have seed : Lar_seed_d Z ω A B S := ⟨space,tc⟩
+  rw [lar_model_eq_l Z seed]
+  let N := la_model_l S (ZF.models_kpi_l Z)
+  have zn := la_model_zf_l S Z tc.1
+  obtain ⟨w,u,b,s,_,hu,hb,_,native,self⟩ := lar_native_l Z seed
+  have inside : N.MemberSubset u b := fun x hx => show M.mem x.val b.val from
+    hb.symm ▸ sub x.val (hu ▸ (show M.mem x.val u.val from hx))
+  rw [dc_axiom_sat_l (kp_pair_l (ZF.modelsKP zn)) zn.1,dc_real_at_l zn native.1]
+  exact ⟨fun dc X R a _ => dc w native.1.1 X R a,
+    fun dc i hi => (native.1.1.eq_l zn.1 hi) ▸ lar_choice_l zn native.1 dc inside native.2 self⟩
+
+/-- 只需背景 ZF + DC_ℝ。参数 A 可以是任意实数集。 -/
+theoremₛ lar_dc_of_dcr_l {ω B A} (space : Baire_d I ω B) (sub : M.MemberSubset A B)
+    (dc : Dcr_d I ω B) : (lar_model_l Z A).SatisfiesSentence Axioms.dc_axiom :=
+  (lar_dc_iff_real_l Z space sub).mpr (lar_dc_real_of_dcr_l Z space dc A)
+
+/-- 背景 ZFC 给出任意实数集参数生成的相对模型中的完整 DC。 -/
+theoremₛ lar_dc_l (z : M.Models ZFC) {ω B A} (space : Baire_d I ω B) (sub : M.MemberSubset A B) :
+    (lar_model_l Z A).SatisfiesSentence Axioms.dc_axiom :=
+  (lar_dc_iff_real_l Z space sub).mpr (lar_dc_real_l z A)
+
+/-- 给定种子及内部 ω 时直接使用任意集合上的链。 -/
 theoremₛ lar_native_dc_l (z : M.Models ZFC) {A} (seed : Lar_seed_d Z ω A B S)
     (sub : M.MemberSubset A B) :
     let N := la_model_l S (ZF.models_kpi_l Z)
     let zn := la_model_zf_l S Z seed.2.1
     ∀ w : N.Domain, N.IsOmega w → Dc_d (kp_pair_l (ZF.modelsKP zn)) w := by
-  intro N zn w hw
-  have dc : (lar_model_l Z A).SatisfiesSentence Axioms.dc_real := lar_dc_real_l z A
+  intro N zn
+  have dc := lar_dc_l Z z seed.1 sub
   rw [lar_model_eq_l Z seed] at dc
-  obtain ⟨v,u,b,s,_,hu,hb,_,native,self⟩ := lar_native_l Z seed
-  have inside : N.MemberSubset u b := fun x hx => show M.mem x.val b.val from
-    hb.symm ▸ sub x.val (hu ▸ (show M.mem x.val u.val from hx))
-  obtain ⟨i,C,space,choice⟩ := (dc_real_axiom_sat_l (kp_pair_l (ZF.modelsKP zn)) zn.1).mp dc
-  obtain rfl := space.1.eq_l zn.1 native.1.1
-  obtain rfl := baire_unique_l _ zn.1 space native.1
-  exact (space.1.eq_l zn.1 hw) ▸ lar_choice_l zn space choice inside native.2 self
+  exact (dc_axiom_sat_l (kp_pair_l (ZF.modelsKP zn)) zn.1).mp dc
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

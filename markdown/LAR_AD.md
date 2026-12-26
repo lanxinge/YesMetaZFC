@@ -8,7 +8,7 @@
 
 ## 0. 六卷专著体系导航与当前进度
 
-> **同一前提下的 AD⁺**　[`wd_ub_lar_ad_plus_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 已沿[第二条路线](LAR_AD_PLUS_BASIS.md)完成形式推导。见[三项条件和证明模块对照](LAR_AD_PLUS.md#7-第二条路线的形式化)。本专题保留原 AD 路线。下表记录各卷纸面工作，形式化范围以[已编译的声明](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md)为准。
+> **同一前提下的 AD⁺ + DC**　[`wd_ub_lar_ad_plus_dc_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 已沿[第二条路线](LAR_AD_PLUS_BASIS.md)完成形式推导。见[完整 DC 的精确背景条件](LAR_AD_PLUS.md#62-完整-dc-的精确背景条件)和[证明模块对照](LAR_AD_PLUS.md#7-第二条路线的形式化)。本专题保留原 AD 路线。下表记录各卷纸面工作，形式化范围以[已编译的声明](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md)为准。
 
 | 卷次 | 文档链接 | 核心内容与已闭合成就 | 当前状态 |
 | :---: | :--- | :--- | :---: |

@@ -66,9 +66,16 @@ See the [Inner Model Guide](YesMetaZFC/SetTheory/InnerModel/README.md) and [EM T
 
 ### 4. Large Cardinals, Iteration Trees, and Determinacy in $L(A,\mathbb R)$
 
-[Formal derivation `wd_ub_lar_ad_plus_d`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) · [Proof outline](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [Large cardinals](YesMetaZFC/SetTheory/LargeCardinal/README.md)
+[Formal derivation `wd_ub_lar_ad_plus_dc_d`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) · [Proof outline](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [Large cardinals](YesMetaZFC/SetTheory/LargeCardinal/README.md)
 
-> Over $\mathrm{ZFC}$, a strictly increasing $\omega$-sequence of Woodin cardinals with a measurable cardinal above it implies $L(A,\mathbb R)\models\mathrm{AD}^+$ for every universally Baire set $A\in\Gamma^\infty$. The model-theoretic result `wd_gamma_lar_ad_plus_l` allows externally ill-founded models. Taking $A=\varnothing$ gives `wd_lr_ad_plus_d`.
+> Over $\mathrm{ZFC}$, a strictly increasing $\omega$-sequence of Woodin cardinals with a measurable cardinal above it implies $L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}$ for every universally Baire set $A\in\Gamma^\infty$. The model-theoretic result `wd_gamma_lar_ad_plus_dc_l` allows externally ill-founded models. Taking $A=\varnothing$ gives `wd_lr_ad_plus_dc_d`.
+
+**Full dependent choice.** For each $A\subseteq\mathbb R$, [`lar_dc_internal_d`](YesMetaZFC/SetTheory/InnerModel/Relative/LarDC.lean) proves in ZF that $\mathrm{DC}_{\mathbb R}$ and full DC are equivalent inside $L(A,\mathbb R)$. [`lar_dc_d`](YesMetaZFC/SetTheory/InnerModel/Relative/LarDC.lean) gives DC in all these models from ZFC alone. The exact background hypothesis is given by [`dcr_iff_lar_dc_d`](YesMetaZFC/SetTheory/InnerModel/Relative/LarDCExact.lean).
+
+$$
+\mathrm{ZF}\vdash\quad \mathrm{DC}_{\mathbb R}
+\ \longleftrightarrow\ \forall A\subseteq\mathbb R\ \bigl(L(A,\mathbb R)\models\mathrm{DC}\bigr).
+$$
 
 A [corollary](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean) fixes a single Woodin cardinal $\delta$ independently of $A$. It suffices that two trees project to $A$ and its complement in the ground model and that $\operatorname{Col}(\omega,\delta)$ forces their projections to cover all reals.
 
@@ -78,6 +85,7 @@ The [three clauses of AD⁺](YesMetaZFC/SetTheory/Descriptive/Game/ADPlusCriteri
 3. **Elastic types, three-stage auxiliary closed games & twin-tree determinacy**: $V_\nu$ satisfaction coded inside $V_{\nu+1}$, one-step stretching of elastic types (Neeman 3.22–3.23), instantiation of Gale–Stewart closed determinacy to the seven-rule type game, and twin-tree determinacy over $\mathrm{Col}(\omega,\delta)$ (`td_determinacy_l`).
 4. **Universally Baire predicates and real absorption**. A continuous reading map on a space of filters gives a symmetric name for the predicate. Both query-tree absorption and the normal measure iteration recover the trace $A\cap\mathbb R^*[H]$. Once the final model is tall enough, transferring the real that codes the winning strategy rules out the original counterexample.
 5. **From AD to AD⁺ for the given predicate.** A two-sided query selects a putative counterexample. The [second proof](markdown/LAR_AD_PLUS_BASIS.md) builds two semiscales for that payoff and its complement, codes their comparisons into one parameter together with $A$, and recovers the required code and strategies by downward transfer.
+6. **Full DC.** For each real parameter, choose the least ordinal code that defines a legal successor, when such a code exists. Encoding finite histories of real parameters by reals lets us apply dependent choice for reals. The [equivalence in ZF](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LarPlus.lean) yields the joint conclusion from the AD⁺ proof in step 5.
 
 ---
 

@@ -55,7 +55,7 @@ import YesMetaZFC.SetTheory.InnerModel.OD
 import YesMetaZFC.SetTheory.InnerModel.HOD
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
 import YesMetaZFC.SetTheory.InnerModel.Relative.BasisQuery
-import YesMetaZFC.SetTheory.InnerModel.Relative.LarChoice
+import YesMetaZFC.SetTheory.InnerModel.Relative.LarDCExact
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffModelMinimum
 
@@ -135,7 +135,9 @@ Rth_drop_d.previous_l 由旧层的序数编号推出所有较低级投射均不�
 `lar_counterexample_data_l` 从 AD 的否定提取固定实数参数、最小坏收益和有界证书。
 `PayoffQuerySound` 借助传递见证识别同一谓词、同一参数下的正负成员查询。
 `lar_assert_sat_l` 对任意闭句给出带参数的相对化，`lr_assert_sat_l` 给出无参形式。
-`lar_native_dc_l` 在背景 ZFC 下给出 L(A, ℝ) 中的完整依赖选择。
-大基数层的 `LargeCardinal.wd_ub_lar_ad_plus_d` 从 ZFC、ω 个 Woodin 和上方一个
-可测基数推导所有泛 Baire 谓词的 L(A, ℝ) 满足 AD⁺。
+`lar_dc_internal_d` 在 ZF 中证明，对于任意实数集 A，L(A, ℝ) 内的实数依赖选择
+等价于完整 DC。`dcr_iff_lar_dc_d` 则将背景的实数依赖选择刻画为对所有 A 都有
+L(A, ℝ) 满足完整 DC。`lar_dc_d` 给出 ZFC 中的直接推论。
+大基数层的 `LargeCardinal.wd_ub_lar_ad_plus_dc_d` 由 ZFC、ω 个 Woodin 和上方一个
+可测基数推导所有泛 Baire 谓词的 L(A, ℝ) 满足 AD⁺ + DC。
 -/

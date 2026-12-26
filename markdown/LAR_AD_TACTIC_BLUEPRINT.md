@@ -1,6 +1,6 @@
 # 第 VI 卷：10 层严格无环编译级 / 零 `sorry` Lean 4 战术代码总图谱
 
-> **阅读提示**　本文保留设计阶段的模块名和 Lean 代码草稿。未附源码链接的模块名可能只出现在方案中。构建只检查仓库中的 `.lean` 文件。实际已编译的 [AD 与 AD⁺ 推导](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) 可从 `wd_ub_lar_ad_d` 和 `wd_ub_lar_ad_plus_d` 开始核对。
+> **阅读提示**　本文保留设计阶段的模块名和 Lean 代码草稿。未附源码链接的模块名可能只出现在方案中。构建只检查仓库中的 `.lean` 文件。实际已编译的 [AD 与 AD⁺ + DC 推导](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) 可从 `wd_ub_lar_ad_d` 和 `wd_ub_lar_ad_plus_dc_d` 开始核对。
 
 > **关联总纲**：[LAR_AD.md](LAR_AD.md) · **姊妹卷**：[第 II 卷（类型博弈与查询树）](LAR_AD_TYPE_GAME.md) · [第 III 卷（吸收与树秩压缩）](LAR_AD_ABSORPTION.md) · [第 IV 卷（泛 Baire 与相对内模型）](LAR_AD_RELATIVE.md) · [第 V 卷（底层结构与 Remark 4.4）](LAR_AD_REMARK44.md)
 > **工程与数学准则**：

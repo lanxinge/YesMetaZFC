@@ -5,7 +5,7 @@ open scoped YesMetaZFC.Tactic.Slim
 /-! # 实数上的依赖选择
 
 关系只在实数子集 X 上沿链读取，允许关系图在 X × X 以外也有条目。
-指定链的第一项。背景的选择公理只用来产生一条外层链。
+指定链的第一项。背景只需能为实数关系生成一条链，就可沿同实数嵌入下传。
 -/
 namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel InnerModel.Relative Model.Forcing.Internal
@@ -72,16 +72,36 @@ theoremₛ dc_real_axiom_sat_l (I : kpair_convention_l.Interpretation M) (hE : E
   exact ⟨fun h => (dcr_axiom_sat_l I hE ⟨Fin.elim0,fun _ => z⟩).mp (h _),
     fun h f => (dcr_axiom_sat_l I hE ⟨Fin.elim0,f⟩).mpr h⟩
 
+/-- 在给定的内部 Baire 空间上读取实数依赖选择。 -/
+theoremₛ dc_real_at_l (Z : M.Models ZF) {ω B} (space : Baire_d (kp_pair_l (ZF.modelsKP Z)) ω B) :
+    M.SatisfiesSentence Axioms.dc_real ↔ Dcr_d (kp_pair_l (ZF.modelsKP Z)) ω B := by
+  rw [dc_real_axiom_sat_l (kp_pair_l (ZF.modelsKP Z)) Z.1]
+  refine ⟨?_,fun dc => ⟨ω,B,space,dc⟩⟩
+  rintro ⟨v,C,base,dc⟩
+  obtain rfl := base.1.eq_l Z.1 space.1
+  obtain rfl := baire_unique_l _ Z.1 base space
+  exact dc
+
+/-- 一列实数能交织成一个实数，因此实数依赖选择对任意参数 A 都下传。 -/
+theoremₛ lar_dc_real_of_dcr_l (Z : M.Models ZF) {ω B}
+    (space : Baire_d (kp_pair_l (ZF.modelsKP Z)) ω B)
+    (dc : Dcr_d (kp_pair_l (ZF.modelsKP Z)) ω B) (A : M.Domain) :
+    (lar_model_l Z A).SatisfiesSentence Axioms.dc_real := by
+  obtain ⟨S,tc⟩ := lar_tc_exists_l Z A B
+  have seed : Lar_seed_d Z ω A B S := ⟨space,tc⟩
+  rw [lar_model_eq_l Z seed]
+  have hD := la_model_zf_l S Z tc.1
+  obtain ⟨w,_,b,_,ew,_,eb,_,native,_⟩ := lar_native_l Z seed
+  exact (dc_real_at_l hD native.1).mpr
+    (dcr_pull_l hD Z Subtype.val (fun _ _ h => Subtype.ext h)
+      (la_full_l S (ZF.models_kpi_l Z) tc.1) native.1 (ew.symm ▸ eb.symm ▸ space)
+      (ew.symm ▸ eb.symm ▸ dc))
+
 theoremₛ lar_dc_real_l (hZFC : M.Models ZFC) (A : M.Domain) :
     (lar_model_l (ZFC.models_zf_l hZFC) A).SatisfiesSentence Axioms.dc_real := by
   have Z := ZFC.models_zf_l hZFC
-  obtain ⟨ω,B,S,seed⟩ := lar_seed_exists_l Z A
-  rw [lar_model_eq_l Z seed]
-  have hD := la_model_zf_l S Z seed.2.1
-  obtain ⟨w,_,b,_,ew,_,eb,_,native,_⟩ := lar_native_l Z seed
-  apply (dc_real_axiom_sat_l (kp_pair_l (ZF.modelsKP hD)) hD.1).mpr
-  refine ⟨w,b,native.1,dcr_pull_l hD Z Subtype.val (fun _ _ h => Subtype.ext h)
-    (la_full_l S (ZF.models_kpi_l Z) seed.2.1) native.1 (ew.symm ▸ eb.symm ▸ seed.1) ?_⟩
-  exact fun X R a _ => ZFC.dc_l (kp_pair_l (ZF.modelsKP Z)) hZFC (ew.symm ▸ seed.1.1) X R a
+  obtain ⟨ω,B,_,base,_⟩ := lr_seed_exists_l Z
+  exact lar_dc_real_of_dcr_l Z base
+    (fun X R a _ => ZFC.dc_l (kp_pair_l (ZF.modelsKP Z)) hZFC base.1 X R a) A
 
 end YesMetaZFC.SetTheory

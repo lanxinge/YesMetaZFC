@@ -15,6 +15,7 @@ import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
 
 `Axioms.ad_plus` 的模型内读法见 `ad_plus_iff_l`。它同时给出实数依赖选择、
 每个实数集的序数分叉良基 Borel 码，以及小于 Θ 的序数着法连续原像博弈的获胜策略。
+`Axioms.ad_plus_dc` 另对任意集合要求完整依赖选择，合取的语义由 `ad_plus_dc_axiom_sat_l` 给出。
 `ss_plus_l` 在 AD 和依赖选择下把两侧半尺度转为码与策略。
 
 `Gm_win_d` 用内部有限局面、内部策略图和 ω 长对局定义双方获胜；

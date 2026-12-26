@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.SetTheory.ProjectConnectives
 import YesMetaZFC.SetTheory.Descriptive.Game.RealDependentChoice
 import YesMetaZFC.SetTheory.Descriptive.Game.EvenSchedule
 import YesMetaZFC.SetTheory.Descriptive.Borel.RankRelative
@@ -78,6 +79,14 @@ theoremₛ ad_plus_axiom_sat_l (I : kpair_convention_l.Interpretation M) (hE : E
   obtain ⟨x⟩ := M.nonempty
   exact ⟨fun h => (adp_sat_l I hE ⟨Fin.elim0,fun _ => x⟩).mp (h _),
     fun h f => (adp_sat_l I hE ⟨Fin.elim0,f⟩).mpr h⟩
+
+/-- 保持 AD⁺ 的三项定义，另将任意集合上的依赖选择写入同一闭句。 -/
+noncomputable def Axioms.ad_plus_dc : Sentence := Sentence.conj Axioms.ad_plus Axioms.dc_axiom
+
+theoremₛ ad_plus_dc_axiom_sat_l :
+    M.SatisfiesSentence Axioms.ad_plus_dc ↔
+      M.SatisfiesSentence Axioms.ad_plus ∧ M.SatisfiesSentence Axioms.dc_axiom :=
+  Sentence.conj_sat_l _ _
 
 theoremₛ ad_plus_dc_real_l (hZF : M.Models ZF) (h : M.SatisfiesSentence Axioms.ad_plus) :
     M.SatisfiesSentence Axioms.dc_real := by

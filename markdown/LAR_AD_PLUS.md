@@ -1,6 +1,6 @@
-# 同一可测上界下 $L(A,\mathbb R)$ 的 $\mathrm{AD}^+$
+# 同一可测上界下 $L(A,\mathbb R)$ 的 $\mathrm{AD}^+ + \mathrm{DC}$
 
-[Lean 主定理](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) · [证明模块对照](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [下传 D](LAR_AD_PLUS_TRANSFER.md) · [互补树 T](LAR_AD_PLUS_TREES.md) · [第二个证明](LAR_AD_PLUS_BASIS.md) · [阅读顺序与依赖](LAR_AD_PLUS.md#8-阅读顺序与依赖) · [原 LAR 专题](LAR_AD.md)
+[Lean 主定理](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) · [证明模块对照](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) · [完整 DC](#62-完整-dc-的精确背景条件) · [下传 D](LAR_AD_PLUS_TRANSFER.md) · [互补树 T](LAR_AD_PLUS_TREES.md) · [第二个证明](LAR_AD_PLUS_BASIS.md) · [阅读顺序与依赖](LAR_AD_PLUS.md#8-阅读顺序与依赖) · [原 LAR 专题](LAR_AD.md)
 
 ## 1. 定理及证明边界
 
@@ -14,9 +14,11 @@ $$
 
 **主定理。** 在上述假设下，
 $$
- \boxed{\quad\forall A\in\Gamma^\infty\quad L(A,\mathbb R)\models\mathrm{AD}^+.\quad}
+ \boxed{\quad\forall A\in\Gamma^\infty\quad L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}.\quad}
 $$
 $\Gamma^\infty$ 取仓库的[拓扑条件](../YesMetaZFC/SetTheory/Descriptive/UniversallyBaire.lean#L36)与[对象语言谓词](../YesMetaZFC/SetTheory/Descriptive/UniversallyBaire.lean#L93)。对任意拓扑空间及任意到 $B$ 的连续映射，$A$ 的原像有 Baire 性质。$L(A,\mathbb R)$ 以包含 $A,B$ 的最小传递集合为种子，取[相对 Jensen 并类](../YesMetaZFC/SetTheory/InnerModel/Relative/LarSeed.lean)。$\mathrm{AD}^+$ 在该内模型中解释，采用含 $\mathrm{DC}_{\mathbb R}$、全部实数集的 $\infty$-Borel 性质和 $<\Theta$-决定性的版本。后者包括普通 AD。精确定义见[技术篇 D 第 1 节](LAR_AD_PLUS_TRANSFER.md)。
+
+联合结论中的 $\mathrm{DC}$ 适用于任意集合。[第 6.2 节](#62-完整-dc-的精确背景条件) 证明，单独得到这一项时，背景 ZFC 已经足够，$A$ 只需是实数集。
 
 **同时证明的局部形式。** 固定上面的见证列 $\eta$，只要求 $A\in\mathrm{UB}_\lambda$ 即可。这表示存在同一对互补树，它们在每个大小严格小于 $\lambda$ 的集合力迫下仍然互补。等价地，只要求对每个 $n$ 和非扩张 $g:\delta_n^\omega\to B$，$g^{-1}[A]$ 有 Baire 性质。[定理 T](LAR_AD_PLUS_TREES.md) 还把这些测试合成了一次固定连续原像测试。无需假定该局部点类与 $\Gamma^\infty$ 严格不同。
 
@@ -24,14 +26,14 @@ $\Gamma^\infty$ 取仓库的[拓扑条件](../YesMetaZFC/SetTheory/Descriptive/U
 
 * 原有 [`wd_ub_lar_ad_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean#L124) 已经给出 AD 的对象语言推导。第一条纸面证明复用它以下的**实数吸收和正规测度尾迭代**，并在末模型改用更强的派生模型结论。单靠原 AD 结论并不能把任意一个给定的策略变成序数步策略。
 * 第一条证明的主要外部定理是第 2 节列出的 Woodin 派生模型定理。本文使用其经典的互补树版本。没有把“$L(A,\mathbb R)$ 满足 $\mathrm{AD}^+$”放进派生点类的定义。两条证明都另用了大基数提供的结构，均未从任意模型的普通 AD 推出 AD⁺。
-* [Steel，The Comparison Lemma，第 23 页脚注 29](https://math.berkeley.edu/~steel/papers/comparisonlemma.03.07.22.pdf#page=23) 记录了同一大基数前提下的目标结论。同一脚注也列出 $V=L(\mathcal P(\mathbb R))$。下文独立给出从派生模型到地面相对模型的推导。
+* [Steel，The Comparison Lemma，第 23 页脚注 29](https://math.berkeley.edu/~steel/papers/comparisonlemma.03.07.22.pdf#page=23) 记录了同一大基数前提下的 AD⁺ 结论。同一脚注也列出 $V=L(\mathcal P(\mathbb R))$。下文独立给出从派生模型到地面相对模型的推导。
 * [Neeman，Determinacy in $L(\mathbb R)$，第 8.19 至 8.24 节](https://math.ucla.edu/~ineeman/detLR.pdf/#page=76) 给出规范延拓和提高模型高度的原型。这里必须同时传递谓词，并为 $\mathrm{AD}^+$ 补上普通 AD 不需要的下传论证。
 
-**形式化范围。** [`wd_ub_lar_ad_plus_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 沿[第二个证明](LAR_AD_PLUS_BASIS.md)给出上述主定理的对象语言推导。它没有调用下文第一条证明使用的经典派生模型定理 W。第 7 节说明 Lean 版本如何处理三项定义、有限反射和逐坐标检验。第一条证明、定理 T 的全部等价刻画和后续探索仍按各自的纸面陈述阅读。
+**形式化范围。** [`wd_ub_lar_ad_plus_dc_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 沿[第二个证明](LAR_AD_PLUS_BASIS.md)给出上述主定理的对象语言推导。先得到 `wd_ub_lar_ad_plus_d`，再用 [ZF 中的闭句等价](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LarPlus.lean) 加入完整 DC。它没有调用下文第一条证明使用的经典派生模型定理 W。第 7 节说明 Lean 版本如何处理三项定义、有限反射和逐坐标检验。第一条证明、定理 T 的全部等价刻画和后续探索仍按各自的纸面陈述阅读。
 
 ### 1.2 短证明
 
-先把证明压缩成三个引理和一次反证。以下各节给出所需构造。
+先用三个引理和一次反证建立 $\mathrm{AD}^+$。[第 6.1 节](#61-完整的依赖选择与实数着法的障碍) 说明如何由其中的实数依赖选择取得完整 DC。
 
 **从地面到对称实数域。** 反设 $L(A,B)\not\models\mathrm{AD}^+$。把这个否定连同下传证明实际需要的有限 ZF 片段一起反射到可数传递模型 $P$。写 $B_0=B\cap P$，$A_0=A\cap B_0$。由引理 M，吸收极限 $N_\infty$ 同时有两个初等映射
 $$
@@ -209,7 +211,7 @@ $$
 
 注意 $C$ 的每层是在 $D$ 内以 $S_0$ 再构造的，未断言 $C$ 是以 $\mathcal H^*$ 为参数生成的 $D$ 的某个初段。也未断言 $P\subseteq E$。
 
-由定理 D 的有限片段版本，(2) 推出 $C\models\mathrm{AD}^+$，与 (1) 矛盾。局部形式得证。因 $A\in\Gamma^\infty$ 给出定理 T 的第 3 条，主定理随即成立。$\square$
+由定理 D 的有限片段版本，(2) 推出 $C\models\mathrm{AD}^+$，与 (1) 矛盾。局部形式得证。因 $A\in\Gamma^\infty$ 给出定理 T 的第 3 条，再由第 6.1 节的内部提升可得联合结论。$\square$
 
 ## 6. 对象理论与适用范围
 
@@ -220,10 +222,10 @@ $$
  \mathrm{ZFC}+\text{一列 }\omega\text{ 个 Woodin 和上方一个可测基数}
  \ \vdash\
  \forall A\,\bigl(A\in\Gamma^\infty\ \longrightarrow\
- L(A,\mathbb R)\models\mathrm{AD}^+\bigr).
+ L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}\bigr).
 $$
 
-* $A=\varnothing$ 时，由 [`lar_model_empty_eq_l`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarSeed.lean) 得到 $L(\mathbb R)\models\mathrm{AD}^+$。
+* $A=\varnothing$ 时，由 [`lar_model_empty_eq_l`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarSeed.lean) 得到 $L(\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}$。其对象推导是 [`wd_lr_ad_plus_dc_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean)。
 * 在 $L(A,\mathbb R)$ 内有 $V=L(\mathcal P(\mathbb R))$。其内部以 $\mathcal P(\mathbb R)$ 作参数的相对模型包含 $A$ 和全体实数，故由相对构造的最小性得到全部原模型。此式不把内外两个幂集等同。
 * 证明没有给出所有实数集都在背景泛 Baire，也没有给出 $L(\Gamma^\infty,\mathbb R)$ 的包络封闭性。对单个谓词，能进一步确定下面的正反结论。
 
@@ -232,7 +234,7 @@ $$
 **推论。** 在同一大基数前提下，甚至对每个 $A\in\mathrm{UB}_\lambda$ 都有
 $$
  \begin{aligned}
- L(A,B)\models{}&\mathrm{ZF}+\mathrm{AD}^++\mathrm{DC}+V=L(\mathcal P(B))\\
+ L(A,B)\models{}&\mathrm{ZF}+\mathrm{AD}^+ + \mathrm{DC}+V=L(\mathcal P(B))\\
                  &{}+\neg\mathrm{Uniformization}+\neg\mathrm{AD}_{\mathbb R}.
  \end{aligned}
  \tag{3}
@@ -241,7 +243,16 @@ $$
 
 在 $C=L(A,B)$ 中工作。每个对象可由 $A$、一个实数和有限个序数参数唯一定义。原因是相对构造的每个后继步骤只用有限多个先前参数，种子中的元素又可由 $A$、实数及自然数等恢复。精确地，可把定义放在带齐参数的某一集合层中，用层号、公式号和序数参数的良序编码合成一个序数。相对层本身由 $A$ 和层号决定。这样只用集合满足关系。
 
-**从实数链到任意链。** 给定非空集合 $W$、起点和 $W$ 上处处有后继的关系。用上述呈示给每个 $w\in W$ 取可行的最小序数码，替换后得到共同界 $\zeta$。以起点填充无效输入，得满射 $e:\zeta\times B\to W$。在给定历史后，先取能输出一个合法后继的最小序数，再允许任一能与它一起给出合法后继的实数。合法有限实数历史可编码成实数，按此规则每个历史都可延长。用 $\mathrm{DC}_{\mathbb R}$ 从空历史起取链，按 $e$ 解码即得到 $W$ 中所求的链。
+**从实数链到任意链。** 在 $C$ 中固定非空集合 $W$、起点 $a\in W$ 及在 $W$ 上处处有后继的关系 $R$。取种子 $S=\mathrm{TC}(\{A,B\})$。由[实参数呈示](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffModelMinimum.lean)，每个后继都可用 $S$、一个实数和一个序数码定义。
+
+从当前点 $x$ 出发，给定实参数 $u$。若某个用 $(S,u)$ 求值的序数码定义了合法后继，就用[最小的这种码](../YesMetaZFC/SetTheory/InnerModel/HOD/BracketChoice.lean)。因此固定 $x,u$ 后至多有一个输出，而每个 $x$ 至少有一个可用的 $u$。将空历史及每次追加实参数的操作编码为实数。由初始标记与追加标记的不交性、追加编码的单射性及上述唯一性，每段合法历史都唯一决定末点。对历史码上的延伸关系应用 $\mathrm{DC}_{\mathbb R}$，从空历史出发取链，逐项读出末点即得 $W$ 中从 $a$ 出发的 $R$-链。序数码由规则确定，历史中只记录实参数。
+
+[`lar_choice_l`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarChoice.lean) 在模型内部使用最小闭包实现这段递归。[`lar_dc_internal_d`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarDC.lean) 将结论写成
+$$
+ \mathrm{ZF}\vdash\ \forall A\subseteq B\quad
+ L(A,B)\models(\mathrm{DC}_{\mathbb R}\leftrightarrow\mathrm{DC}).
+$$
+其中从 DC 到 $\mathrm{DC}_{\mathbb R}$ 直接限制定义域即可。这里使用了单个实数集参数的相对构造。式 (3) 中有关一致化、实数着法游戏和 $V=L(\mathcal P(B))$ 的其余断言仍按纸面结果阅读。
 
 **Solovay 的对角反例。** 定义
 $$
@@ -254,6 +265,24 @@ $$
 
 最后，$R_A$ 虽有 $\infty$-Borel 码，在 $C$ 中却不可能是 Suslin 集。若有一棵树投影到它，给定 $x$ 后，在其截面上每步选择仍可延长成完整分支的最小一对字母。辅助字母为序数，第二个实数逐位由自然数给出，故有固定良序可用。递归得到一条分支及相应的 $y$，替换就给出被排除的一致化。这也解释了第二个证明为何在更大的模型中取尺度。
 
+### 6.2 完整 DC 的精确背景条件
+
+前一节在固定的相对模型内比较两条选择原则。现在转到背景模型，并对**全部**实数集参数量化。[`dcr_iff_lar_dc_d`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarDCExact.lean) 给出
+$$
+ \mathrm{ZF}\vdash\quad \mathrm{DC}_{\mathbb R}
+ \ \longleftrightarrow\
+ \forall A\subseteq B\ \bigl(L(A,B)\models\mathrm{DC}\bigr).
+ \tag{4}
+$$
+
+**正向。** 背景与 $C=L(A,B)$ 有相同的实数。给定 $C$ 中实数子集上的关系和起点，背景中的 $\mathrm{DC}_{\mathbb R}$ 给出一条实数链。用 $C$ 中选定的 $\omega\times\omega$ 到 $\omega$ 的双射，把链的各行交织为一个实数。该实数属于 $C$，在 $C$ 中按同一张表解码就得到整条链。由[序列下传](../YesMetaZFC/Model/SetTheory/Images/RealSequencePull.lean) 和第 6.1 节的内部提升，$C$ 满足完整 DC。特别地，取背景为 ZFC 就得到 [`lar_dc_d`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarDC.lean)。
+
+**反向。** 在背景中给定 $X\subseteq B$、$a\in X$ 及在 $X$ 上处处有后继的关系 $R$。取
+$$
+ A=\{x\oplus y:x,y\in X,\ x\mathrel{R}y\},
+$$
+其中偶数位读作 $x$，奇数位读作 $y$。[交织引理](../YesMetaZFC/SetTheory/Descriptive/Game/Alternating.lean) 保证每一对端点都有这种编码。两张位置表和起点都是实数，故都属于 $L(A,B)$。在该模型中解码 $A$，得到边集 $R\cap(X\times X)$。每个 $x\in X$ 都有后继，所以边集的第一坐标投影恰为 $X$。现在对恢复的关系和起点应用完整 DC，将所得链读回背景。这里选取的 $A$ 随关系变化，逆向需要式 (4) 右侧对任意实数集参数的保证。$\square$
+
 ## 7. 第二条路线的形式化
 
 [模块导航和核验命令](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) 列出完整入口。下表按证明依赖列出纸面与 Lean 的对应关系。
@@ -263,11 +292,12 @@ $$
 | D | [ADPlus](../YesMetaZFC/Model/SetTheory/Images/ADPlus.lean)、[FiniteADPlus](../YesMetaZFC/Model/SetTheory/Images/FiniteADPlus.lean) | 同实数模型中逐集合下传，及反射所用的统一有限片段 |
 | B1 至 B4 | [DualTrees](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/DualTrees.lean)、[MeasuredRankBelow](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredRankBelow.lean) | 由带符号的传递见证查询选取一个反例，控制双树的支撑高度 |
 | B5 和局部检验 | [CollapseTest](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/CollapseTest.lean)、[Stabilization](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/Stabilization.lean) | 每项坍缩可分别取一对树。已有首项检验时，再通过另一固定坐标就能通过整列检验 |
-| E1 的坍缩检验形式 | [CollapseMonotonicity](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/CollapseMonotonicity.lean)、[BoundedPlus](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean) | 由积吸收和秩反射得到检验的向下单调性。原大基数前提下，可先选一个 Woodin 坐标，再对通过检验的所有 $A$ 推出 AD⁺ |
+| E1 的坍缩检验形式 | [CollapseMonotonicity](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/CollapseMonotonicity.lean)、[BoundedPlus](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean) | 由积吸收和秩反射得到检验的向下单调性。原大基数前提下，可先选一个 Woodin 坐标，再对通过检验的所有 $A$ 推出 AD⁺ + DC |
 | S0 | [ScaleTrees](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/ScaleTrees.lean)、[SingleTowerWords](../YesMetaZFC/SetTheory/Stationary/SingleTowerWords.lean)、[ScaleQueries](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/ScaleQueries.lean) | 对选出的有支撑界的反例及其补集，在原可测上界内构造两张可实数编码的半尺度表 |
 | B6 | [RecoverComparisons](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/RecoverComparisons.lean) | 以单个实数集为参数的上方模型同时含原谓词和两张比较表 |
 | K、O 和 B7 | [AnswerTable](../YesMetaZFC/SetTheory/Descriptive/Partition/AnswerTable.lean)、[Preimage](../YesMetaZFC/SetTheory/Descriptive/OrdinalGame/Preimage.lean)、[SuslinCode](../YesMetaZFC/SetTheory/Descriptive/Borel/SuslinCode.lean) | 在上方模型内对选中集合构造实际获胜策略与良基码 |
-| B8 | [ScaleObstruction](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/ScaleObstruction.lean)、[LRealPlus](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) | 下传排除反例，消去可数背景限制，由完备性取得 `Project.Derives` |
+| B8 | [ScaleObstruction](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/ScaleObstruction.lean)、[LRealPlus](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) | 下传排除反例，消去可数背景限制，由完备性取得原 AD⁺ 推导 |
+| 完整 DC | [LarChoice](../YesMetaZFC/SetTheory/InnerModel/Relative/LarChoice.lean)、[LarPlus](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LarPlus.lean) | 从单谓词模型内的实数依赖选择恢复完整 DC，再利用两个闭句的等价取得联合推导 |
 
 ### 7.1 闭句的数学规格
 
@@ -277,18 +307,18 @@ $$
 2. 对 $X\subseteq B$，存在序数 $\xi$、有根树 $T\subseteq\xi^{<\omega}$、基本柱的有限串标签、补节点集及严格沿子边下降的序数秩图。其余节点取并，空并给出假。对每个 $x\in B$ 存在按标签局部求值的函数 $T\to 2$，根值为一当且仅当 $x\in X$。在 Lean 中，`Bsem_d` 用取值为一的节点集表示这张二值函数表。局部方程只访问一个节点、它的直接后继和输入实数。良基秩保证求值唯一。由下传篇第 5 节，这一规格正好表示 $\infty$-Borel 性质。
 3. 对每个非零序数 $\gamma$ 和满射 $p:B\to\gamma$，给定 $f:\gamma^\omega\to B$ 和 $X\subseteq B$，若 $f$ 连续，就有一方和定义在该方所有合法有限局面上的单值着法图，使每个服从它的对局由该方取胜。连续性用“每个输出有限初段在输入的某个基本邻域上恒定”表达。这样无需先定义全局序数 $\Theta$ 的运算，也不会误用背景的 $\Theta$。
 
-令 $\operatorname{Rel}_{A,B}(\Phi^+)$ 表示将这个固定句子的每个集合量词限制到从 $A,B$ 生成的相对并类。与 [`ub_lar_ad_m`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean#L54) 一样，最外层的泛 Baire 谓词仍在背景中检验，只有后件相对化。目标句可写为
+令 $\Psi=\Phi^+\land\mathrm{DC}$，即 [`Axioms.ad_plus_dc`](../YesMetaZFC/SetTheory/Descriptive/Game/ADPlus.lean)。其中 [`Axioms.dc_axiom`](../YesMetaZFC/SetTheory/Axioms/DependentChoice.lean) 将第一项的定义域扩展到任意集合。用 $\operatorname{Rel}_{A,B}(\Psi)$ 将合取的全部集合量词同时限制到相对 Jensen 并类，泛 Baire 条件仍在背景中检验。于是目标闭句为
 $$
   \forall A\ \left(A\in\Gamma^\infty\ \to\
-       \exists B\left[B=\omega^\omega\land\operatorname{Rel}_{A,B}(\Phi^+)\right]\right).
+       \exists B\left[B=\omega^\omega\land\operatorname{Rel}_{A,B}(\Psi)\right]\right).
 $$
 
-[`ub_lar_ad_plus_axiom_sat_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LarPlus.lean) 给出这个相对化的语义等价。`wd_ub_lar_ad_plus_d` 的类型为 `Definitional.Project.Derives ZFCWoodinMeasurable Axioms.ub_lar_ad_plus`。上方可测基数和 Woodin 序列的闭句沿用 [原 AD 定理](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)。
+[`ub_lar_ad_plus_dc_axiom_sat_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LarPlus.lean) 分别读出内模型满足 AD⁺ 和完整 DC。`ub_lar_ad_plus_iff_dc_d` 在 ZF 上证明此句与原 AD⁺ 闭句等价。将双条件推导搬到 [`ZFCWoodinMeasurable`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)，对 `wd_ub_lar_ad_plus_d` 应用双条件消去，得到 `wd_ub_lar_ad_plus_dc_d : Definitional.Project.Derives ZFCWoodinMeasurable Axioms.ub_lar_ad_plus_dc`。
 
 ### 7.2 依赖边界
 
-* 原泛 Baire 谓词经滤子读取和双向查询给出 `Tc_low_d`。每个坐标上，`Tc_stage_d` 要求地面投影给出正确的正负答案，并由每个正条件迫使覆盖所有实数。`Tc_each_d` 允许不同坐标使用不同的树。`wd_tc_lar_ad_plus_l` 已足以处理这种输入。
-* `wd_tc_eventual_l` 在不使用上方可测基数时就给出整列检验的稳定化。`wd_bounded_lar_ad_plus_d` 在原理论下把单阶段推论写为闭句，先取 $\delta$ 再量化 $A$。这里的判据专指 $\operatorname{Col}(\omega,\delta)$，与[探索篇 E1](LAR_AD_PLUS_EXPLORATION.md) 里量化所有小偏序的表述分开。
+* 原泛 Baire 谓词经滤子读取和双向查询给出 `Tc_low_d`。每个坐标上，`Tc_stage_d` 要求地面投影给出正确的正负答案，并由每个正条件迫使覆盖所有实数。`Tc_each_d` 允许不同坐标使用不同的树。`wd_tc_lar_ad_plus_dc_l` 可直接处理这种输入。
+* `wd_tc_eventual_l` 在不使用上方可测基数时就给出整列检验的稳定化。`wd_bounded_lar_ad_plus_dc_d` 在原理论下把单阶段推论写为闭句，先取 $\delta$ 再量化 $A$。这里的判据专指 $\operatorname{Col}(\omega,\delta)$，与[探索篇 E1](LAR_AD_PLUS_EXPLORATION.md) 里量化所有小偏序的表述分开。
 * 背景模型的内部自然数可以是非标准的。可数背景只用于取得真实泛型，最后通过一阶反射消去。最左分支的比较在扩张内用截面秩核验，序数商的刚性用扩张内的最小反例证明。主定理没有外部良基性前提。
 * K 和 O 使用上方模型的 AD、依赖选择与两侧的半尺度，给出本次任务的码和胜策。B8 只需对这个集合应用 D 的有限片段。整个过程不要求先把所有集合放入一个满足 AD⁺ 的派生模型。
 

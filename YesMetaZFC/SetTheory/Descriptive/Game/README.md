@@ -4,8 +4,8 @@
 
 | 模块 | 数学内容 |
 | --- | --- |
-| [ADPlus](ADPlus.lean) 和 [ADPlusCriteria](ADPlusCriteria.lean) | AD⁺ 的闭句、三项条件及其与原 AD 的关系 |
-| [RealDependentChoice](RealDependentChoice.lean) | 实数依赖选择的闭句，同实数模型之间的下传 |
+| [ADPlus](ADPlus.lean) 和 [ADPlusCriteria](ADPlusCriteria.lean) | AD⁺ 的闭句、三项条件及其与原 AD 的关系。`Axioms.ad_plus_dc` 为原闭句与完整 DC 的合取 |
+| [RealDependentChoice](RealDependentChoice.lean) | 实数依赖选择的闭句、同实数模型之间的下传及在 [L(A, ℝ) 中的提升](../../InnerModel/Relative/LarChoice.lean) |
 | [Alternating](Alternating.lean) 和 [AnswerContinuity](AnswerContinuity.lean) | 比较博弈的两方应答，连续性与先手的前缀增益 |
 | [Contraction](Contraction.lean) | 通过模型内部的逐位稳定值求解递缩方程 |
 | [WadgeBound](WadgeBound.lean) 和 [WadgeComparison](WadgeComparison.lean) | 指定实数集的 Wadge 比较和可用序数界 |

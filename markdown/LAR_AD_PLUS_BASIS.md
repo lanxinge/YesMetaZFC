@@ -4,7 +4,7 @@
 
 本篇沿仓库的正负查询树做另一项推导。在第一条路线中，较大的模型满足整个 $\mathrm{AD}^+$。这里每次只为选中的一个实数集建立较大的 AD 模型，在其中取得需要的码和胜策。段落次序为 B1 至 B5、B6 与 S0、K 与 O、B7 至 B8。主要中间结果是**带实数及泛 Baire 参数的 $\Sigma_1$ 见证选取**。
 
-**Lean 入口。** [`wd_ub_lar_ad_plus_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 实现了这条路线。具体使用逐坐标坍缩树和上方可测基数给出的支撑界。下文某些独立引理的纸面范围更广，详见[形式化对照表](LAR_AD_PLUS.md#7-第二条路线的形式化)。
+**Lean 入口。** [`wd_ub_lar_ad_plus_dc_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 实现了这条路线。原 AD⁺ 推导保留为 `wd_ub_lar_ad_plus_d`。最后一步只用 [ZF 中的内部提升](LAR_AD_PLUS.md#61-完整的依赖选择与实数着法的障碍) 加入完整 DC。证明使用逐坐标坍缩树和上方可测基数给出的支撑界。下文某些独立引理的纸面范围更广，详见[形式化对照表](LAR_AD_PLUS.md#7-第二条路线的形式化)。
 
 ## 1. 参数和外部输入
 
@@ -140,6 +140,8 @@ $$
 
 若 AD 失败，“$X$ 是一个不决定的收益”可以用 $\Sigma_1$ 证书表达。整数步策略按自然数上的有限局面编号编码为实数。某个策略失败只需存在一个与它相容、判错胜负的对局。对两方所有策略的量词都可以限制在 $B$ 内。局面、编号和运算的固定资料可放入存在见证。也可直接反射到一个含全体实数的传递集合，使用[`det_image_l`](../YesMetaZFC/Model/SetTheory/Images/GameCanonicalImage.lean#L16) 所表达的绝对性。由 B4 取一个这样的 $X\in\Gamma$，与第 1 节的双树决定性矛盾。背景给出的获胜策略码属于 $B$，所以确实传回 $C$。$\mathrm{DC}_{\mathbb R}$ 由背景 ZFC 中得到的链编码为一个实数而成立。
 
+事实上，[`lar_dc_d`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarDC.lean) 在背景 ZFC 中对所有实数集参数都给出完整 DC。因此在下文的 $D_X=L(F,B)$ 内，也可在建立 AD⁺ 之前直接使用完整 DC。
+
 ## 6. 只为单个 $X$ 构造上方模型
 
 **引理 B6。** 给定 $X\in C\cap\Gamma$，存在同实数的 $D_X\supseteq C$，满足 $\mathrm{ZF}+\mathrm{AD}+\mathrm{DC}_{\mathbb R}$，其中 $X$ 和 $B\setminus X$ 均有 Suslin 表示，所用字母表可界在 $\Theta^{D_X}$ 之下。
@@ -168,9 +170,9 @@ $$
 
 第二项按[技术篇 O 第 5 节](LAR_AD_PLUS_ORDINAL.md#5-回到引理-b7)处理。在 $D_X$ 内沿 $f$ 取两棵树的连续原像，由技术篇 K 取 $\Theta$ 下高于两种字母表的弱分割基数。让辅助博弈的一方为对方的截面树逐层标号。两份辅助博弈中总有一份能迫使标号失败，否则可构造两棵树同时无枝的对局。再用二色分割消去胜策对标号的依赖，就得到 $D_X$ 内的原博弈胜策。也可直接引用 [Larson 定理 3.19](https://paulblarson.github.io/Tutorial_AD_plus.pdf#page=10) 或 [Jackson 定理 2.20](https://sites.math.unt.edu/~sjackson/papers/strad_27.pdf#page=31)。
 
-**定理 B8。** $C\models\mathrm{AD}^+$。
+**定理 B8。** $C\models\mathrm{AD}^+ + \mathrm{DC}$。
 
-**证明。** 由 B5，$\mathrm{DC}_{\mathbb R}$ 已经成立。令 $\mathcal F$ 为下传定理 D 中选定的有限片段。对 $X\subseteq B$ 考虑一个存在断言
+**证明。** 由 B5 后的说明可得完整 DC，特别有 $\mathrm{DC}_{\mathbb R}$。还需为每个实数集取得无穷 Borel 码和序数博弈胜策。令 $\mathcal F$ 为下传定理 D 中选定的有限片段。对 $X\subseteq B$ 考虑一个存在断言
 $$
  \exists Z\ \left[
  \begin{array}{l}
