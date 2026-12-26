@@ -41,6 +41,8 @@
 | Hilbert 推导、变量闭合与理论包含 | [FirstOrderDerives](FirstOrderDerives.lean) · [DerivesClosure](DerivesClosure.lean) · [DeriveFreeClosed](DeriveFreeClosed.lean) · [TheoryInclusion](TheoryInclusion.lean) · [FiniteBasisModels](FiniteBasisModels.lean) | `derive_prop`、`derive_close`、`derive_free_closed`、`theory_inclusion`、`finite_basis_models` |
 | 哥德尔、Löb、Rosser 的固定点推理与一致性反驳 | [Tactic.Metatheory](Metatheory.lean) | `deriveₘ`、`deriveₘ only [h] via D` |
 
+下游使用 mathlib 时另见[浅反射原型战术](#浅反射原型战术)，入口为可选包 `YesMetaZFCMathlib`。
+
 表中的模块名均以 `YesMetaZFC.` 开头，`DSL.` 是 `YesMetaZFC.Tactic.DSL.` 的缩写。数学对象继续使用原有命名空间。邻近的 [证明工程指南](../../markdown/ENGINEERING.md) 说明推导接口，[命名规范](../../markdown/ProofNaming.md) 说明对象符号和层后缀。
 
 导入入口后，按需打开相应的记号。基本集合论的符号和结构语法码分别在下面两个作用域内生效。`numₘ` 随 `BasicSetTheory` 命名空间生效。
@@ -85,6 +87,23 @@ example : (set! (x y) ⟪∀ z ∈ x, z ∉ y⟫).FreeClosed := by
 - **战术位置**的 `by closedₛ` 证明 `φ.FreeClosed`。它展开局部公式的 `let`，先查局部证据与已登记的闭合性定理，无法直接拼出证明时再化简。写 `by closedₛ [φ, h]` 可直接指定化简所需的定义与引理。化简时保留 `-implicitDefEqProofs`。
 
 `set_predicate` 通过 `derive_free_closed` 派生闭合性定理。`closedₛ φ` 与生成器都能复用已登记的闭合性引理，在构造子边界使用 `FreeClosed` 的递归方程。使用者无须为此打开 `Slim`。
+
+## 浅反射原型战术
+
+[浅反射](Shallow/README.md) 专供在下游项目中使用 YesMetaZFC 的 AI agent 桥接 Lean 原生证明。它让 agent 将 mathlib 或本项目中已证的定理解释到一阶集合论模型，复用原生证明，并核验内部见证与公理需求。
+
+通过[独立 Lake 包](../../MathlibBridge/README.md#安装与构建)导入 `YesMetaZFCMathlib`。以下两行分别预览解释和生成推导。
+
+```lean
+import YesMetaZFCMathlib
+
+#shallowₛ Set.surjOn_iff_exists_map_subtype
+shallowₛ Set.surjOn_iff_exists_map_subtype within KP
+```
+
+这个例子在模型中构造像集和一张满射限制图。已有模型和局部证据时，可在证明中使用 `reflectₛ 定理名`。见[直接从模型证明取出见证](../../MathlibBridge/Examples.lean)。
+
+主库的 [`YesMetaZFC.Tactic.Shallow`](Shallow.lean) 提供与 mathlib 无关的战术基础。三个命令由可选包注册，单独导入 `YesMetaZFC.Tactic` 不会加载它们。
 
 ## 从定理的参数到见证
 

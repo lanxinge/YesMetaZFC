@@ -4,7 +4,7 @@
 
 **A comprehensive, zero-dependency formalization platform for modern axiomatic set theory and metamathematics in Lean 4.**
 
-YesMetaZFC develops first-order logic, axiomatic set theory, and metamathematics from scratch in Lean 4, providing self-contained infrastructure across **object-language syntax, Hilbert proof kernels, general model-theoretic semantics, inner models, iterated forcing, large cardinals & determinacy, stationary towers, Woodin's $\mathbb{P}_{\max}$, $\Omega$-logic, and the set-theoretic multiverse**. Spanning **4,000+ Lean 4 modules (~690,000 lines of code)**, the repository relies solely on the `Lean` and `Std` libraries bundled with the toolchain—with **zero external Lake dependencies, zero `sorryAx`, and zero custom axioms**.
+YesMetaZFC develops first-order logic, axiomatic set theory, and metamathematics from scratch in Lean 4, providing self-contained infrastructure across **object-language syntax, Hilbert proof kernels, general model-theoretic semantics, inner models, iterated forcing, large cardinals & determinacy, stationary towers, Woodin's $\mathbb{P}_{\max}$, $\Omega$-logic, and the set-theoretic multiverse**. Spanning **4,000+ Lean 4 modules (~690,000 lines of code)**, the main library relies solely on the `Lean` and `Std` libraries bundled with the toolchain—with **zero external Lake dependencies, zero `sorryAx`, and zero custom axioms**.
 
 > **Semantic & Foundational Conventions**:
 > - **Arbitrary first-order models**: Unless an external well-foundedness hypothesis is explicitly stated in a theorem's signature (such as `WellFounded M.mem` in terminal $\mathbb{P}_{\max}$ external-iterability theorems), model-theoretic results hold for **arbitrary** first-order membership structures satisfying the relevant axioms—models are neither assumed to be externally well-founded in Lean's metatheory nor assumed to have an externally standard $\omega$. Ordinals, finiteness, countability, well-orders, and power sets are interpreted internally within the model.
@@ -128,6 +128,22 @@ See the [$\Omega$-Logic Guide](YesMetaZFC/Model/SetTheory/OmegaLogic/README.md) 
 - **Lightweight derivation tactics** in `YesMetaZFC.Tactic` cover [theorem argument inference](YesMetaZFC/Tactic/Balance.lean) (`balance`), propositional Hilbert derivation (`derive_prop`), free-variable closure verification, theory inclusion, and finite axiom-basis assembly (see [PROVER_SPLIT.md](markdown/PROVER_SPLIT.md)).
 
 ---
+
+## Shallow reflection prototype
+
+**Shallow reflection is a prototype tactic for AI agents working in downstream projects that use YesMetaZFC.** It bridges native Lean proofs into first-order models of set theory. For supported theorems from mathlib or your own project, the tactic infers set and function graph interpretations, parameters and sufficient axioms from the theorem name.
+
+After [adding the optional MathlibBridge package](MathlibBridge/README.md#安装与构建), an agent can obtain an internal inverse graph for a bijection under KP.
+
+```lean
+import YesMetaZFCMathlib
+
+shallowₛ Function.bijective_iff_has_inverse within KP
+#check bijective_iff_has_inverse_model_l
+#check bijective_iff_has_inverse_derives_m
+```
+
+Use `#shallowₛ` to preview the interpretation and `reflectₛ` to solve a local goal in an existing model. Existential conclusions require a proof that the model can supply the witnesses. See the [tactic guide](YesMetaZFC/Tactic/Shallow/README.md) and [executable examples](MathlibBridge/Examples.lean). The main library builds without mathlib.
 
 ## Documentation & Architecture Guide
 

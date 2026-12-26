@@ -4,7 +4,7 @@
 
 **面向现代公理集合论与元数学的形式化研究平台（Lean 4）。**
 
-YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学的形式化理论体系，围绕**对象语言语法、形式推导核、通用模型论语义、内模型与力迫法、大基数与决定性、平稳塔与 $\mathbb{P}_{\max}$、$\Omega$-逻辑与集合论复宇宙**提供完整、自包含的可复用基础设施。全库包含 **4,000+ 个 Lean 4 模块（约 69 万行源码）**，仅依赖工具链自带的 `Lean` 与 `Std` 标准库，**无任何第三方包依赖、零 `sorryAx`、零自定义数学公理**。
+YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学的形式化理论体系，围绕**对象语言语法、形式推导核、通用模型论语义、内模型与力迫法、大基数与决定性、平稳塔与 $\mathbb{P}_{\max}$、$\Omega$-逻辑与集合论复宇宙**提供完整、自包含的可复用基础设施。主库包含 **4,000+ 个 Lean 4 模块（约 69 万行源码）**，仅依赖工具链自带的 `Lean` 与 `Std` 标准库，**无任何第三方包依赖、零 `sorryAx`、零自定义数学公理**。
 
 > **通用语义与公理边界约定**：
 > - **任意模型语义**：除显式标注外部良基前提（如 $\mathbb{P}_{\max}$ 外部可迭代性终端定理中的 `WellFounded M.mem`）外，仓库中的模型语义定理均对**任意**满足相应公理的一阶隶属结构成立——不要求模型的隶属关系在 Lean 元层良基，也不假定模型内部的自然数集 $\omega$ 在外部标准。序数、有限性、可数性、良序与幂集始终在所选模型内部解释。
@@ -129,6 +129,22 @@ YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学�
 - **轻量推导策略**　`YesMetaZFC.Tactic` 提供[定理参数配平](YesMetaZFC/Tactic/Balance.lean)（`balance`）、一阶命题演算 Hilbert 推导（`derive_prop`）、自由变量闭合核验、理论包含与有限公理基装配（原独立搜索证明器拆分说明见 [PROVER_SPLIT.md](markdown/PROVER_SPLIT.md)）。
 
 ---
+
+## 浅反射原型战术
+
+**浅反射专供在下游项目中使用 YesMetaZFC 的 AI agent 桥接 Lean 原生证明。** 对支持的 mathlib 定理或下游自证定理，给出定理名即可推断集合与函数图的读法、参数和所需公理，得到一阶模型中的证明和相应的形式推导。
+
+在下游项目[接入可选的 MathlibBridge 包](MathlibBridge/README.md#安装与构建)后，可以这样取得双射的内部逆图。
+
+```lean
+import YesMetaZFCMathlib
+
+shallowₛ Function.bijective_iff_has_inverse within KP
+#check bijective_iff_has_inverse_model_l
+#check bijective_iff_has_inverse_derives_m
+```
+
+用 `#shallowₛ` 预览解释，用 `reflectₛ` 处理已有模型中的局部目标。原型只在能证明见证可在模型中实现时接受存在结论。详见[浅反射战术区](YesMetaZFC/Tactic/Shallow/README.md)与[可运行示例](MathlibBridge/Examples.lean)。主库仍可独立构建，无需安装 mathlib。
 
 ## 文档与架构导航
 

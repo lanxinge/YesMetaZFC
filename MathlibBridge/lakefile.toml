@@ -1,0 +1,18 @@
+name = "YesMetaZFCMathlib"
+version = "0.1.0"
+defaultTargets = ["YesMetaZFCMathlib"]
+
+[[require]]
+name = "YesMetaZFC"
+path = ".."
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "YesMetaZFCMathlib"
+
+# 本包同时导入主库的普通文件与 mathlib 的 module 文件。
+allowNonModules = true
