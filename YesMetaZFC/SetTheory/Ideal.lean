@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Ideal.Syntax
 import YesMetaZFC.SetTheory.Ideal.Dual
 import YesMetaZFC.SetTheory.Ideal.Club
 import YesMetaZFC.SetTheory.Ideal.ClubIntersection
+import YesMetaZFC.SetTheory.Ideal.ClubElementary
 import YesMetaZFC.SetTheory.Ideal.ClubCardinals
 import YesMetaZFC.SetTheory.Ideal.ClubAgreement
 import YesMetaZFC.SetTheory.Ideal.ClubNondecreasing
@@ -11,6 +12,10 @@ import YesMetaZFC.SetTheory.Ideal.ClubPreimage
 import YesMetaZFC.SetTheory.Ideal.ClubSquareFamily
 import YesMetaZFC.SetTheory.Ideal.ShiftMinimum
 import YesMetaZFC.SetTheory.Ideal.Nonstationary
+import YesMetaZFC.SetTheory.Ideal.StationaryWitness
+import YesMetaZFC.SetTheory.Ideal.StationaryIntersection
+import YesMetaZFC.SetTheory.Ideal.StationaryDerived
+import YesMetaZFC.SetTheory.Ideal.StationaryPartition
 import YesMetaZFC.SetTheory.Ideal.QuotientOrder
 import YesMetaZFC.SetTheory.Ideal.CountableClubTrace
 import YesMetaZFC.SetTheory.Ideal.ProperStationary
