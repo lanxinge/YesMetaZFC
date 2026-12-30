@@ -58,6 +58,31 @@ import YesMetaZFC.SetTheory.InnerModel.Relative.BasisQuery
 import YesMetaZFC.SetTheory.InnerModel.Relative.LarDCExact
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffModelMinimum
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAgreementPreimage
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBlockDegreeLifting
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedCode
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCardinalTrace
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChangeTheory
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinalAgreement
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCountableBound
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCutDegree
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteLetters
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteRecord
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFunctionValues
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGeneratedRigidity
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHereditaryLevel
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateImageNumbering
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInternalCountable
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInternalCover
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLimitModel
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLowValues
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateParameterLeast
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateReflectMap
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSingularLimit
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateStationaryHulls
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSuccessorCollapse
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTopCofinality
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateWitnessReflection
 
 /-! # 内模型技术的共同基础
 

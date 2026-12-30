@@ -1,6 +1,6 @@
 # 弱可顺从的迭代为什么保持最早缺失理论
 
-这是[集合型直接比较](MS_DIRECT_COMPARISON.md)和[首次分歧](MS_FIRST_FORK.md)所用的有限次数计算。比较 [Schlutzenberg，Lemma 2.21](https://arxiv.org/pdf/1412.0085#page=16) 及[另一文的 Definition 3.3、Fact 3.7](https://arxiv.org/pdf/2011.10037#page=22)。下面把原证明中「小理论的像准确」与「像多出条目」两个情形合并。只对实际取用的短扩张子假设弱可顺从性，不假定每个多根系统都具有贴近性。
+本篇核对有限次数下最早缺失理论的保持。比较 [Schlutzenberg，Lemma 2.21](https://arxiv.org/pdf/1412.0085#page=16) 及[另一文的 Definition 3.3、Fact 3.7](https://arxiv.org/pdf/2011.10037#page=22)。下面把原证明中「小理论的像准确」与「像多出条目」两个情形合并。只对实际取用的短扩张子假设弱可顺从性，不假定每个多根系统都具有贴近性。
 
 取 $m$-健全前鼠 $P$，$C=C_0(P)$，$r=\rho_m(P)$。在 $d=\operatorname{crit}E<r$ 作第 $m$ 次超幂，设其良基并按相应前鼠解释，写 $j:C\to U$。用[次数超幂篇](MS_DEGREE_ULTRAPOWER.md)的 $r\Sigma_{m+1}$ 双向初等性、$\rho_m(U)=\sup j[r]$ 和低阶参数像。记
 $$

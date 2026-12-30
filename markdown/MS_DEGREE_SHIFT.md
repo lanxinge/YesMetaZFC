@@ -1,6 +1,6 @@
 # 次数移位如何传递整份理论
 
-[两根复制](MS_TWO_ROOTS.md)中，代表的定义来自前驱，移动支撑的图来自供体。这两张图不必相同。本篇展开 [Schlutzenberg Lemma 2.2(6)](https://arxiv.org/pdf/1506.04116#page=9) 中将一份理论从另一份理论算出的步骤，以及[放大篇式 (1.1)](MS_ENLARGEMENT.md)中作用域缩小的情况。对照 Zeman *Inner Models and Large Cardinals* §3.5，书页 94–95。第三型的原始自然长度另用[界点计算](MS_TYPE3_SHIFT.md)。
+两根复制中，代表的定义来自前驱，移动支撑的图来自供体。这两张图不必相同。本篇展开 [Schlutzenberg Lemma 2.2(6)](https://arxiv.org/pdf/1506.04116#page=9) 中将一份理论从另一份理论算出的步骤，以及放大篇式 (1.1)中作用域缩小的情况。对照 Zeman *Inner Models and Large Cardinals* §3.5，书页 94–95。第三型的原始自然长度另用界点计算。
 
 ## 1　先定义关系码上的图
 
@@ -74,4 +74,6 @@ $$
 
 若下一次只要求 $m<n$，则 $S$ 对 $r\Sigma_{m+1}$ 双向初等，故保持 $T_m$ 的真例。也可以在起点直接用 $\pi$ 与 $\pi(t_\eta(p))$ 读这些测试。若真正截到一个带行的内部段，要先确认该段及其谓词在像中的位置，再相对化，不能仅把标号 $n$ 换为 $m$。特别是第三型越过压扁域时，供体的支撑移动用 $\widehat\pi$。
 
-本篇只负责给定实际作用段、选定次数和 (1) 后的移位。跨根时由[两根篇 §§2–3](MS_TWO_ROOTS.md)核对 (1) 及交换界，极限用[无下降尾段](MS_DEGREE_LIMIT.md)，缺失顶行时先按[放大篇](MS_ENLARGEMENT.md)换根。
+本篇只负责给定实际作用段、选定次数和 (1) 后的移位。跨根时由两根篇 §§2–3核对 (1) 及交换界，极限用[无下降尾段](MS_DEGREE_LIMIT.md)，缺失顶行时先按放大篇换根。
+
+[归档中的对应篇目](MAD_INNER_MODELS.md#覆盖探索归档)　`MS_TWO_ROOTS.md` 对应「两根复制」、「两根篇 §§2–3」。`MS_ENLARGEMENT.md` 对应「放大篇式 (1.1)」、「放大篇」。`MS_TYPE3_SHIFT.md` 对应「界点计算」。

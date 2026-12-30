@@ -127,11 +127,11 @@ $$
 
 ## 6　移植选择
 
-若目标是原稿引理 9.3，就要[宽度一的方阵](MS_SQUARE.md)。若目标是推论 1.5 的无 Woodin 分支，纸面上可以只作 §3 的单列命中。给定较强输入，[基本截面计数](MS_TRACE_LISTS.md)后用 §4.2 就能接入。另一方面，若后续直接从前鼠给出了较早的可数表，定理 3.1 不再要求保存生成这些表的结构或整条相容序列。这里只比较逻辑上充分的输入，没有给出它们之间严格的独立性分离。
+若目标是原稿引理 9.3，就要宽度一的方阵。若目标是推论 1.5 的无 Woodin 分支，纸面上可以只作 §3 的单列命中。给定较强输入，基本截面计数后用 §4.2 就能接入。另一方面，若后续直接从前鼠给出了较早的可数表，定理 3.1 不再要求保存生成这些表的结构或整条相容序列。这里只比较逻辑上充分的输入，没有给出它们之间严格的独立性分离。
 
 ## 7　保留编号时，只需共尾多个可读取的截面
 
-下面的版本适用于**任意** $\lambda>\omega_1$，专供[只用孤立指标的提升](MS_DEADLINE.md)。设 $\lambda$ 已有含右端点的排程，且有 $H_{\omega_1}(\lambda)$。令 $\theta=\lambda^+$，$D\subseteq\theta$ 为 club。每个 $\xi<\theta$ 给一族 $\mathcal B_\xi$，至多 $\lambda$ 项，成员是 $\xi$ 的子集。只要求对每个 $\alpha\in\operatorname{acc}(D)$ 且 $\operatorname{cf}\alpha=\omega_1$，有无界集 $A\subseteq\alpha$，满足
+下面的版本适用于**任意** $\lambda>\omega_1$，专供只用孤立指标的提升。设 $\lambda$ 已有含右端点的排程，且有 $H_{\omega_1}(\lambda)$。令 $\theta=\lambda^+$，$D\subseteq\theta$ 为 club。每个 $\xi<\theta$ 给一族 $\mathcal B_\xi$，至多 $\lambda$ 项，成员是 $\xi$ 的子集。只要求对每个 $\alpha\in\operatorname{acc}(D)$ 且 $\operatorname{cf}\alpha=\omega_1$，有无界集 $A\subseteq\alpha$，满足
 $$
  \operatorname{otp} A\le\lambda,\qquad
  \{\xi<\alpha:A\cap\xi\in\mathcal B_\xi\}\text{ 在 }\alpha\text{ 中无界}.
@@ -160,7 +160,7 @@ $$
 
 ## 8　把截面出现的时间当作新序数
 
-[首次坍缩的应用](MS_APPROACHABILITY.md)给出的是晚些才出现的截面。这里证明，在 §7 允许重选无界集的意义下，两种输入等价。变换对同一行中每张表只输出一张表。
+首次坍缩的应用给出的是晚些才出现的截面。这里证明，在 §7 允许重选无界集的意义下，两种输入等价。变换对同一行中每张表只输出一张表。
 
 **引理 8.1。** 沿用 §7 的 $\lambda,\theta,D$。给定 $\mathcal L_t\subseteq\mathcal P(t)$，$|\mathcal L_t|\le\lambda$。对每个所需的 $\alpha$，设有 $A\subseteq\alpha$ 无界，$\operatorname{otp} A\le\lambda$，并且对每个 $u\in A$，存在 $t<\alpha$ 和 $B\in\mathcal L_t$ 使
 $$
@@ -189,3 +189,5 @@ $$
 即使 $B$ 在 $u$ 后立刻偏离 $A$，或者很多点在同一站第一次出现，这个等式仍成立。反过来，在 (7.1) 中对 $u$ 取一个严格较大的可读截点，其表就是 (8.1) 的见证。$\square$
 
 **范围。** 这一步保持序型上界和宽度。$A'$ 不要求闭，(8.2) 也不宣称在每个积点读出相容的 club。若完整的行列在一个算对 $\theta$ 的内模型里，首次出现只检查同一批较早行和相同的有界等式，因此这次重编号可以在上推前完成。
+
+[归档中的对应篇目](MAD_INNER_MODELS.md#覆盖探索归档)　`MS_SQUARE.md` 对应「宽度一的方阵」。`MS_TRACE_LISTS.md` 对应「基本截面计数」。`MS_DEADLINE.md` 对应「只用孤立指标的提升」。`MS_APPROACHABILITY.md` 对应「首次坍缩的应用」。

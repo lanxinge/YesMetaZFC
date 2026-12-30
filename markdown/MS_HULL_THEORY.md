@@ -1,6 +1,6 @@
 # 把有限次数的壳坍下来，如何认回投射和参数
 
-[集合型的还原](MS_SET_PULLBACK.md)要从一个共尾壳中恢复次数，坚实性论证还要在一个已经给定的壳坍塌中读完整理论。两处都要避免先假定「壳内算出的理论就是外面理论的原像」。下面先把投射当作**外部截点**，最后再用定义认回。可对照 Zeman *Inner Models and Large Cardinals* §§1.3、1.5 的向下延拓和 [Schlutzenberg–Trang Lemmas 2.36–37](https://arxiv.org/pdf/1604.00083#page=23)。这里用普通 MS 前鼠的纯理论。
+集合型的还原要从一个共尾壳中恢复次数，坚实性论证还要在一个已经给定的壳坍塌中读完整理论。两处都要避免先假定「壳内算出的理论就是外面理论的原像」。下面先把投射当作**外部截点**，最后再用定义认回。可对照 Zeman *Inner Models and Large Cardinals* §§1.3、1.5 的向下延拓和 [Schlutzenberg–Trang Lemmas 2.36–37](https://arxiv.org/pdf/1604.00083#page=23)。这里用普通 MS 前鼠的纯理论。
 
 ## 1　各截点和有界式
 
@@ -57,7 +57,7 @@ $$
 
 ## 4　标准参数何时能读回
 
-在[共尾以后的应用](MS_SET_PULLBACK.md)中，$Y\cap C\subseteq H$。每个 $1\le i\le n$ 的标准参数及每个高位 $\xi\in p_i^P$ 的完整见证理论
+在共尾以后的应用中，$Y\cap C\subseteq H$。每个 $1\le i\le n$ 的标准参数及每个高位 $\xi\in p_i^P$ 的完整见证理论
 $$
  t_\xi=\operatorname{Th}_{r\Sigma_i}^P
  \bigl(\xi\cup\{\vec p_{i-1},p_i^P\setminus(\xi+1)\}\bigr)
@@ -70,4 +70,6 @@ $$
 
 ## 5　结构身份与应用范围
 
-由 §1 的一级见证封闭，坍塌的被动层按拉回序列仍是 Jensen 层。可比较仓库[带谓词的一级壳坍塌](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateSigmaCondensation.lean)。这只给出底层。要断言 $B=C_0(Q^*)$ 来自真正的 MS 前鼠，仍需相应的前鼠壳定理，包括初段条件、活动语言及必要的第三型还原。以上运算没有预先使用这一身份。它们把[还原篇 §3](MS_SET_PULLBACK.md)需要的低阶真值、投射与参数计算从结构身份中分开。
+由 §1 的一级见证封闭，坍塌的被动层按拉回序列仍是 Jensen 层。可比较仓库[带谓词的一级壳坍塌](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateSigmaCondensation.lean)。这只给出底层。要断言 $B=C_0(Q^*)$ 来自真正的 MS 前鼠，仍需相应的前鼠壳定理，包括初段条件、活动语言及必要的第三型还原。以上运算没有预先使用这一身份。它们把还原篇 §3需要的低阶真值、投射与参数计算从结构身份中分开。
+
+[归档中的对应篇目](MAD_INNER_MODELS.md#覆盖探索归档)　`MS_SET_PULLBACK.md` 对应「集合型的还原」、「共尾以后的应用」、「还原篇 §3」。
