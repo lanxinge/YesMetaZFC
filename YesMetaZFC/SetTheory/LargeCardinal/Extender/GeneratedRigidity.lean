@@ -60,12 +60,14 @@ theoremₛ Eg_hull_d.rigidity_l (hull : Eg_hull_d ω X j d χ U)
   haveₛ⟨y,_,xy⟩ := left.inject.1.2.2 _ xu
   exact ⟨y,xy,val.factor_agree_l Z hw tu map hull.closed left right agree nw inj.1 xy low⟩
 
-theoremₛ Eg_hull_d.generators_agree_l (hull)
+include cl in
+/-- 先在序数坐标上比较两张图。这一步只用到生成元的定义，
+即使目标并非普通有限支撑的壳也成立。 -/
+theoremₛ eg_coordinates_agree_l
     (oc : M.IsOrdinal χ) (sub : M.MemberSubset d X)
     (low : ∀ ⦃i z⦄, M.mem i χ → Eg_generator_d ω X j d i → Rd_entry_d i z f → Rd_entry_d i z g) :
-    f = g := by
+    ∀ ⦃i z⦄, M.mem i χ → Rd_entry_d i z f → Rd_entry_d i z g := by
   obtainₛ D,cut := ⟪i ∈ χ | ∃ z ∈ Y, rd_entry0_sat_l(i,z,f) ∧ ¬ rd_entry0_sat_l(i,z,g)⟫
-  apply hull.rigidity_l Z hw tu map left right agree
   intro i z ic iz
   apply Classical.byContradiction
   intro no
@@ -77,9 +79,16 @@ theoremₛ Eg_hull_d.generators_agree_l (hull)
   rintro ⟨n,nw,a,inj,h,hx,⟨B,space,fn⟩,val⟩
   have eval : Eg_at_d X j d n a u := ⟨h,hx,⟨B,space,fn.mono_target_l sub⟩,val⟩
   apply bad
-  apply eval.factor_agree_l Z hw tu map hull.closed left right agree nw inj.1 uv
+  apply eval.factor_agree_l Z hw tu map cl left right agree nw inj.1 uv
   intro r y ru ry
   exact Classical.byContradiction fun miss => min r ((cut r).mpr
     ⟨oc.transitive _ uc _ ru,y,left.inject.1.output_mem_of_pairMember ry,ry,miss⟩) ru
+
+theoremₛ Eg_hull_d.generators_agree_l (hull)
+    (oc : M.IsOrdinal χ) (sub : M.MemberSubset d X)
+    (low : ∀ ⦃i z⦄, M.mem i χ → Eg_generator_d ω X j d i → Rd_entry_d i z f → Rd_entry_d i z g) :
+    f = g := by
+  exact hull.rigidity_l Z hw tu map left right agree
+    (eg_coordinates_agree_l Z hw tu map hull.closed left right agree oc sub low)
 
 end YesMetaZFC.SetTheory.LargeCardinal

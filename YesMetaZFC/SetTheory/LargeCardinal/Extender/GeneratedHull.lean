@@ -115,17 +115,25 @@ theoremₛ eg_hull_l (ty : M.TransitiveSet Y) (cd) :
   exact fun _ x y z xb yb zb w op => (read w).mpr
     (((read x).mp xb).rud_l Z hw src emb crit cd ((read y).mp yb) ((read z).mp zb) op)
 
-/-- 壳中已有每个坐标时，有限列的组合和代表函数的求值也在壳中。 -/
-theoremₛ Eg_hull_d.apply_l (h : Eg_hull_d ω X j d χ B)
-    (nw : M.mem n ω) (seed : Fn0_d n B q) (rep : Eg_at_d X j d n q y) : M.mem y B := by
-  haveₛ⟨D,D',_,sp,dd,_⟩ := src.spaces_l Z hw emb crit.image nw
+omit crit in
+/-- 对基本运算封闭且含常值像的集合，只要含求值所用的各个坐标，
+也含该值。不要求这个集合本身是一个支撑壳。 -/
+theoremₛ Eg_at_d.rud_mem_l (image : Rd_entry_d d d' j)
+    (cl : Rd_closed_d H) (im : ∀ x y, Rd_entry_d x y j → M.mem y H)
+    (nw : M.mem n ω) (seed : Fn0_d n H q) (rep : Eg_at_d X j d n q y) : M.mem y H := by
+  haveₛ⟨D,D',_,sp,dd,_⟩ := src.spaces_l Z hw emb image nw
   haveₛ⟨f,fx,fun',f',ff,qy⟩ := rep
   haveₛ⟨P,px,ran⟩ := src.closed.exists_l k .range fx fx fx
   haveₛ⟨P',_,pp⟩ := emb.inject.1.2.2 P px
   have orig := (fun'.at_l Z.1 sp).retarget_l (C := P) fun x z xz => (ran z).mpr ⟨x,xz⟩
   have dst : Fn0_d D' P' f' := by
     transferₛ from orig via emb.delta using [dd,pp,ff,fn0_delta_l] reading fn0_sat_l
-  have qb := rd_finite_seq_mem_l Z hw h.closed (h.image _ _ crit.image) nw (fn0_function_l k seed)
-  exact h.closed.value_l k (h.image _ _ ff) qb (fn0_function_l k dst).1 qy
+  have qb := rd_finite_seq_mem_l Z hw cl (im _ _ image) nw (fn0_function_l k seed)
+  exact cl.value_l k (im _ _ ff) qb (fn0_function_l k dst).1 qy
+
+/-- 壳中已有每个坐标时，有限列的组合和代表函数的求值也在壳中。 -/
+theoremₛ Eg_hull_d.apply_l (h : Eg_hull_d ω X j d χ B)
+    (nw : M.mem n ω) (seed : Fn0_d n B q) (rep : Eg_at_d X j d n q y) : M.mem y B :=
+  rep.rud_mem_l Z hw src emb crit.image h.closed h.image nw seed
 
 end YesMetaZFC.SetTheory.LargeCardinal

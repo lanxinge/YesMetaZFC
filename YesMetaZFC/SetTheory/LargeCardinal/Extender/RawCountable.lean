@@ -77,10 +77,10 @@ theoremₛ Er_count_repr_d.unique_l {N T Y S k r v E E' A H}
 end Unique
 end YesMetaZFC.SetTheory.LargeCardinal
 
-/-! ## 可数原关系模型的实际扩展器极限仍可数
+/-! ## 原关系模型的实际扩张子极限保持无限基数界
 
-全部支撑及三个原对象组成可数乘积。分离出合法代表码后，唯一像关系
-形成一个满射到原直接极限的集合函数；取最小自然数编号给出计数界。
+全部支撑及三个原对象组成有限次积。分离出合法代表码后，唯一像关系
+形成一个满射到原直接极限的集合函数；取最小序数编号给出计数界。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
@@ -88,25 +88,26 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
-    (hω : M.IsOmega ω) (cn : M.CardinalLessOrEqual I N ω) (cy : M.CardinalLessOrEqual I Y ω)
-    (cl : M.CardinalLessOrEqual I L ω) (fk : M.IsSetFunctionFromTo I k Γ Y)
+theoremₛ er_size_l {ω μ L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
+    (hω : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ) (cn : M.CardinalLessOrEqual I N μ) (cy : M.CardinalLessOrEqual I Y μ)
+    (cl : M.CardinalLessOrEqual I L μ) (fk : M.IsSetFunctionFromTo I k Γ Y)
     (down : ∀ d x, M.mem d Γ → M.mem x N → Rd_entry_d x d T → M.mem x Γ)
     (h : Er_graph_d I ω L N T κ ℓ F z Y S k J O Z A p V W)
-    (limit : Di_limit_d A p V W r H R) : M.CardinalLessOrEqual I H ω := by
-  have small {B D} (sub : M.MemberSubset B D) (cd : M.CardinalLessOrEqual I D ω) :
-      M.CardinalLessOrEqual I B ω := by
+    (limit : Di_limit_d A p V W r H R) : M.CardinalLessOrEqual I H μ := by
+  have small {B D} (sub : M.MemberSubset B D) (cd : M.CardinalLessOrEqual I D μ) :
+      M.CardinalLessOrEqual I B μ := by
     obtainₛ f, hf := ⟪B ↪ D⟫ using I
     balance [ZF.exists_compositionInjection] via [cd]
-  haveₛ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
-  have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
+  haveₛ⟨P,ps⟩ := ZF.fseq_space_exists_l I hZF hω L
+  have cp := ZF.fseq_bound_l I hZF hω inf cl ps
+  have cj : M.CardinalLessOrEqual I J μ := small (fun a ha => by
     haveₛ⟨n, hn, fa, _⟩ := (h.indices a).mp ha
     exact (ps a).mpr ⟨n, hn, by balance [fn0_function_l]⟩) cp
   obtainₛ H₂, prod₂ := ⟪N × Y⟫ using I
   obtainₛ H₁, prod₁ := ⟪N × H₂⟫ using I
   obtainₛ H₀, prod₀ := ⟪J × H₁⟫ using I
-  haveₛ ch := ZF.countable_product_l via
-    [ZF.countable_product_l I hZF hω cn (ZF.countable_product_l I hZF hω cn cy prod₂) prod₁]
+  have ch := ZF.infinite_product_l I hZF hω inf cj
+    (ZF.infinite_product_l I hZF hω inf cn (ZF.infinite_product_l I hZF hω inf cn cy prod₂) prod₁) prod₀
   let I₀ := I
   obtainₛ B, legal := ⟪v ∈ H₀ | ∃ E, Er_count_repr_d(N, T, Y, S, k, r, v, E)⟫
   have bound {v E} (he : Er_count_repr_d I N T Y S k r v E) : M.mem E H := by
@@ -143,14 +144,23 @@ theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
       ⟨d, hd, e, (prod₂ e).mpr ⟨u, hu, b, fb.mem_l I, pe⟩, p₁⟩, pv⟩
     have hv := (legal v).mpr ⟨hvH, E, actual⟩
     exact ⟨v, hv, (fs v E).mpr ⟨hv, actual⟩⟩
-  exact ZF.ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
+  exact ZF.ordinal_image_bound_l I hZF inf.1.1
     (small (fun v hv => ((legal v).mp hv).1) ch) ff onto
 
+theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
+    (hω : M.IsOmega ω) (cn : M.CardinalLessOrEqual I N ω) (cy : M.CardinalLessOrEqual I Y ω)
+    (cl : M.CardinalLessOrEqual I L ω) (fk : M.IsSetFunctionFromTo I k Γ Y)
+    (down : ∀ d x, M.mem d Γ → M.mem x N → Rd_entry_d x d T → M.mem x Γ)
+    (h : Er_graph_d I ω L N T κ ℓ F z Y S k J O Z A p V W)
+    (limit : Di_limit_d A p V W r H R) : M.CardinalLessOrEqual I H ω := by
+  exact er_size_l hZF hω ⟨ZF.omega_cardinal_l I hZF hω,ZF.exists_inclusionInjection hZF I (fun _ u => u)⟩
+    cn cy cl fk down h limit
+
 /-- 活动边的支撑取所属载体中的真实对象码，计数只依赖两侧载体的计数。 -/
-theoremₛ It_active_d.countable_l {ω c X R d Y S b j p H U}
-    (hω) (cn : M.CardinalLessOrEqual I X ω) (cy)
+theoremₛ It_active_d.size_l {ω μ c X R d Y S b j p H U}
+    (hω) (inf : M.IsInfiniteCardinal I ω μ) (cn : M.CardinalLessOrEqual I X μ) (cy : slotTypeₛ(cy from er_size_l))
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (target : Smdl_d I b H U)
-    (edge : It_active_d hZF ω c d b j p) : M.CardinalLessOrEqual I H ω := by
+    (edge : It_active_d hZF ω c d b j p) : M.CardinalLessOrEqual I H μ := by
   haveₛ⟨κ, ℓ, F, X', R', Y', S', _, mx', my', w, z, Γ, k, L, J, O, Z, A, q, V, W, r, H', U',
     _, _, agree, length, graph, _, limit, target', _, _⟩ := edge
   haveₛ⟨ex, er⟩ := smdl_unique_l I mx' mx
@@ -161,7 +171,14 @@ theoremₛ It_active_d.countable_l {ω c X R d Y S b j p H U}
   subst H' U'
   obtainₛ i, fi := ⟪L ↪ X⟫ using I via (fun x hx => ((length x).mp hx).1)
   haveₛ⟨s, fs⟩ := cn
-  exact er_countable_l hZF hω ⟨s, fs⟩ cy (ZF.exists_compositionInjection hZF I fi fs)
+  exact er_size_l hZF hω inf ⟨s, fs⟩ cy (ZF.exists_compositionInjection hZF I fi fs)
     agree.injection.1 agree.downward graph limit
+
+theoremₛ It_active_d.countable_l {ω c X R d Y S b j p H U}
+    (hω) (cn : M.CardinalLessOrEqual I X ω) (cy : slotTypeₛ(cy from er_countable_l))
+    (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (target : Smdl_d I b H U)
+    (edge : It_active_d hZF ω c d b j p) : M.CardinalLessOrEqual I H ω := by
+  exact edge.size_l hZF hω ⟨ZF.omega_cardinal_l I hZF hω,ZF.exists_inclusionInjection hZF I (fun _ u => u)⟩
+    cn cy mx my target
 
 end YesMetaZFC.SetTheory.LargeCardinal

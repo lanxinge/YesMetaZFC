@@ -40,26 +40,33 @@ structure Eg_support_d (ω X j d L χ : M.Domain) : Prop where
   critical : M.mem d χ
   read : ∀ x, M.mem x χ ↔ ∃ γ, M.mem γ L ∧ Eg_generator_d ω X j d γ ∧ (M.mem x γ ∨ x = γ)
 
-theoremₛ Eg_edge_d.support_l (hw) (edge : Eg_edge_d k ω X Y j d L F) :
-    ∃ χ, Eg_support_d ω X j d L χ ∧ Eg_hull_d ω X j d χ Y := by
+/-- 正次数图的目标未必由普通函数生成，生成元的向下闭包仍包含临界点。 -/
+theoremₛ Wd_crit_d.support_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (cl : Rd_closed_d X)
+    (map : Ra_delta_map_d k X Y j) (crit : Wd_crit_d I X j d b) (ol : M.IsOrdinal L)
+    (dl : M.mem d L) : ∃ χ, Eg_support_d ω X j d L χ := by
   letₛ χ := ⟪x ∈ L | ∃ γ ∈ L, Eg_generator_d(ω,X,j,d,γ) ∧ (x ∈ γ ∨ x = γ)⟫ with cut
   have sub : M.MemberSubset χ L := fun _ e => ((cut _).mp e).1
   have read x : M.mem x χ ↔ ∃ γ, M.mem γ L ∧ Eg_generator_d ω X j d γ ∧ (M.mem x γ ∨ x = γ) := by
     refine (cut x).trans (and_iff_right_of_imp ?_)
     rintro ⟨γ,gl,_,xg | rfl⟩
-    · exact edge.length.transitive _ gl _ xg
+    · exact ol.transitive _ gl _ xg
     · exact gl
   have high x (xl : M.mem x L) (gen : Eg_generator_d ω X j d x) :=
     (read x).mpr ⟨x,xl,gen,.inr rfl⟩
-  haveₛ⟨_,crit,_⟩ := edge.critical
-  have dc := high d edge.above (crit.generator_l Z hw edge.src.transitive edge.src.closed edge.map)
-  refine ⟨χ,⟨edge.length.of_transitive_subset sub ?_,sub,dc,read⟩,edge.reduce_l Z hw sub high⟩
+  have dc := high d dl (crit.generator_l Z hw tx cl map)
+  refine ⟨χ,⟨ol.of_transitive_subset sub ?_,sub,dc,read⟩⟩
   intro x xc y yx
   haveₛ⟨γ,gl,gen,le⟩ := (read x).mp xc
   refine (read y).mpr ⟨γ,gl,gen,.inl ?_⟩
   rcases le with xg | rfl
-  · exact (edge.length.mem gl).transitive _ xg _ yx
+  · exact (ol.mem gl).transitive _ xg _ yx
   · exact yx
+
+theoremₛ Eg_edge_d.support_l (hw) (edge : Eg_edge_d k ω X Y j d L F) :
+    ∃ χ, Eg_support_d ω X j d L χ ∧ Eg_hull_d ω X j d χ Y := by
+  haveₛ⟨_,crit,_⟩ := edge.critical
+  haveₛ⟨χ,supp⟩ := crit.support_l Z hw edge.src.transitive edge.src.closed edge.map edge.length edge.above
+  exact ⟨χ,supp,edge.reduce_l Z hw supp.sub fun x xl gen => (supp.read x).mpr ⟨x,xl,gen,.inr rfl⟩⟩
 
 /-- 有限支撑表示给出反向界。任何能生成整个目标的序数段都包含 χ。 -/
 theoremₛ Eg_support_d.least_l (hw) (edge) (supp : Eg_support_d ω X j d L χ)

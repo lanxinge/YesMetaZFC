@@ -24,18 +24,33 @@ section
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ It_system_d.elementary_l {ω α T Q G B L A p H R}
-    (hω : M.IsOmega ω) (h : It_diagram_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
+/-- 在分支上读直极限的最少列信息。节点未必来自同一个根，
+只要求存在的树边有唯一的初等图。 -/
+structure It_columns_d (J : kpair_convention_l.Interpretation M) (ω α T Q G : M.Domain) : Prop where
+  family : ∃ D, Fn0_d α D Q
+  models : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d J c X R
+  maps : ∀ i j, Rd_entry_d i j T → ∃ f, It_map_d G i j f
+  unique : ∀ ⦃i j f g⦄, It_map_d G i j f → It_map_d G i j g → f = g
+  elementary : ∀ i j f c X R d Y S, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
+    Smdl_d J c X R → Smdl_d J d Y S → Smap_d J ω c d X Y f
+
+theoremₛ It_diagram_d.columns_l {ω α T Q G} (h : It_diagram_d I ω α T Q G) :
+    It_columns_d I ω α T Q G :=
+  ⟨h.family_l hZF,fun _ hi => h.model_l hZF hi,fun _ _ p => h.map_l hZF p,
+    fun {_ _ _ _} a b => h.map_unique_l hZF a b,h.elementary⟩
+
+theoremₛ It_system_d.column_elementary_l {ω α T Q G B L A p H R}
+    (hω : M.IsOmega ω) (columns : It_columns_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
     (inside : M.MemberSubset B α)
     (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) :
     Di_elementary_d I ω L A p H R := by
-  haveₛ⟨D, hq⟩ := h.family_l hZF
+  haveₛ⟨D, hq⟩ := columns.family
   intro i j c X S d Y V si sj hij
   haveₛ⟨hi, hj, hij⟩ := (ls i j).mp hij
-  haveₛ⟨c₀, X₀, S₀, hc, mx⟩ := h.model_l hZF (inside i hi)
-  haveₛ⟨d₀, Y₀, V₀, hd, my⟩ := h.model_l hZF (inside j hj)
-  obtainₛ f from h.map_l hZF hij
-  haveₛ elem := h.elementary via []
+  haveₛ⟨c₀, X₀, S₀, hc, mx⟩ := columns.models _ (inside i hi)
+  haveₛ⟨d₀, Y₀, V₀, hd, my⟩ := columns.models _ (inside j hj)
+  obtainₛ f from columns.maps _ _ hij
+  haveₛ elem := columns.elementary via []
   haveₛ⟨e, _, he, _, es, _⟩ := it_tag_iso_l hZF hω s.tags hq si hc mx
   haveₛ⟨_, u, _, hu, _, us⟩ := it_tag_iso_l hZF hω s.tags hq sj hd my
   haveₛ⟨v, hv, vs⟩ := smap_comp_l I hZF he elem
@@ -52,16 +67,24 @@ theoremₛ It_system_d.elementary_l {ω α T Q G B L A p H R}
     haveₛ⟨x, hp, _⟩ := s.tags.label_l (((si.2.1 a).mp ha).2)
     haveₛ⟨y, hq', _⟩ := s.tags.label_l (((sj.2.1 b).mp hb).2)
     haveₛ⟨g, hg, hxy⟩ := ((s.arrows a b i j x y hp hq').mp hab).2.2
-    chaseₛ
+    obtain rfl := columns.unique hf hg
+    balance via []
 
-theoremₛ it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S}
-    (hω h s)
+theoremₛ It_system_d.elementary_l {ω α T Q G B L A p H R}
+    (hω : M.IsOmega ω) (h : It_diagram_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
+    (inside : M.MemberSubset B α)
+    (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) :
+    Di_elementary_d I ω L A p H R :=
+  It_system_d.column_elementary_l hZF hω (h.columns_l hZF) s inside ls
+
+theoremₛ it_column_stage_l {ω α T Q G B L A p H R q c C V i d X S}
+    (hω : M.IsOmega ω) (columns : It_columns_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
     (elementary : Di_elementary_d I ω L A p H R)
     (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V)
     (hi : M.mem i B) (hd : Rd_entry_d i d Q) (mx : Smdl_d I d X S) :
     ∃ j, Smap_d I ω d c X C j ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ a, KPair_d M a i x ∧ Rd_entry_d a y q := by
-  haveₛ⟨D, hq⟩ := h.family_l hZF
+  haveₛ⟨D, hq⟩ := columns.family
   obtainₛ x from mx.2.1
   haveₛ⟨a, hp⟩ := (I).total i x
   have ha := (s.tags.nodes a).mpr ⟨i, x, hi, hp, d, X, S, hd, mx.1, hx⟩
@@ -76,6 +99,15 @@ theoremₛ it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S}
   have ha := (s.tags.nodes a).mpr ⟨i, x, hi, hp, d, X, S, hd, mx.1, hx⟩
   have haY := (stage.2.1 a).mpr ⟨ha, (s.tags.index a i x hp).mpr ha⟩
   balance via []
+
+theoremₛ it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S}
+    (hω : M.IsOmega ω) (h : It_diagram_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
+    (elementary : Di_elementary_d I ω L A p H R)
+    (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V)
+    (hi : M.mem i B) (hd : Rd_entry_d i d Q) (mx : Smdl_d I d X S) :
+    ∃ j, Smap_d I ω d c X C j ∧
+      ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ a, KPair_d M a i x ∧ Rd_entry_d a y q :=
+  it_column_stage_l hZF hω (h.columns_l hZF) s elementary limit model hi hd mx
 
 /-- 非空树枝的原始极限总能实际构造；其良基性留给独立的数学判据证明。 -/
 theoremₛ it_branch_data_l {ω α T Q G B} (hω h) (b : It_branch_d α T B) (ne : ∃ i, M.mem i B) :
@@ -142,15 +174,15 @@ theoremₛ It_cone_d.owner_mem_l
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ it_project_elementary_l {ω α T Q G B L A p H R q c C V d N e r i b X S}
-    (hω : M.IsOmega ω) (h : It_diagram_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
+theoremₛ it_column_project_l {ω α T Q G B L A p H R q c C V d N e r i b X S}
+    (hω : M.IsOmega ω) (columns : It_columns_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
     (elementary : Di_elementary_d I ω L A p H R) (limit : Di_limit_d A p H R q C V)
     (model : Smdl_d I c C V) (he : Smap_d I ω c d C N e)
     (rs : ∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ z, Rd_entry_d a z q ∧ Rd_entry_d z y e)
     (hi : M.mem i B) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) :
     ∃ f, Smap_d I ω b d X N f ∧ It_project_d r i f := by
-  haveₛ⟨D, hq⟩ := h.family_l hZF
-  haveₛ⟨j, hj, js⟩ := it_stage_limit_l via []
+  haveₛ⟨D, hq⟩ := columns.family
+  haveₛ⟨j, hj, js⟩ := it_column_stage_l via []
   haveₛ⟨f, hf, fs⟩ := smap_comp_l I hZF hj he
   refine ⟨f, hf, hf.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
   · intro hxy
@@ -161,6 +193,15 @@ theoremₛ it_project_elementary_l {ω α T Q G B L A p H R q c C V d N e r i b 
     haveₛ⟨ha, z, haz, hzy⟩ := (rs a y).mp hay
     have hx := (ep_at_read_l hq hb mx.1).mp (s.tags.at_l ha hp)
     balance via []
+
+theoremₛ it_project_elementary_l {ω α T Q G B L A p H R q c C V d N e r i b X S}
+    (hω : M.IsOmega ω) (h : It_diagram_d I ω α T Q G) (s : It_system_d B L Q G A p H R)
+    (elementary : Di_elementary_d I ω L A p H R) (limit : Di_limit_d A p H R q C V)
+    (model : Smdl_d I c C V) (he : Smap_d I ω c d C N e)
+    (rs : ∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ z, Rd_entry_d a z q ∧ Rd_entry_d z y e)
+    (hi : M.mem i B) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) :
+    ∃ f, Smap_d I ω b d X N f ∧ It_project_d r i f :=
+  it_column_project_l hZF hω (h.columns_l hZF) s elementary limit model he rs hi hb mx
 
 end
 
@@ -353,8 +394,8 @@ section
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e}
-    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
+theoremₛ it_column_cone_l {ω α T Q G B L A p H R q c C V d N W e}
+    (hω : M.IsOmega ω) (columns : It_columns_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
     (s : It_system_d B L Q G A p H R) (elementary : Di_elementary_d I ω L A p H R)
     (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V) (target : Smdl_d I d N W)
     (he : Smap_d I ω c d C N e) (onto : ∀ y, M.mem y N → ∃ z, M.mem z C ∧ Rd_entry_d z y e) :
@@ -363,20 +404,20 @@ theoremₛ it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e}
       ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f := by
   letₛ r := ⟪e ∘ q⟫ using I via (fn0_function_l (ZF.modelsKP hZF) limit.projection), he.1.1 with hr, rs
   have leg i (hi : M.mem i B) : ∃ f, It_project_d r i f := by
-    haveₛ⟨b, X, S, hb, mx⟩ := h.model_l hZF (inside i hi)
-    balance via [(fillₛ it_project_elementary_l via [])]
+    haveₛ⟨b, X, S, hb, mx⟩ := columns.models _ (inside i hi)
+    balance via [(fillₛ it_column_project_l via [])]
   haveₛ⟨P, pf, pd, ps⟩ := it_projects_l hZF leg
   have typed i f b X S (hf : Rd_entry_d i f P) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) :
       Smap_d I ω b d X N f := by
-    haveₛ⟨j, hj, js⟩ := it_project_elementary_l via [((ps i f).mp hf).1]
+    haveₛ⟨j, hj, js⟩ := it_column_project_l via [((ps i f).mp hf).1]
     exact js.unique_l hZF.1 ((ps i f).mp hf).2 ▸ hj
   have commute i j f u v (hf : It_map_d G i j f) (hu : Rd_entry_d i u P) (hv : Rd_entry_d j v P)
       x y z (hxy : Rd_entry_d x y f) (hyz : Rd_entry_d y z v) : Rd_entry_d x z u := by
     haveₛ⟨b, hb, hbr⟩ := (((ps j v).mp hv).2.2 y z).mp hyz
     haveₛ⟨hbA, t, hbt, htz⟩ := (rs b z).mp hbr
-    haveₛ⟨c₀, X, S, hc, mx⟩ := h.model_l hZF (inside i ((ps i u).mp hu).1)
-    haveₛ⟨d₀, Y, W₀, hd, my⟩ := h.model_l hZF (inside j ((ps j v).mp hv).1)
-    haveₛ ff := h.elementary via []
+    haveₛ⟨c₀, X, S, hc, mx⟩ := columns.models _ (inside i ((ps i u).mp hu).1)
+    haveₛ⟨d₀, Y, W₀, hd, my⟩ := columns.models _ (inside j ((ps j v).mp hv).1)
+    haveₛ ff := columns.elementary via []
     obtainₛ a from (I).total i x
     have haA := (s.tags.nodes a).mpr ⟨i, x, ((ps i u).mp hu).1, ha,
       c₀, X, S, hc, mx.1, by chaseₛ⟩
@@ -393,8 +434,20 @@ theoremₛ it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e}
       ⟨a, hp, (rs a y).mpr ⟨(limit.projection.bound_l haz).1, z, haz, hzy⟩⟩⟩
   exact_pack ⟨P, r, ⟨⟨target, pf, pd, typed, commute⟩, cover⟩, fn0_of_function_l (ZF.modelsKP hZF) hr, rs, ps⟩
 
-theoremₛ it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S}
-    (h inside s elementary limit model) (wf : Wf_rel_d C V)
+theoremₛ it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e}
+    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
+    (s : It_system_d B L Q G A p H R) (elementary : Di_elementary_d I ω L A p H R)
+    (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V) (target : Smdl_d I d N W)
+    (he : Smap_d I ω c d C N e) (onto : ∀ y, M.mem y N → ∃ z, M.mem z C ∧ Rd_entry_d z y e) :
+    ∃ P r, It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P ∧ Fn0_d A N r ∧
+      (∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ z, Rd_entry_d a z q ∧ Rd_entry_d z y e) ∧
+      ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f :=
+  it_column_cone_l hZF hω (h.columns_l hZF) inside s elementary limit model target he onto
+
+theoremₛ it_column_limit_l {ω α T Q G B L A p H R q c C V i b X S}
+    (columns : It_columns_d I ω α T Q G) (inside : M.MemberSubset B α)
+    (s : It_system_d B L Q G A p H R) (elementary : Di_elementary_d I ω L A p H R)
+    (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V) (wf : Wf_rel_d C V)
     (hi : M.mem i B) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) (source : It_source_d hZF ω b) :
     ∃ d N W P e r, It_cone_d I ω B Q G d N W P ∧ It_source_d hZF ω d ∧
       Smem_d I d N W ∧ M.TransitiveSet N ∧ Wc_graph_d C V e ∧ M.IsSetBijectionFromTo I e C N ∧
@@ -404,14 +457,26 @@ theoremₛ it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S}
   haveₛ⟨X₀, S₀, _, _, _, code, core, _⟩ := source.objects
   haveₛ⟨eqX, eqS⟩ := smdl_unique_l I code mx
   subst X₀ S₀
-  haveₛ⟨j, hj, _⟩ := it_stage_limit_l via [source.omega]
+  haveₛ⟨j, hj, _⟩ := it_column_stage_l via [source.omega]
   haveₛ⟨N, e, _, d, W, ht, wc, bij, target, elem, _, _, _⟩ :=
     wc_smaps_l hZF source.omega model wf (hj.extensional_l hZF source.omega mx model core.ext)
-  haveₛ⟨P, r, cone, hr, rs, ps⟩ := it_limit_cone_l hZF source.omega h inside s elementary limit model target.1 elem bij.2
+  haveₛ⟨P, r, cone, hr, rs, ps⟩ := it_column_cone_l hZF source.omega columns inside s elementary limit model target.1 elem bij.2
   obtainₛ f from (cone.domain i).mp hi
   haveₛ ff := cone.elementary .. hf hb mx
   haveₛ⟨K', next⟩ := source.image_mem_l via []
   exact_pack ⟨d, N, W, P, e, r, cone, (fillₛ it_source_mem_l via []), target, ht, wc, bij, elem, hr, rs, ps⟩
+
+theoremₛ it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S}
+    (h : It_diagram_d I ω α T Q G) (inside : M.MemberSubset B α)
+    (s : It_system_d B L Q G A p H R) (elementary : Di_elementary_d I ω L A p H R)
+    (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V) (wf : Wf_rel_d C V)
+    (hi : M.mem i B) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) (source : It_source_d hZF ω b) :
+    ∃ d N W P e r, It_cone_d I ω B Q G d N W P ∧ It_source_d hZF ω d ∧
+      Smem_d I d N W ∧ M.TransitiveSet N ∧ Wc_graph_d C V e ∧ M.IsSetBijectionFromTo I e C N ∧
+      Smap_d I ω c d C N e ∧ Fn0_d A N r ∧
+      (∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ z, Rd_entry_d a z q ∧ Rd_entry_d z y e) ∧
+      ∀ k f, Rd_entry_d k f P ↔ M.mem k B ∧ It_project_d r k f :=
+  it_column_limit_l hZF (h.columns_l hZF) inside s elementary limit model wf hi hb mx source
 
 end
 
