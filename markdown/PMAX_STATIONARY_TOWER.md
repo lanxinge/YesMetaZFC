@@ -6,14 +6,14 @@
 不把预饱和、半适当反射或目标闭合性列为额外假设。
 
 **当前形式化边界。** `Stationary/CountableProjection.lean` 已构造全部内部可数子集族
-及保持可数性的精确交迹上投影；`FullTrace.lean` 已证明平稳下投影。
+及保持可数性的精确交迹上投影；[CountableMeet](../YesMetaZFC/SetTheory/Stationary/CountableMeet.lean) 的 `fs_trace_stationary_l` 已证明平稳下投影。
 `CountableTower.lean`、`CountableMeet.lean` 已构造真实可数塔及其与全塔之间的共同加强回收。
 `CountableRestriction.fe_countable_trace_l` 在 O10 的同一个 P 内构造真实限制集合，
-证明向上封闭与任意两成员的低塔共同加强，尚不证明它命中全部地面稠密集。
+证明向上封闭与任意两成员的低塔共同加强。完整地面泛型性还要用下文的种子判据与稠密集补全。
 `Cardinals/WoodinClosedStrength.woodin_closed_strength_l` 已从原 Woodin 定义得到
 同一实际强目标的秩覆盖、谓词一致与背景内部 ω 序列闭性；其源为实际 Vδ，
 不是另行假设的全宇宙类嵌入。`CountableTargetEnd.ch_target_end_l` 已构造第 3 节
-ST8 的目标内初等壳、实际保护层与捕获见证；`CountableEndExtension.ce_captured_extension_l`
+ST8 的目标内初等壳、实际保护层与捕获见证；[`ce_captured_extension_l`](../YesMetaZFC/SetTheory/Stationary/EndExtension.lean)
 已构造第 4 节 ST9 的可数完整初等端延伸、精确低迹及捕获转移。
 `BadShellReflection.bh_woodin_reflect_l` 已完成任意单个预稠密族的坏壳反证：
 实际选择预算、编码预算和预稠密族的两个标签，沿同一强目标读回相容条件，
@@ -22,17 +22,17 @@ ST8 的目标内初等壳、实际保护层与捕获见证；`CountableEndExtens
 统一到一张预算图及同一个可测 κ；`BadShellClubTable` 给出实际 ω 索引避免 club 表。
 `SingleTowerCapture.ct_woodin_antichains_l` 完成 ST10。一个共同加强使整列极大反链中
 与它相容的成员同时落入同一个 $V_\kappa$。实际泛型命中这种加强后，
-`SingleTowerRead`、`SingleTowerNames` 给出同时读取及检查值序列的可数界。
+[SingleTowerNames](../YesMetaZFC/SetTheory/Stationary/SingleTowerNames.lean) 给出同时读取及检查值序列的可数界。
 `SingleTowerWellFounded` 把任意地面图界上的实际下降列经一个像种子重建到原始商，
 由 Foundation 排除。正规秩片段包含完整前驱，实际坍塌在重叠处相等。
-`SingleTowerUniverse.ct_collapse_l` 由此完成 ST13。
+[`ct_collapse_l`](../YesMetaZFC/SetTheory/Stationary/SingleTowerConstants.lean) 由此完成 ST13。
 `SingleTowerReals.ct_reals_l` 完成 ST14，逐点固定全部内部自然数并识别两侧实际 Baire 空间。
 `SingleTowerOrdinals` 给同一传递像的全部序数及向上秩界，
 `SingleTowerSeedCollapse` 恢复好壳反证中地面支撑的检查值。
 `SingleTowerSharp.ct_sharp_compare_l` 在指定检查高度运输地面 sharp 的短层证书。
 同一坍塌中的实数集已由 ST14 识别，故可直接与塔侧 SH12 的完整实数 sharp 比较。
 `CaptureCondition.sh14_condition_l` 已完成 SH14 双层内部公平调度及最终平稳捕获条件，
-并给出与第一低塔每个条件的实际共同加强。`CaptureSeed`、`CountableGeneric`
+并给出与第一低塔每个条件的实际共同加强。[CountableGeneric](../YesMetaZFC/SetTheory/Stationary/CountableGeneric.lean)
 已把种子判据接到真实限制的完整地面泛型性；`CountableExtension` 将它落实到同一个 P
 中的实际限制集合。原始初等因子及直极限、扩张内部的有界代表系统与关系极限也已构造。
 两个极限在整个目标秩段上已满对应，真实坍塌给出精确序数高度、原始极限的实际实数集及源蓝图 B_N。
@@ -56,11 +56,11 @@ ST8 的目标内初等壳、实际保护层与捕获见证；`CountableEndExtens
 使 Y∩Vβ=Z∩K。保护层使用实际 Vβ 的存在式，无需额外构造最小秩界。
 这条出口不把 f、相容条件、大环境、Skolem 图或目标正确性作为额外输入。
 
-**动态任务与 SH14 出口。** `CapturePackage` 在背景中构造覆盖所有任务与保护集的
+**动态任务与 SH14 出口。** [CaptureStep](../YesMetaZFC/SetTheory/Stationary/CaptureStep.lean) 在背景中构造覆盖所有任务与保护集的
 实际反射选择图；`CaptureStep` 由该图生产保持保护交迹的真实捕获后继。
-`CaptureSequence`、`CaptureFairness` 沿内部 ω 公平处理所有出生壳的全部元素，
+[CaptureClosure](../YesMetaZFC/SetTheory/Stationary/CaptureClosure.lean)、[CaptureFairness](../YesMetaZFC/SetTheory/Stationary/CaptureFairness.lean) 沿内部 ω 公平处理所有出生壳的全部元素，
 `CaptureClosure.cs_close_l` 因而捕获最终并壳中全部有效低塔任务。
-`CaptureOuterChain`、`CaptureOuterLimit` 构造第二条内部 ω 链，每完成一个塔就冻结
+[CaptureOuterLimit](../YesMetaZFC/SetTheory/Stationary/CaptureOuterLimit.lean) 构造第二条内部 ω 链，每完成一个塔就冻结
 整个 P(Vηᵢ)，同时排除后来新增的旧塔任务并保留捕获支撑。
 `CaptureStationary` 将任意闭包检验下的真实点分离成平稳集；最后由
 `sh14_condition_l` 证明它属于实际 V_m。ρ 只需是塔列的极限上界，m 只需是高于 ρ

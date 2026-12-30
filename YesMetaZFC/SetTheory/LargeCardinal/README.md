@@ -24,6 +24,8 @@
 | [6. Demand](Demand/README.md) | 奇祖先深度调度、内部幂集编码与可数枚举、demanding 运行与非偶数共尾枝上的任务全覆盖 |
 | [7. Absorption](Absorption/README.md) | 实数与稠密任务的联合吸收、派生实数迹 $\mathbb R^*[H]=\mathbb R\cap P$、谓词迹 $A\cap\mathbb R^*[H]$、查询见证的返回及正规测度尾迭代 |
 | [8. Determinacy](Determinacy/README.md) | 正负查询树、坍缩覆盖、双树胜策与反方树秩、最小反例选取、比较表编码和 $L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}$ 的形式推导 |
+| [扩展器专题](Extender/Overview.lean) | [Seed](Extender/Seed/README.md) 从种子得到有限支撑族，[Sigma](Extender/Sigma/README.md) 比较正次数商 |
+| [迭代树专题](Iteration/README.md) | [Degree](Iteration/Degree/README.md) 处理给定区间的次数、后继移位与极限 |
 
 ---
 

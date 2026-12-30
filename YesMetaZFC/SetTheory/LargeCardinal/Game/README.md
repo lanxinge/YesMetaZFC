@@ -1,12 +1,13 @@
 # 博弈与策略
 
-本目录按依赖次序组织相关定义、构造与证明。公开声明保留原命名空间，调用时直接导入下列模块。
+[上级导览](../README.md)
 
 | 模块 | 数学内容 |
 | --- | --- |
 | [AnswerAdvance](AnswerAdvance.lean) | 用原历史位置与原表项装配规则 (7)；已发出的辅助走法得到回答后的实际历史；同一反射层中的回答、实数落子与下一辅助走法 |
 | [AnswerNativeInput](AnswerNativeInput.lean) | 原关系模型实际产生回答事件与下一请求；所属模型内把完整回答送回实际控制层 |
 | [Archive](Archive.lean) | 完整原档案行及其当前共同图视图 |
+| [ArchiveChain](ArchiveChain.lean) | 从奇数枝的继续边得到档案像列 |
 | [ArchiveEdge](ArchiveEdge.lean) | 原奇数边上的实际存档延伸 |
 | [ArchiveGraph](ArchiveGraph.lean) | 当前低层对象沿实际共同图回到原档案；给定实际共同图上的原档案求值 |
 | [ArchiveGrowth](ArchiveGrowth.lean) | 同一锥目标中的原继续边 |
@@ -25,6 +26,7 @@
 | [DigitsImage](DigitsImage.lean) | 原辅助博弈的三阶段时序；三阶段字母图的唯一性与实际地模型像 |
 | [Elastic](Elastic.lean) | 类型游戏中 dcp 的弹性条件 |
 | [EvenLimit](EvenLimit.lean) | 旧运行的原控制坐标在实际锥中的像列；控制参数在偶数极限中相同；偶数分支的直接极限不良基 |
+| [EvenTrace](EvenTrace.lean) | 偶数枝上的控制与严格延长 |
 | [GeneralProjection](GeneralProjection.lean) | 实际传递根的原生自然数及完整数字图；任意原根的实际规范呈示；实际传递隶属根的字母载体与严格秩界；真实隶属根中的临界点下界读出 |
 | [GenericPreparation](GenericPreparation.lean) | 三阶段历史中的原字母图追加；地模型稠密集与真实泛型性调用；首达时刻的实际请求捕获；任意参数域下界以上的原游戏重置走法 |
 | [GenericRun](GenericRun.lean) | 原 I 策略下三步响应保持可继续状态；地模型中的可继续轮状态集合；扩张中的最小编号响应仍产生真实地状态；扩张内部的最小请求递归 |

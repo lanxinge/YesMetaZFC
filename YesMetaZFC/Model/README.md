@@ -10,6 +10,10 @@
 
 ## 1. 模块导入入口总览
 
+[算术模型](Arithmetic/README.md) · [集合论语义](SetTheory/README.md) · [Zermelo 稳定树模型](Zermelo/README.md) · [ZF 秩模型与 ZFC 解释](ZFC/README.md)
+
+树模型的 ZF 公理与外延商分别见 [ZF/Axioms](ZF/Axioms.lean)、[ZF/Quotient](ZF/Quotient.lean)。一般截面上的溢流见 [Nonstandard/CutSpill](Nonstandard/CutSpill.lean)，内部自然数的算术约化见[集合论模型导览](SetTheory/README.md)。
+
 `import YesMetaZFC.Model` 汇集了通用语义底座与力迫层入口；Henkin 完备性、关系解释消元和具体集合论模型构造可按需导入：
 
 | 模块职责 | 导入入口 | 源码目录/文件 |
@@ -27,9 +31,15 @@
 | **通用布尔值一阶语义及二值原生对应** | `YesMetaZFC.Model.Boolean.Native` | [Boolean/Native.lean](Boolean/Native.lean) |
 | **任意完备布尔代数上的标准布尔值 ZFC 模型** | `YesMetaZFC.Model.Boolean` | [Boolean/ZFC.lean](Boolean/ZFC.lean) |
 | **力迫偏序、内部名称泛型商、CH 独立性与支撑迭代** | `YesMetaZFC.Model.Forcing` | [Forcing/README.md](Forcing/README.md) · [INDEX.md](Forcing/INDEX.md) |
-| **纯隶属语言 ZFC 的 136 个定义消元与对应模块** | `YesMetaZFC.Model.ZFC.Pure` | [ZFC/Pure.lean](ZFC/Pure.lean) |
+| **纯隶属语言 ZFC 的阶段扩张与原规格对应** | `YesMetaZFC.Model.ZFC.Pure` | [ZFC/Pure.lean](ZFC/Pure.lean) |
 
 ---
+
+### 从推导到模型，再到解释
+
+[Henkin/Construction](Henkin/Construction.lean)、[CanonicalModel](Henkin/CanonicalModel.lean) 和 [TruthLemma](Henkin/TruthLemma.lean) 给出典范模型的构造及真值引理。强完备性见 [StrongCompleteness](Henkin/StrongCompleteness.lean)，带自由上下文的版本见 [OpenCompleteness](Henkin/OpenCompleteness.lean)。需要可数语法编码及公平调度时另查 [SyntaxNatCoding](Henkin/SyntaxNatCoding.lean)。
+
+解释一个关系语言时，先读 [RelationalTranslation](Interpretation/RelationalTranslation.lean) 和 [RelationalSemantics](Interpretation/RelationalSemantics.lean)。跨阶段复用已有的解释和闭性时查 [RelationalTransfer](Interpretation/RelationalTransfer.lean)、[ModelClosure](Interpretation/ModelClosure.lean) 及 [DefinitionChain](Interpretation/DefinitionChain.lean)。从语义可靠性回到句法推导还需对应的完备性或消元证明。
 
 ## 2. 通用模型论底座（`import YesMetaZFC.Model`）
 
@@ -37,12 +47,11 @@
 
 | 架构层次 | 核心接口与已证明性质 |
 | --- | --- |
-| [上下文语义代数](Semantics/Algebra.lean) | `Sem_context` 提供上下文映射、谓词、等同与量词操作；`Sem_algebra` 组装这些数据供公式求值。项映射 `Tm_map` 与公式映射 `Sem_map` 分离，项保持无需依赖公式保持条件。 |
-| [默认 Native / Ast 实例](Semantics/Instances.lean) | `Native.algebra` 与 `Native.interpretation` 为任意签名和标准一阶结构提供默认 Tarski 语义解释（`Native.tm_eq`、`fm_eq`）；`Ast.algebra` 精确恢复对象语言 AST 自身。 |
+| [上下文语义代数](Semantics/Instances.lean) | `Sem_context` 提供上下文映射、谓词、等同与量词操作；`Sem_algebra` 组装这些数据供公式求值。项映射 `Tm_map` 与公式映射 `Sem_map` 分离，项保持无需依赖公式保持条件。`Native.algebra` 与 `Native.interpretation` 为任意签名和标准一阶结构提供默认 Tarski 语义解释（`Native.tm_eq`、`fm_eq`）；`Ast.algebra` 精确恢复对象语言 AST 自身。 |
 | [项与谓词代入](Semantics/Substitution.lean) | 区分项代入 `Tm_substitution` 与完整谓词代入，证明项、参数列与公式的代入交换律（量词下显式使用 `liftBound`），并核验 `Native` 与 `Ast` 两个实例的 `Sem_action` 恒等与复合律。 |
 | [相对模型性与可靠性](Semantics/Background.lean) | `Sem_background` 描述背景上下文与成立判断，`Sem_model 𝒱` 给出当前结构的函数/关系解释，`Sem_model.models` 逐公理解释理论。`Sem_rules` 的 Hilbert 六规则可靠性证书已在 `Native` 与 `Ast` 实例中完整实现（`proof_sound`、`derives_sound`）。 |
 | **原生与相对一致性** | `Native.models_iff` 连接标准模型性，`Native.consistent` 直接由模型公理证据导出 `Derives.Consistent`。`Ast.background U` 以理论可证性 `Provable U` 作为成立判断，`derives_transfer` 在背景理论内回放标准推导；通用一致性出口为 `Sem_rules.consistent_of_models`。 |
-| [可选语法与证明视角](Semantics/SyntaxView.lean) | `Syntax_view` 保留标准语法像的注入与代入作用，`Proof_view` 仅要求标准证明的前向表示（`Proof_view.has_proof` 表示存在被接受证明码的外部存在性，不冒充背景内部量词）。 |
+| [可选语法与证明视角](Semantics/Predicates.lean) | `Syntax_view` 保留标准语法像的注入与代入作用，`Proof_view` 仅要求标准证明的前向表示（`Proof_view.has_proof` 表示存在被接受证明码的外部存在性，不冒充背景内部量词）。 |
 | [可选二阶谓词域](Semantics/Predicates.lean) & [Full 实例](SecondOrder/Full.lean) | `Predicate_domain` 将可量化关系对象与背景谓词分离；`Full` 相对于所选谓词域定义。`SecondOrder.Full.structure_of` 使用载体上的全体外部谓词构成同层默认满二阶实例，并由 `satisfies_iff` 连接标准二阶满足关系。 |
 | [结构映射与同构](FirstOrder/Morphism.lean) | 按条件强弱分层：`Env.map`（仅载体映射）、`Fn_map`（保持函数求值）、`Str_emb`（单射且双向保持关系，保持无量词公式）、`Str_iso`（携带显式逆映射，保持全部一阶公式）。`LevyEmbedding` 直接扩展 `Str_emb` 并附加有界见证回拉。 |
 | [初等嵌入](FirstOrder/Elementary.lean) & [子结构](FirstOrder/Substructure.lean) | `Str_emb.Elementary_m` 保持带任意有限参数的全部公式；`Substructure_m` 定义各排序非空且对函数封闭的子集，构造限制结构 `structure_m` 与包含映射 `incl_m`，并证明无选择的 Tarski–Vaught 判据 `tarski_vaught_m`。 |
@@ -133,7 +142,7 @@ obtain ⟨N, d, S, hSubstructure, hSeed, hCountable, hElementary⟩ :=
 - **集合论复宇宙与复复宇宙**（`import YesMetaZFC.Model.SetTheory.Multiverse`）：
   - 定义地模型生成的脱殊复宇宙 `Gm_reach_d` 并给出可数地模型上 $\mathrm{CH}$ 与 $\neg\mathrm{CH}$ 的一步分裂（`gm_ch_split_l`）。
   - 完整形式化 Gitman–Hamkins 复宇宙八条公理 `Mv_axioms_d`；在 `Consistent ZFC` 前提下，通过尾超滤超幂可数初等壳、非标准 $\omega$ 下降链型、观察者内部真值表饱和性、可数传递副本与固定标准系统带参往返同构，证明小图背景中的外部可数可计算饱和 $\mathrm{ZFC}$ 世界族满足全部八条公理（**`gh_model_exists_l`**）。
-  - 用可定义类塌缩 $\mathop{\mathrm{Col}}\nolimits(\omega, V^M)$ 证明漏掉“保 $\mathrm{ZFC}$”限制的字面版类力迫公理破坏 $\mathcal{P}(\omega)$（**`yc_bad_poset_l`**，因此字面版第一层复宇宙与复复宇宙均无模型）；补齐保 $\mathrm{ZFC}$ 限制后，通过一阶观察证书与有限理论片段的非标准溢出构造出**自观察的单元素复复宇宙模型**（**`mm_model_exists_l`**）。
+  - 用可定义类塌缩 $\mathop{\mathrm{Col}}\nolimits(\omega, V^M)$ 证明漏掉“保 $\mathrm{ZFC}$”限制的字面版类力迫公理破坏 $\mathcal{P}(\omega)$（**`mv_collapse_bad_poset_l`**，因此字面版第一层复宇宙与复复宇宙均无模型）；补齐保 $\mathrm{ZFC}$ 限制后，通过一阶观察证书与有限理论片段的非标准溢出构造出**自观察的单元素复复宇宙模型**（**`mm_model_exists_l`**）。
 
 ---
 
@@ -143,10 +152,9 @@ obtain ⟨N, d, S, hSubstructure, hSeed, hCountable, hElementary⟩ :=
 
 | 模块 | 构造与已证明结论 |
 | --- | --- |
-| [SmallGraph/Bisimulation.lean](SmallGraph/Bisimulation.lean) | 有根隶属图 `SG_graph` 及双模拟等价关系（`bs_refl`、`bs_symm`、`bs_trans`）；证明根成员匹配 `bs_children` 与商隶属关系的良定义性 `mem_congr`。 |
-| [SmallGraph/RootSum.lean](SmallGraph/RootSum.lean) | 任意小指标图族的不交并添根运算 `root_sum`；证明各分量良基时并合图仍良基（`sum_wf`），定义良基有根小图类 `WF_graph`。 |
+| [SmallGraph/RootSum.lean](SmallGraph/RootSum.lean) | 有根隶属图 `SG_graph` 及双模拟等价关系（`bs_refl`、`bs_symm`、`bs_trans`）；证明根成员匹配 `bs_children` 与商隶属关系的良定义性 `mem_congr`。任意小指标图族的不交并添根运算 `root_sum`；证明各分量良基时并合图仍良基（`sum_wf`），定义良基有根小图类 `WF_graph`。 |
 | [SmallGraph/Sets.lean](SmallGraph/Sets.lean) | 良基有根小图模双模拟的商类型 `SG_set` 与商隶属关系 `mem`；证明外延性 `ext`、商隶属良基性 `mem_wf` 及每个集合的小成员呈现 `small_presentation`。 |
-| [SmallGraph/Closure.lean](SmallGraph/Closure.lean) | 分离（通过节点子类型）、幂集（遍历小节点域上的全部谓词 `G.Domain → Prop`）、配对、并集与任意二元关系的收集（`collection`）。 |
+| [SmallGraph/Choice.lean](SmallGraph/Choice.lean) | 分离（通过节点子类型）、幂集（遍历小节点域上的全部谓词 `G.Domain → Prop`）、配对、并集与任意二元关系的收集（`collection`）。 |
 | [SmallGraph/Infinity.lean](SmallGraph/Infinity.lean) & [Choice.lean](SmallGraph/Choice.lean) | 以单位元列表长度构造有限序数与无穷图 `omega_graph`；由商隶属良基性导出基础公理 `foundation`，并在小呈现上构造两两不交非空族的选择集 `choice`。 |
 | [SmallGraph/ZFC.lean](SmallGraph/ZFC.lean) | **`sg_models_zfc`** 逐条核验 ZFC 全部固定公理与带任意有限参数的分离/收集模式；**`zfc_consistent`** 调用 `Native.consistent` 直接给出 `Derives.Consistent PureModel.theory []`。 |
 
@@ -176,7 +184,7 @@ bv_models_zfc {B : Type u} (𝔹 : CB_alg B) : (name_model 𝔹).models PureMode
 
 ## 6. 一致性证明出口与可信边界
 
-本目录提供两条完全在 Lean 元层核验的语义一致性出口（无需将语言或理论做自然数枚举，也无需调用 Henkin 完备性）：
+小图模型和布尔值模型分别给出下面两条 ZFC 一致性证明。两条都直接利用可靠性，无需先把理论做自然数枚举或调用 Henkin 完备性。
 
 ```text
 1. 具体二值模型 (如 sg_models_zfc)    + 标准推导可靠性 (Derives.sound)  ==> Derives.Consistent T []

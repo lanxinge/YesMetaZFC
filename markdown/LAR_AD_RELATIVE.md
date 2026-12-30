@@ -1,5 +1,7 @@
 # 第 IV 卷：泛 Baire 谓词最弱内部刻画、种子 $\mathrm{TC}(\{A, \mathbb{R}\})$ 相对构造与传递见证收益呈示
 
+> 本卷保留纸面推导和设计阶段的接口名。所列代码改动、编译时间和模块数量只反映原方案。当前的模型假设、可调用声明和正式推导见[决定性导览](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md)。
+
 > **关联总纲**：[LAR_AD.md](LAR_AD.md) · **姊妹卷**：[第 II 卷（类型博弈与查询树）](LAR_AD_TYPE_GAME.md) · [第 III 卷（吸收与树秩压缩）](LAR_AD_ABSORPTION.md) · [第 V 卷（底层结构与 Remark 4.4）](LAR_AD_REMARK44.md) · [第 VI 卷（10 层编译级战术代码图谱）](LAR_AD_TACTIC_BLUEPRINT.md)
 > **全局模型约定**：全文在任意一阶结构 $\mathcal{M}$ 中工作（相对可构造内模型层保持最弱公理强度 $\mathrm{KP}$ / $\mathrm{KPi}$ / $\mathrm{ZF}$，大基数与泛 Baire 等价定理在 $\mathrm{ZFC}$ 中工作），**绝不假定 $\mathcal{M}$ 外部良基，亦绝不假定内部自然数集 $\omega$ 外部标准**。
 
@@ -104,7 +106,7 @@ $$S_0 := \mathrm{TC}(\{B\}) = \{B\} \;\cup\; B \;\cup\; \bigcup B \;\cup\; \bigc
      - *第 2 层*：调现成 `ha_tc_closed_l hZF hpB tc₀` **1 行立得 `Hp_d P' S₀`**（$S_0 = \mathrm{TC}(\{B\})$）！
      - *第 3 层*：$A \in P'$ 给 `Op_d P' A`，$A \subseteq B$ 给成员 `Hp_d P'`，得 `Hp_d P' A`；
      - *第 4 层*：$S_1 = S_0 \cup \{A\}$ 由 `ha_pair_l` + `ha_union_l` 立得 **`Hp_d P' S₁`**！
-   - 调用现有完全通用的 `la_hereditary_l`（[`PayoffModelMinimum.lean`](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffModelMinimum.lean#L27-L44)）与 `op_statement_l`，得到 $n \in \omega$、有限序列 $s_0 : n \to P'$ 及序数码 $q_0$，使 `Ob_eval_d I q₀ ⟨P', s₀⟩ x`。
+   - 调用现有完全通用的 `la_hereditary_l`（[`LarParameters.lean`](../YesMetaZFC/SetTheory/InnerModel/Relative/LarParameters.lean#L110)）与 `op_statement_l`，得到 $n \in \omega$、有限序列 $s_0 : n \to P'$ 及序数码 $q_0$，使 `Ob_eval_d I q₀ ⟨P', s₀⟩ x`。
    - **消去唯一非实数项 $A$**：分离单个异常下标集 $E_A := \{i \in n \mid s_0(i) = A\} \subseteq n \in \omega$。因 $E_A \subseteq n$ 满足 `Finite_d I ω E_A`，由引理 3.1（`od_finite_omega_subset_l`，注意归纳谓词取蕴涵式 `X ⊆ ω → Hb_d ω X` 以在 `ZF.finite_ind_l` 插入步自动读出 $a \in \omega$！）知 **`Od_d E_A`**！
    - 取 $r_0 \in B$ 将 $i \in E_A$ 处替换为 $r_0$ 得纯实数序列 $s : n \to B$。在目标参数 $p = \langle S_1, s \rangle$ 下恢复 `Ob_d p A` **甚至无需 1 位序数标志位**：对 $A = \emptyset$（`ob_ordinal_l` 1 行）、$A = B$（`obB` 1 行）与 $A \neq \emptyset \land A \neq B$ 三路分流，第三支中将 `Tc_d B S₀` 字面视作 `Lar_tc_d B B S₀` 调用一次定理 2.2(3) **2 行即证 $A \notin S_0$**，故 $A$ 是 $S_1 \setminus S_0$ 的**唯一元素**！依次经 `ob_closed_l` 重构 $P'$ 与 $s_0$，打包进单个新序数码 $q \in \mathrm{Ord}$ 即得 `Ob_eval_d I q ⟨S₁, s⟩ x`！
 2. 当 $B = \omega^\omega$ 时，沿用**一行不改**的 `fr_encode_l`（将 $s : n \to B$ 压成单个实数 $r \in B$）与 `bc_encode_l`（将 $r \in B$ 压成二值实数 $a \in 2^\omega \subseteq B$），即可从 $\langle S_1, a \rangle$ 重构 $\langle S_1, s \rangle$，输出 `Ob_eval_d I q ⟨S₁, a⟩ x`！$\square$
@@ -112,7 +114,7 @@ $$S_0 := \mathrm{TC}(\{B\}) = \{B\} \;\cup\; B \;\cup\; \bigcup B \;\cup\; \bigc
 ### 3.3 保持 `lr_payoff_m : Formula 1 4` 不变的收益呈示 `Jp_d` 与传递见证极简化
 
 定理 3.2(2) 带来了一项极佳的代码复用效应：
-1. **固定收益解码公式 `lr_payoff_m : Formula 1 4` 一字不改**（[`PayoffModelMinimum.lean`](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffModelMinimum.lean#L253-L255)）：
+1. **固定收益解码公式 `lr_payoff_m : Formula 1 4` 一字不改**（[`PayoffModelMinimum.lean`](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffModelMinimum.lean#L172-L180)）：
    $$\texttt{lr\_payoff\_m}(v_0, v_1, v_2, v_3) \;:\equiv\; \exists p\,W,\; p = \langle v_0, v_1 \rangle \land \mathrm{Ob\_eval\_d}(v_2, p, W) \land v_3 \in W.$$
    在 `Jp_d J φ S B a c W`（第 341 行）中，只需将喂给 $\varphi$ 第 0 槽的 `B` 原地改为种子 **`S`**（并添 `M.mem S U`，对任意层号 $\gamma \ge 1$，因 $S = J_0(S) \in J_1(S) \subseteq J_\gamma(S) = U$ 自动成立！）：
    $$\mathrm{Jp\_d}(J, \varphi, S, B, a, c, W) \;:\equiv\; \exists \gamma\,q\,U,\; c = \mathrm{oc\_pair}(\gamma, q) \land J_\gamma(S) = U \land S \in U \land B \in U \land a \in U \land q \in U \land \forall y,\; \bigl(y \in W \iff y \in B \land \mathrm{St\_d}(U, \varphi, [S, a, q, y])\bigr).$$
@@ -210,7 +212,7 @@ $$S_0 := \mathrm{TC}(\{B\}) = \{B\} \;\cup\; B \;\cup\; \bigcup B \;\cup\; \bigc
 
 > **两项关键工程防呆**：
 > 1. **当前源码的导入关系**　[`UniversallyBaire.lean`](../YesMetaZFC/SetTheory/Descriptive/UniversallyBaire.lean) 给出拓扑定义。检查名池的构造见 [`CheckPool.lean`](../YesMetaZFC/Model/Forcing/Ground/CheckPool.lean)，八个检查名的合取 `td_checks_m` 见 [`TwinTreeSyntax.lean`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeSyntax.lean#L233)。
-> 2. **有界 `Rd_entry_d` 铁律与全仓唯一三层互补树标准签名（`{M}` 隐式 + `(C Q z ω ...)` 前缀锁死）**：所有 `IsDelta0` 谓词中条件偏序一律使用 `rd_entry0_sat_l(q, p, Q)`（禁用无界 `Entry_d`！）；非 `:assign[k]` 的 `set_predicate` 内部调用力迫一律通过 `using φ, φ_closed_l` + **`force_at_anchor_sat_l`** 闭合自由环境（[`Predicate.lean:699`](../YesMetaZFC/Tactic/DSL/SetTheory/Predicate.lean#L699)）；并在本文件集中定义全仓唯一三层结构：
+> 2. **有界 `Rd_entry_d` 铁律与全仓唯一三层互补树标准签名（`{M}` 隐式 + `(C Q z ω ...)` 前缀锁死）**：所有 `IsDelta0` 谓词中条件偏序一律使用 `rd_entry0_sat_l(q, p, Q)`（禁用无界 `Entry_d`！）；非 `:assign[k]` 的 `set_predicate` 内部调用力迫一律通过 `using φ, φ_closed_l` + **`force_at_anchor_sat_l`** 闭合自由环境（[`OrderCongruence.lean`](../YesMetaZFC/Model/Forcing/Truth/OrderCongruence.lean#L164)）；并在本文件集中定义全仓唯一三层结构：
 >    - `Ub_force_cover_d / ub_force_cover_m (C Q z ω Y F T_pos T_neg)`（纯集合谓词，语义端零 `hZF`/`I` 参数，`ub_force_cover_sat_l` 仅需 `Extensional M`）；
 >    - `Ub_tree_pair_d (hZF : M.Models ZF) (C Q z ω Γ Y F T_pos T_neg)`（**同时省略 `B` 与 `A`**！`publish` 自动剥离语法公式 `ub_tree_pair_m` 中的 `M, hZF`，支持一行 `transferₛ` 跨一切可数模型零阻碍搬运）；
 >    - `Ub_poset_trees_d (hZF : M.Models ZF) (C Q z ω B A Γ Y F T_pos T_neg) extends Ub_tree_pair_d`（地面附加 `baire`、`sub : A ⊆ B`、全域 `proj_pos : p[T_pos] = A`、`proj_neg : p[T_neg] = B \ A`，互斥性 `Ub_poset_trees_d.disjoint_l` 1 行自动导出，省去第 4 冗余字段）。

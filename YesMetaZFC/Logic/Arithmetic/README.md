@@ -4,6 +4,7 @@
 
 - **完整接口索引与来源说明**：见 [markdown/ARITHMETIC_STATUS.md](../../../markdown/ARITHMETIC_STATUS.md)
 - **功能边界与扩展路线**：见 [markdown/ARITHMETIC_PLAN.md](../../../markdown/ARITHMETIC_PLAN.md)
+- 模型和反推数学见 [Model/Arithmetic](../../Model/Arithmetic/README.md)。下文 `PA`、`Q`、`Z2` 等缩写也用作命名空间，导入时请按具体文件选择模块。
 
 ---
 
@@ -14,7 +15,7 @@
 | 导入入口 | 包含的核心内容 |
 | --- | --- |
 | `import YesMetaZFC.Logic.Arithmetic` | 算术最小签名（$0, S, +, \times$）、数码计算、$\mathrm{Q}$ 公理、$\mathrm{PA}$ 归纳模式、$\mathrm{Z}_2$ 理解模式与全公式归纳，以及 $\mathrm{PA} \to \mathrm{Z}_2$ 语法/推导翻译与原始递归图公式编译 |
-| `import YesMetaZFC.Logic.Arithmetic.PA.Induction` | 仅导入一阶 $\mathrm{PA}$ 的语法、公理与基本算术推导（不引入双排序 $\mathrm{Z}_2$） |
+| `import YesMetaZFC.Logic.Arithmetic.PA.Axioms` 或 `import YesMetaZFC.Logic.Arithmetic.PA.Addition` | [Axioms](PA/Axioms.lean) 定义一阶 PA 公理，提供 `induction_derives_m` 和 `induction_rule_m`。[Addition](PA/Addition.lean) 包含项上的 `induction_term_m` 和加法推导。 |
 | `import YesMetaZFC.Model.Arithmetic` | 任意 $\mathrm{Q}/\mathrm{PA}/\mathrm{Z}_2$ 模型语义、标准模型与元层一致性、模型内部线性序/最小元/带余除法/平方分层配对/$\beta$-序列编码，以及原始递归程序在任意 $\mathrm{PA}$ 模型中的总性与数码表示 |
 | `import YesMetaZFC.Model.Arithmetic.PA.Provability`（等可选模块） | 通过对全部一阶模型上已证的语义结论应用一阶完备性，导出全序性、带余除法、最小化、配对双射、$\beta$-函数读取与原始递归程序总性的**一阶 `Derives` 句法可证性** |
 
@@ -24,7 +25,7 @@
 
 ### 2.1 一阶算术 $\mathrm{Q}$ 与 $\mathrm{PA}$ 的基本运算推导
 - **标准数码与 $\mathrm{Q}$ 公理**（`Logic.Arithmetic.Q`）：提供 7 条 Robinson 算术公理以及外部自然数数码在任意 $\mathrm{Q}$ 扩张理论中的加法、乘法与不等式形式推导。
-- **$\mathrm{PA}$ 算术代数与序**（`PA.Induction`、`PA.Addition`、`PA.Multiplication`、`PA.Cancellation`、`PA.Order`、`PA.StrictOrder`）：
+- **$\mathrm{PA}$ 算术代数与序**（`PA.Axioms`、`PA.Addition`、`PA.Multiplication`、`PA.Cancellation`、`PA.Order`、`PA.StrictOrder`）：
   - 在一阶推导核 `Derives` 中直接证明加法的交换律与结合律、乘法的零律/单位律/后继律/交换律/双侧分配律/结合律、加法消去律，以及可定义序关系的自反、传递、反对称、后继保序与严格序反自反性。
   - 所有推导定理均支持任意 $\mathrm{PA}$ 扩张理论、任意自由参数、局部上下文假设与任意算术项（不局限于外部标准数码）。
   - 任意 $\mathrm{PA}$ 模型中的对应代数性质位于 `Model.Arithmetic.PA.Operations`（直接由推导可靠性导出）。
@@ -56,3 +57,13 @@
 ### 2.4 原始递归程序表示与可证总性
 - 在 `Logic.Arithmetic.PrimitiveRecursive` 中定义由**零、后继、左/右投影、配对、复合、原始递归**七种构造子生成的原始递归程序 `code_m`，并将其编译为 $\mathrm{PA}$ 语言中的关系图公式 `graph_m`。
 - 在 `Model.Arithmetic.PrimitiveRecursive` 中通过 $\beta$-编码的内部有限计算历史（`PA.History`）证明：**每个给定的原始递归程序在任意 $\mathrm{PA}$ 模型中对所有内部输入都有唯一内部输出**（`exists_unique_m`），在标准数码输入上精确输出对应结果数码（`numeral_iff_m`），并在 `Provability` 中导出 $\mathrm{PA}$ 对每个给定程序总性与函数性的一阶形式推导（在 $\mathrm{Z}_2$ 中进一步构造出属于模型集域的全函数集合图）。
+
+## 3. 按理论选择源码
+
+| 理论或任务 | 句法与推导入口 |
+| --- | --- |
+| Q 与 PA | [Q/Axioms](Q/Axioms.lean)、[Q/Derivation](Q/Derivation.lean)、[Q/Numeral](Q/Numeral.lean) 和 [PA/Axioms](PA/Axioms.lean)。从 PA 向双排序语言翻译见 [PA/Translation](PA/Translation.lean)。 |
+| 弱归纳与二阶算术 | [InductionFragment](InductionFragment.lean)、[ISigma1/Axioms](ISigma1/Axioms.lean)、[Z2/Syntax](Z2/Syntax.lean)、[Z2/Axioms](Z2/Axioms.lean)、[Z2/Induction](Z2/Induction.lean) |
+| RCA₀、WKL₀ 与 ACA₀ | [RCA0/Axioms](RCA0/Axioms.lean)、[带参归纳](RCA0/ParamInduction.lean)、[分离](RCA0/Separation.lean)、[Cantor 柱覆盖](RCA0/Cantor.lean)、[ACA0/Axioms](ACA0/Axioms.lean)、[单射值域](ACA0/InjectionRange.lean) |
+| 原始递归与可计算性 | [程序](PrimitiveRecursive/Program.lean)、[图公式](PrimitiveRecursive/Formula.lean)、[有限计算历史](History.lean)、[相对递归](Recursive/Oracle.lean)、[跳跃](Recursive/Jump.lean)、[Kleene 树](Recursive/KleeneTree.lean) |
+| 有效编码 | [Effective/Syntax](Effective/Syntax.lean)、[Transform](Effective/Transform.lean)、[PA 公理枚举](Effective/PA.lean) 和 [NumericProof](Effective/NumericProof.lean) |

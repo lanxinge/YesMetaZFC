@@ -453,7 +453,7 @@ $$
 其索引集可数，故 r 是由分离得到的一个实际实数；r 不包含任何无限极限的良基性答案。
 有限检验相对于这个固定 r 只需读取有限多个位。
 
-**Lean。** `Td_choice_d.history_table_l` 对同一原响应表形成全部有限输入的状态函数。
+**Lean。** [`td_history_table_l`](../YesMetaZFC/SetTheory/LargeCardinal/Demand/HistoryPool.lean) 对同一原响应表形成全部有限输入的状态函数。
 `Td_history_table_d.stage_l` 证明每个状态与完整运行在该界内的树边、模型码、嵌入图及已实施操作精确相等。
 `Td_choice_d.history_models_l` 把全族阶段对象并成一个实际可数集，随后共用一个对象单射，
 以该单射的值作节点代表编号。`td_finite_tables_l` 在同一套历史、有限实词及查询编号上分离节点表和过渡表，
@@ -718,7 +718,7 @@ Lean 的 `rq_bad_candidate_data_l` 已为全部非空候选构造 (4.3) 的 B_t�
 在原测度投影失败时构造全部合法非空候选的实际下降标签。
 `rq_complement_tree_l` 由该局部检查构造实际地面树，识别分支与完整标签图。
 `Rq_checks_d.not_measured_l` 沿集中完备塔回收完整的下降代表列。
-`rq_measured_complement_l` 把两边接成地面投影等价。
+[`rq_measured_complements_l`](../YesMetaZFC/SetTheory/LargeCardinal/Demand/MeasureComplement.lean) 把两边接成地面投影等价。
 `cr_sharp_complement_l` 从 R1b 的原可数测度池读取 $\max\{\mathfrak c^+,\beta\}$ 的完备性，得到原正树和地面序数互补树。
 
 若 T 为空树，直接取满树为 C；这不需要任何测度。
@@ -790,7 +790,7 @@ Lean 的 `sm_complete_l` 已在实际小强迫扩张中构造任意旧载体上�
 所以两投影在扩张中仍互补，且 (R1) 以 Σ* 为解释仍成立。□
 
 `sm_power_bound_l` 构造子集的实际求值满射及基数界。
-`rq_forcing_complement_l` 以这份地面名字预算接通命题 5.2，对实际扩张的全部实数给出正投影的提升测度判据和同一互补树的否定判据。
+[`rq_forcing_complements_l`](../YesMetaZFC/SetTheory/LargeCardinal/Demand/MeasureForcingComplement.lean) 以这份地面名字预算接通命题 5.2，对实际扩张的全部实数给出正投影的提升测度判据和同一互补树的否定判据。
 `cr_sharp_bounded_trees_l` 在原实数 sharp 的同一池上使用 $\max\{\mathfrak c^+,\beta\}$ 作为界。
 `cr_lr_bounded_trees_l` 给定 $\nu<\zeta$ 后，从 $\zeta$ 的 Woodin 性选取 $\nu<\beta<\zeta$ 的不可达界。
 其强极限性把任意大小至多 $\nu$ 的偏序所需的名字预算压到 $\beta$ 以下。

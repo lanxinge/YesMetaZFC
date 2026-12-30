@@ -135,7 +135,7 @@ $$
 
 ### 3.2 如何从仓库构造得到引理 M
 
-沿 [`MeasuredStart.lean`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredStart.lean#L43) 的构造提取。该文件的顶层定理 `nm_counterexample_run_l` 以旧 AD 反例为输入。本文不会从 AD⁺ 的否定推出这个输入。以下列出替换反例资料后仍然成立的步骤。
+沿 [`MeasuredStart.lean`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredStart.lean#L158) 的构造提取。该文件的顶层定理 `nm_counterexample_run_l` 以旧 AD 反例为输入。本文不会从 AD⁺ 的否定推出这个输入。以下列出替换反例资料后仍然成立的步骤。
 
 1. **初始壳。** 用常零二值实数取代反例实参数。由 [`wd_bounded_rank_l`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/BoundedLimit.lean#L13) 取得列的秩界、首项和准备资料。由 [`nm_root_l`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredRoot.lean#L22) 在包含正规测度的较高秩层取可数坍塌，同时得到低层 $X$ 及返回映射 $e_0:X\to V_\kappa$。把 $A$ 与准备所需的序列一同列入低层参数，故有 $a_0,\eta_0$ 满足 $e_0(a_0)=A,\ e_0(\eta_0)=\eta$。由 [`wd_prepare_rank_l`](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean#L330) 得到初始乘积和泛型，再用 [`ab_original_zero_l`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/TestRun.lean#L71) 启动零轮。高层有测度的记录与低层的记录配对。此处只需一列 Woodin，不必为旧查询树另保留首项。
 2. **反射。** [`ab_test_l`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/Links.lean#L840) 接受一个任意的指定公式 $\varphi$，并可附加测度运行所需的固定公式列。把本次需要同时为真的有限要求合取为 $\varphi$，把 $A,B$ 和运行资料加入有限参数列。取 $P,\pi$，使初始可数低层及其元素、初始泛型均被固定。[`Rf_hull_d.formula_l`](../YesMetaZFC/Model/SetTheory/Reflection/ReflectedSeed.lean#L68) 给出所要求的真值。把 $B=\omega^\omega$ 及 $A\subseteq B$ 放入要求中。借 $\omega$ 上的逐点固定和函数图的绝对性，$B$ 的原像正是 $B_0$，每个这样的实数也被固定。于是 $A$ 的原像正是 $A_0$，亦见 [`pred_trace_l`](../YesMetaZFC/Model/SetTheory/Reflection/ReflectedSeed.lean#L649)。这一部分没有使用原反例的十八项证书。
@@ -146,7 +146,7 @@ $$
 
 **按源码逐项核验。** 有三处资料需要在抽取引理时保留。
 
-* 在 [`wd_prepare_rank_l` 取原像处](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean#L372)，`aA` 就是整列的原像等式 $e_0(\eta_0)=\eta$。该处的 `A₁` 是序列，本文的实数谓词 $A$ 对应原测度启动文件里的 `U₀`。[现有结论的打包处](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean#L414) 只返回首项及相关界的像等式，未单列 `aA`。此处沿用其实际构造，**在取原像时即保留 `aA`**，再对这个原像建立乘积。仅凭两列都是 Woodin 序列且首项相同，推不出两列相同。
+* [`wd_prepare_rank_l`](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean#L330-L347) 的结论同时给出首项和整列的像等式。证明在[选取原像](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean#L373)时取得 `aA`，并在[返回结果](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean#L415)时保留它。这里 `A₁` 表示序列，本文的实数谓词 $A$ 对应原测度启动文件的 `U₀`。构造乘积时用整列的等式 $e_0(\eta_0)=\eta$，仅有首项相同还不够。
 * 反射之后直接由 [`reals_l`](../YesMetaZFC/Model/SetTheory/Reflection/ReflectedSeed.lean#L587) 得到 $B_0\in P$，由 [`real_image_l`](../YesMetaZFC/Model/SetTheory/Reflection/ReflectedSeed.lean#L551) 识别其像，再用 `pred_trace_l`。配对的初始记录本身和高低目标、测度、基数都列在测试参数里。枚举首项取 [`ab_original_zero_l`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/TestRun.lean#L71) 给出的帧实数，它属于初始低层，故属于 $B_0$。按 [`ce_prefix_l`](../YesMetaZFC/SetTheory/Card/EnumerationPrefix.lean#L16) 补齐所需开头。不需要帧实数等于准备阶段使用的常零二值实数。
 * [`Ab_measured_final_d` 的最后一项](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredRealLimit.lean#L127) 是逐个 $x$ 的 `Rp_bg_d` 双向条件。[其定义](../YesMetaZFC/Model/Forcing/Collapse/ProductRealCollapse.lean#L776) 量化某一实际有限前缀、投影滤子及实数名字。由同文件的 `rp_background_l`，该名字语义与传递扩张中的实数函数图相符。这正是 (M) 的两个包含，未把整个乘积扩张中的每个实数都当作前缀实数。
 

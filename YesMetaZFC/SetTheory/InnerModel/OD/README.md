@@ -20,9 +20,7 @@
 
 | 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [Syntax.lean](Syntax.lean) | 定义内部定义码求值关系，证明 `od_code_unique_l`（在 $\mathrm{ZF}$ 中同一定义码最多定义唯一的对象，与累积层、公式表及参数列的辅助见证选取无关）。 |
-| [Source.lean](Source.lean) | **`od_source_l`** 与 **`od_in_iff_external_l`**：结合有限公式 Lévy 反射与宿主 AST 内部编译器，证明内部谓词 `Od_d x` 恰与“存在标准一阶公式与有限个序数参数在某层 $V_\theta$（或全宇宙）中唯一定义 $x$”等价，且更换有序对编码约定不改变 $\mathrm{OD}$ 类（`od_convention_l`）。 |
-| [Code.lean](Code.lean) | **`od_eval_unique_l`** 与 **`od_one_parameter_l`**：通过典范序数配对将定义码打包为单个序数，证明每个 $\mathrm{OD}$ 对象均由同一条固定一阶公式和一个序数参数唯一指定。 |
+| [Code.lean](Code.lean) | 定义内部定义码求值关系，证明 `od_code_unique_l`（在 $\mathrm{ZF}$ 中同一定义码最多定义唯一的对象，与累积层、公式表及参数列的辅助见证选取无关）。**`od_source_l`** 与 **`od_in_iff_external_l`**：结合有限公式 Lévy 反射与宿主 AST 内部编译器，证明内部谓词 `Od_d x` 恰与“存在标准一阶公式与有限个序数参数在某层 $V_\theta$（或全宇宙）中唯一定义 $x$”等价，且更换有序对编码约定不改变 $\mathrm{OD}$ 类（`od_convention_l`）。**`od_eval_unique_l`** 与 **`od_one_parameter_l`**：通过典范序数配对将定义码打包为单个序数，证明每个 $\mathrm{OD}$ 对象均由同一条固定一阶公式和一个序数参数唯一指定。 |
 | [Definition.lean](Definition.lean) | **`od_sat_l`**、**`od_iff_external_l`**、**`od_ordinal_l`**、**`od_rel_sat_l`**：公开一阶公式接口，证明全体序数及无参数唯一可定义对象均属于 $\mathrm{OD}$，并给出在内部传递集合结构中的相对化解释。 |
 | [Separation.lean](Separation.lean) | **`od_separation_l`**：在 $\mathrm{ZF}$ 下任意给定集合 $X$ 与 $\mathrm{OD}$ 的交集 $X \cap \mathrm{OD}$ 均作为模型内部集合存在。 |
 | [Complexity.lean](Complexity.lean) | **`od_sigma_complexity_l`** 与 **`od_sigma_sat_l`**：利用累积层历史的全称 $\Delta_0$ 证书（`CumulativeCertificate`）将幂集检验有界化，构造出显式的 **$\Sigma_2$ 公式**（形如 $\exists\exists\exists\exists\exists\forall\Delta_0$）并证明其与 `Od_d` 等价。 |
@@ -41,5 +39,4 @@
 | [BinaryParameters.lean](BinaryParameters.lean) | 基于 Kuratowski 有序对合并两个固定参数：$\mathrm{OD}[A][B] = \mathrm{OD}[\langle A, B \rangle]$。 |
 | [Parameters.lean](Parameters.lean) | **`ob_ordinal_parameter_l`**：证明当参数 $A$ 本身为序数（或属于 $\mathrm{OD}$）时，$\mathrm{OD}[A] = \mathrm{OD}$。 |
 | [Relations.lean](Relations.lean) | **`ob_product_l`** 与 **`ob_relation_l`**：证明 $\mathrm{OD}[A]$ 对有限笛卡尔积以及由任意一阶公式在 $\mathrm{OD}[A]$ 容器上分离出的关系集合封闭。 |
-| [Relative.lean](Relative.lean) | **`Op_d`** 与 **`op_statement_l`**：定义允许 $A$ 的内部有限序列 $s \in A^{<\omega}$ 作为参数的圆括号类 $\mathrm{OD}(A)$，证明 $x \in \mathrm{OD}(A) \iff \exists s \in A^{<\omega},\ x \in \mathrm{OD}[\langle A, s \rangle]$。 |
-| [RelativeClosure.lean](RelativeClosure.lean) | **`oa_unique_l`** 与 **`op_member_l`**：使用内部有限序列拼接（`FiniteSequenceJoin`）证明 $\mathrm{OD}[A]$ 与 $\mathrm{OD}(A)$ 均对带有限个类内参数的唯一可定义性封闭，且 $A$ 的每个元素 $a \in A$（取单元素序列 $\langle a \rangle$）均属于 $\mathrm{OD}(A)$。 |
+| [RelativeClosure.lean](RelativeClosure.lean) | **`Op_d`** 与 **`op_statement_l`**：定义允许 $A$ 的内部有限序列 $s \in A^{<\omega}$ 作为参数的圆括号类 $\mathrm{OD}(A)$，证明 $x \in \mathrm{OD}(A) \iff \exists s \in A^{<\omega},\ x \in \mathrm{OD}[\langle A, s \rangle]$。**`oa_unique_l`** 与 **`op_member_l`**：使用内部有限序列拼接（`FiniteSequenceJoin`）证明 $\mathrm{OD}[A]$ 与 $\mathrm{OD}(A)$ 均对带有限个类内参数的唯一可定义性封闭，且 $A$ 的每个元素 $a \in A$（取单元素序列 $\langle a \rangle$）均属于 $\mathrm{OD}(A)$。 |

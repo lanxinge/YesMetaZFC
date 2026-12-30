@@ -1,17 +1,17 @@
 # 内模型理论：Jensen $J$ 层级、$L(\mathbb{R})$、$\mathrm{OD}/\mathrm{HOD}$ 与可容许递归
 
-本模块系统形式化了可构造宇宙 $L$（采用 Jensen 的 $J_\alpha$ 层级）、基于 C 风格 DSL 的集合可计算性理论、$J_\alpha$ 层内的统一局部 $\Sigma_1$ 良序、$\Sigma_1$ 凝聚引理与广义连续统假设（$L \models \mathrm{ZFC} + \mathrm{GCH}$）、相对可构造内模型 $L(\mathbb{R})$、序数可定义类 $\mathrm{OD}$ 与遗传序数可定义类 $\mathrm{HOD}$（含参数化版本 $\mathrm{HOD}[A]$ 与 $\mathrm{HOD}(A)$），以及弱齐性力迫扩张下的 $\mathrm{HOD}$ 比较定理。
+本目录包含[集合谓词的 Jensen 层级](Jensen/README.md)、[Dodd–Jensen 核心模型](DoddJensen/README.md)、可构造宇宙 $L$（采用 Jensen 的 $J_\alpha$ 层级）、基于 C 风格 DSL 的集合可计算性理论、$J_\alpha$ 层内的统一局部 $\Sigma_1$ 良序、$\Sigma_1$ 凝聚引理与广义连续统假设（$L \models \mathrm{ZFC} + \mathrm{GCH}$）、相对可构造内模型 $L(\mathbb{R})$、序数可定义类 $\mathrm{OD}$ 与遗传序数可定义类 $\mathrm{HOD}$（含参数化版本 $\mathrm{HOD}[A]$ 与 $\mathrm{HOD}(A)$），以及弱齐性力迫扩张下的 $\mathrm{HOD}$ 比较定理。
 
 - **导入入口**：
   - 内模型总入口：`import YesMetaZFC.SetTheory.InnerModel`
   - 弱齐性力迫 $\mathrm{HOD}$ 比较：`import YesMetaZFC.Model.Forcing.Homogeneous.HOD`（或总入口 `YesMetaZFC.Model.Forcing`）
-- **语义约定**：底层复用 [规范序数与公式编码](../../Model/README.md) 处理模型内部的有限序数序列、公式码与满足关系。所有模型侧定理均允许背景模型的内部 $\omega$ 在外部非标准、隶属关系在外部非良基；良序、序数、有限性与幂集始终在所选模型内部解释。代码中的 `hZF` 前提不包含背景模型的选择公理。
+模型内部的序数、良序、有限性和幂集都按所选模型解释。`hZF` 不包含对象理论的选择公理。涉及外部可达性或良基性的结果按各声明中的 `Acc`、`WellFounded` 前提使用。公式码和有限赋值见[模型语义导览](../../Model/README.md)。
 
 ---
 
 ## 子目录架构与阅读导航
 
-本目录下的 12 个子目录按数学依赖关系递进组织，每个子目录均配有独立的 `README.md` 说明其内部模块职责与调用顺序：
+下表按阅读顺序列出各子目录。集合谓词的逐层闭包见 Jensen，固定传递集起层的相对构造见 Relative。
 
 | 阶段 | 子目录 | 核心数学职责 | 理论基底 |
 | --- | --- | --- | --- |
@@ -27,6 +27,7 @@
 | **10. 相对构造与 $L(A,\mathbb R)$** | [Relative](Relative/README.md) | 传递集上的相对 Jensen 层级、规范内模型 $L(A,\mathbb R)\models\mathrm{ZF}$、博弈收益集呈示与最小坏码提取 | $\mathrm{KPi}$ / $\mathrm{ZF}$ |
 | **11. 序数可定义类 $\mathrm{OD}$** | [OD](OD/README.md) | 基于内部 $V_\theta$ 满足关系的 $\mathrm{OD}$ 定义、单序数定义码、$\Sigma_2$ 复杂度、最小码良序及带参数版本 $\mathrm{OD}[A]$ 与 $\mathrm{OD}(A)$ | $\mathrm{ZF}$ |
 | **12. 遗传序数可定义类 $\mathrm{HOD}$** | [HOD](HOD/README.md) | $\mathrm{HOD}$ 的 $\Sigma_2$ 定义与选择公理、$\mathrm{HOD}[A] \models \mathrm{ZFC}$、$\mathrm{HOD}(A) \models \mathrm{ZF}$ 及用于弱齐性力迫比较的序数良基关系呈现 | $\mathrm{ZF}$ |
+| **13. Dodd–Jensen 核心模型** | [DoddJensen](DoddJensen/README.md) | 单测度迭代、鼠模型比较、`dj_core_zfc_l`、覆盖与奇异基数后继计算 | ZFC。GCH、覆盖和后继计算另用 `¬ Im_measurable_d Z` |
 
 ---
 
@@ -35,19 +36,21 @@
 | 研究方向 | 核心可调用入口 | 所需背景理论与结论范围 |
 | --- | --- | --- |
 | **$J$ 闭包、层级与可构造公理** | [Jensen/Constructibility](Jensen/Constructibility.lean)：`l_model_kpl_l`、`l_model_kpi_l` | 在 $\mathrm{KPi}$（$\mathrm{KP}$ + 完整公式成员归纳）下构造 $J_\alpha$ 并类模型 $L$，证明其满足 $\mathrm{KP} + V=L$ 及完整公式成员归纳 |
-| **基本集合计算与 `setfn!` DSL** | [Totality](Computation/Totality.lean)、[Delta0](Computation/Delta0.lean)、[Sigma1](Computation/Sigma1.lean)、[DSL](../../Tactic/DSL/SetFn.lean) | 在 $\mathrm{KP}$ 下实现 rudimentary 基础运算、$\Delta_0$ 公式判定与 $\Sigma_1$ 见证验证的双向编译，并提供 C 风格 `setfn!` 宏前端 |
+| **集合谓词 $J[A]$** | [PredicateHierarchy](Jensen/PredicateHierarchy.lean)、[PredicateModel](Jensen/PredicateModel.lean) | KPi 下给出集合谓词的层方程，ZF 下并类满足 ZFC。 |
+| **Dodd–Jensen 核心模型** | [CoreUniverse](DoddJensen/CoreUniverse.lean)、[CoveringTheorem](DoddJensen/CoveringTheorem.lean) | ZFC 下 `dj_core_zfc_l` 给出核心模型的 ZFC 证书。覆盖另需排除含可测基数的内模型。 |
+| **基本集合计算与 `setfn!` DSL** | [Totality](Computation/Totality.lean)、[Delta0](Computation/Delta0.lean)、[Search](Computation/Search.lean)、[DSL](../../Tactic/DSL/SetFn.lean) | 在 $\mathrm{KP}$ 下实现 rudimentary 基础运算、$\Delta_0$ 公式判定与 $\Sigma_1$ 见证验证的双向编译，并提供 C 风格 `setfn!` 宏前端 |
 | **$\Delta_1$ 可定义性与可计算性等价** | [Readback](Computation/Readback.lean)：`cd_equiv_l` | 在 $\mathrm{KPi} + V=L$ 下证明：由互补 $\Sigma_1$ 正规形定义的 $\Delta_1$ 关系与总 $J$-搜索布尔程序双向等价 |
 | **全局及逐层局部 Jensen 良序** | [Order/Statement](Order/Statement.lean)：`jh_order_model_l`；[Uniform](Order/Uniform.lean)：`jh_local_sigma1_l` | 在 $\mathrm{KPi}$ 下构造单一无参数 $\Sigma_1$ 公式，在每个非空 $J_\alpha$ 层内定义 $\Delta_1$ 良序（无需假设单层可容许），且每个元素的完整前驱初段均留在同层 |
-| **Mostowski 坍塌与 $\Sigma_1$ 凝聚** | [Condensation](Condensation.lean)：`jc_bounded_condensation_l` | 在 $\mathrm{KPi}$ 下证明：任意内部基数大小的 $\Sigma_1$ 初等子结构 $X \prec_{\Sigma_1} J_\alpha$ 坍缩为唯一的 $J_\beta$ 层，并给出高度单射 $\beta \to X$ |
+| **Mostowski 坍塌与 $\Sigma_1$ 凝聚** | [`jc_bounded_condensation_l`](Condensation/Size.lean) | 在 $\mathrm{KPi}$ 下证明：任意内部基数大小的 $\Sigma_1$ 初等子结构 $X \prec_{\Sigma_1} J_\alpha$ 坍缩为唯一的 $J_\beta$ 层，并给出高度单射 $\beta \to X$ |
 | **$L$ 满足 $\mathrm{ZFC} + \mathrm{GCH}$** | [GCH/Model](GCH/Model.lean)：`l_model_gch_l` | 仅需背景满足 $\mathrm{ZF}$，证明同一内模型 $L$ 满足完整的 **$\mathrm{ZFC} + \mathrm{GCH}$**（后继基数与幂集均在 $L$ 内部解释） |
 | **相对 Jensen 构造与 $L(A,\mathbb R)$** | [Relative](Relative/README.md) 中的 `la_model_zf_l`、`lar_model_zf_l`、`lr_model_zf_l` | 在 $\mathrm{ZF}$ 下以 $\mathrm{TC}(\{A,\mathbb R\})$ 构造规范相对内模型。空谓词时与原 $L(\mathbb R)$ 相同 |
 | **实数依赖选择与完整 DC** | [LarDC](Relative/LarDC.lean)、[LarDCExact](Relative/LarDCExact.lean) | 在 ZF 中，背景的 $\mathrm{DC}_{\mathbb R}$ 等价于每个实数集参数 $A$ 都给出 $L(A,\mathbb R)\models\mathrm{DC}$。`lar_dc_d` 是 ZFC 中的推论 |
 | **泛 Baire 集与决定性** | [闭句语义](../LargeCardinal/Determinacy/LarPlus.lean)、[大基数主定理](../LargeCardinal/Determinacy/LRealPlus.lean) | `wd_ub_lar_ad_plus_dc_d` 在 ZFC 加 $\omega$ 个 Woodin 与上方一个可测基数下推导 $A\in\Gamma^\infty\Rightarrow L(A,\mathbb R)\models\mathrm{AD}^+ + \mathrm{DC}$ |
-| **$\mathrm{OD}/\mathrm{HOD}$、最小码与选择集** | [OD](OD.lean)、[HOD](HOD.lean)：`od_iff_external_l`、`hod_sigma_sat_l`、`hod_model_choice_l` | 在 $\mathrm{ZF}$ 下完成内部定义、$\Sigma_2$ 成员刻画、$\mathrm{OD}$ 最小序数代表与全局良序，以及 $\mathrm{HOD}$ 内部选择集构造 |
+| **$\mathrm{OD}/\mathrm{HOD}$、最小码与选择集** | [`od_iff_external_l`](OD/Definition.lean)、[`hod_sigma_sat_l`](HOD/Definition.lean)、[`hod_model_choice_l`](HOD/Choice.lean) | 在 $\mathrm{ZF}$ 下完成内部定义、$\Sigma_2$ 成员刻画、$\mathrm{OD}$ 最小序数代表与全局良序，以及 $\mathrm{HOD}$ 内部选择集构造 |
 | **带参数内模型 $\mathrm{HOD}[A]$ 与 $\mathrm{HOD}(A)$** | [BracketChoice](HOD/BracketChoice.lean)：`hb_model_zfc_l`；[Models](HOD/Models.lean)：`hp_model_zf_l` | 在 $\mathrm{ZF}$ 下证明：固定整集参数 $A$ 的 $\mathrm{HOD}[A]$ 满足 $\mathrm{ZFC}$；允许 $A$ 的内部有限序列作参数的 $\mathrm{HOD}(A)$ 满足 $\mathrm{ZF}$ |
 | **弱齐性力迫下的 $\mathrm{HOD}$ 比较** | [Homogeneous/HOD](../../Model/Forcing/Homogeneous/HOD.lean)：`whom_hod_comparison_l`、`whom_hb_comparison_l` | 在 $\mathrm{ZF}$ 下证明：若弱齐性力迫偏序具有 $\mathrm{OD}$（或 $\mathrm{OD}[A]$）呈现，则泛型扩张的 $\mathrm{HOD}$ 包含于地模型 $\mathrm{HOD}$ 的嵌入像（含 Cohen 力迫实例） |
 
-> **说明**：上表中的模型性结论是对一阶集合论公理与公理模式的模型语义证明。可构造公理 $V=L$ 已接入一阶推导核 `Derives`，但模型语义定理本身不等同于纯句法 `Derives` 推导。理论强度的精确区分见下文 [理论与模型的分层](#理论与模型的分层)，待扩展方向见 [尚未完成](#尚未完成)。
+> **说明**：上表中的模型性结论是对一阶集合论公理与公理模式的模型语义证明。可构造公理 $V=L$ 已接入一阶推导核 `Derives`，但模型语义定理本身不等同于纯句法 `Derives` 推导。理论强度的精确区分见下文 [理论与模型的分层](#2-理论与模型的分层)，待扩展方向见 [尚未完成](#尚未完成)。
 
 ---
 
@@ -57,23 +60,29 @@
 | --- | --- |
 | [KP/Sigma1](../KP/Sigma1.lean) | `KP.s1_collection_l`（收集 $\Sigma_1$ 输出与见证）、`KP.d1_separation_l`（互补 $\Sigma_1$ 定义的 $\Delta_1$ 分离）、`KP.s1_image_l`（单值 $\Sigma_1$ 关系的像集）；仅需基础 $\mathrm{KP}$。 |
 | [KP/Kuratowski](../KP/Kuratowski.lean) | Kuratowski 有序对编码的 $\Delta_0$ 关系图及 $\mathrm{KP}$ 中的笛卡尔积构造。 |
-| [Rudimentary/Syntax & Construction](Rudimentary/Construction.lean) | 9 个 Jensen 基础运算与 4 个传递性辅助运算的关系规格、一阶公式与语义对应；`rd_fun_unique_l` 仅需外延性，`rd_fun_exists_l` 在任意 $\mathrm{KP}$ 模型中构造全部 13 项运算的输出。 |
-| [Rudimentary/Graph & Step](Rudimentary/Step.lean) | 13 项基础运算与一步扩张算子 $s(U)$ 的显式 $\Delta_0$ 关系图、$\mathrm{KP}$ 总性及传递性保持。 |
+| [Rudimentary/Construction](Rudimentary/Construction.lean) | 9 个 Jensen 基础运算与 4 个传递性辅助运算的关系规格、一阶公式与语义对应；`rd_fun_unique_l` 仅需外延性，`rd_fun_exists_l` 在任意 $\mathrm{KP}$ 模型中构造全部 13 项运算的输出。 |
+| [Rudimentary/Step](Rudimentary/Step.lean) | 13 项基础运算与一步扩张算子 $s(U)$ 的显式 $\Delta_0$ 关系图、$\mathrm{KP}$ 总性及传递性保持。 |
 | [Axioms/KPInduction](../Axioms/KPInduction.lean) & [模型接口](../../Model/SetTheory/KPInduction.lean) | 显式理论扩张 $\mathrm{KPi}$（基础 $\mathrm{KP}$ + 全体一阶公式的隶属归纳模式）；`KPi.models_iff_l` 给出模型语义，`KPi.induction_d` 接入 Hilbert 推导核，`ZF.models_kpi_l` 证明任意 $\mathrm{ZF}$ 模型满足 $\mathrm{KPi}$。 |
 | [Recursion/Existence](Recursion/Existence.lean) & [KP/Natural](../KP/Natural.lean) | 在 $\mathrm{KPi}$ 中证明任意 $\Sigma_1$ 全函数的内部隶属递归存在唯一性，并构造最小无穷序数 $\omega$。 |
 | [Rudimentary/Hull](Rudimentary/Hull.lean) | Rudimentary 闭包 `rd_closure_s` 的 $\Sigma_1$ 正规形、封闭性、最小性、单调性与传递性保持（`rd_closure_spec_l`）。 |
 | [Jensen/Hierarchy](Jensen/Hierarchy.lean) & [Bounded](Separation/Bounded.lean) | $J_\alpha$ 层级（`J_d`）的存在唯一性及零、后继、极限三条层级方程；`rd_separation_l` 由有限基真值表与参数纤维证明 $\Delta_0$ 分离封闭性。 |
 | [Jensen/Class](Jensen/Class.lean) & [Model](Jensen/Model.lean) | $J$ 并类（可构造宇宙 $L$）的 $\Sigma_1$ 定义、统一层界、类内分离与序数包含性；`l_model_kp_l` 核验 $L$ 满足基础 $\mathrm{KP}$ 公理。 |
-| [Jensen/Relativization](Jensen/Relativization.lean) & [Constructibility](Jensen/Constructibility.lean) | 公式相对化 `l_rel_m` 与 `l_model_kpi_l`（$L$ 满足 $\mathrm{KPi}$）；`l_jh_value_iff_l` 证明 $J_\alpha$ 层级在 $L$ 内外绝对，从而 `l_model_vl_l` 与 `l_model_kpl_l` 证明 $L \models \mathrm{KP} + V=L$。 |
-| [Jensen/ZF/*](Jensen/ZF/Model.lean) | 在背景 $\mathrm{ZF}$ 下，结合 Lévy 反射将对构造查询封闭的传递集之 $L$-截口识别为极限层 $J_\alpha$（`jl_cut_l`），依次证明 $L$ 的全分离（`l_model_full_separation_l`）、全收集（`l_model_full_collection_l`）与幂集公理（`l_model_power_l`），得到 `l_model_zfl_l`（$L \models \mathrm{ZF} + V=L$）。 |
-| [Computation/Program & Totality](Computation/Totality.lean) | 集合计算程序码 `Cp_code`、关系求值 `Cp_eval_d` 与有界计算证书；在基础 $\mathrm{KP}$ 中证明求值唯一性与总性（`cp_eval_total_l`）。 |
-| [Computation/Formula & Delta0 & Sigma1](Computation/Sigma1.lean) | 生成计算图及其补集的互补 $\Sigma_1$ 公式（即 $\Delta_1$ 图）；实现无自由变量 $\Delta_0$ 公式与判定程序的双向编译（`cp_delta_l`），以及 $\Sigma_1$ 矩阵与见证验证程序的双向编译（`cp_verifier_l`）。 |
+| [Jensen/Constructibility](Jensen/Constructibility.lean) | 公式相对化 `l_rel_m` 与 `l_model_kpi_l`（$L$ 满足 $\mathrm{KPi}$）；`l_jh_value_iff_l` 证明 $J_\alpha$ 层级在 $L$ 内外绝对，从而 `l_model_vl_l` 与 `l_model_kpl_l` 证明 $L \models \mathrm{KP} + V=L$。 |
+| [Jensen/ZF/Model](Jensen/ZF/Model.lean) | 在背景 $\mathrm{ZF}$ 下，结合 Lévy 反射将对构造查询封闭的传递集之 $L$-截口识别为极限层 $J_\alpha$（`jl_cut_l`），依次证明 $L$ 的全分离（`l_model_full_separation_l`）、全收集（`l_model_full_collection_l`）与幂集公理（`l_model_power_l`），得到 `l_model_zfl_l`（$L \models \mathrm{ZF} + V=L$）。 |
+| [Computation/Formula](Computation/Formula.lean)、[Totality](Computation/Totality.lean) | 集合计算程序码 `Cp_code`、关系求值 `Cp_eval_d` 与有界计算证书；在基础 $\mathrm{KP}$ 中证明求值唯一性与总性（`cp_eval_total_l`）。 |
+| [Computation/Formula](Computation/Formula.lean)、[Delta0](Computation/Delta0.lean)、[Search](Computation/Search.lean) | 生成计算图及其补集的互补 $\Sigma_1$ 公式（即 $\Delta_1$ 图）；实现无自由变量 $\Delta_0$ 公式与判定程序的双向编译（`cp_delta_l`），以及 $\Sigma_1$ 矩阵与见证验证程序的双向编译（`cp_verifier_l`）。 |
 | [DSL](../../Tactic/DSL/SetFn.lean) · [Library](Computation/Library.lean) | C 风格集合宏 `setfn!`（支持局部变量、集合布尔表达式与 `union_for` 循环）及交集、笛卡尔积等标准程序实例。 |
-| [Computation/Stage & SearchTotal](Computation/SearchTotal.lean) | 沿内部 $J_\alpha$ 层级扫描的搜索程序 `Cs_code`；在 $\mathrm{KP}$ 中将执行关系内部化为 $\Sigma_1$ 公式，在 $\mathrm{KPi}$ 中由内部隶属归纳证明一旦命中即存在最早停机层（`cs_scan_exists_l`）。 |
-| [Computation/Delta1 & Readback](Computation/Readback.lean) | 在 $\mathrm{KPi} + V=L$ 下实现互补 $\Sigma_1$ 正规形与总 $J$-搜索布尔程序的双向编译，`cd_equiv_l` 证明 **$\Delta_1$ 可定义性等价于 $J$-搜索可计算性**（`D1_defined_d R ↔ Cs_computable_d R`）。 |
-| [ProofCode/*](ProofCode/Coverage.lean) | 模型内部编码的 $J$-构造推导树（叶码引用 $J_\alpha$ 层，运算码引用 13 项基础运算）；证明语法证书与求值证书的往返、求值唯一性，以及 **`Pc_coded_d x ↔ L_d x`**（$L$ 中元素恰为有推导码的对象，`pc_coded_iff_l`）。 |
+| [Computation/Search](Computation/Search.lean)、[Delta1](Computation/Delta1.lean) | 沿内部 $J_\alpha$ 层级扫描的搜索程序 `Cs_code`；在 $\mathrm{KP}$ 中将执行关系内部化为 $\Sigma_1$ 公式，在 $\mathrm{KPi}$ 中由内部隶属归纳证明一旦命中即存在最早停机层（`cs_scan_exists_l`）。 |
+| [Computation/Delta1](Computation/Delta1.lean)、[Readback](Computation/Readback.lean) | 在 $\mathrm{KPi} + V=L$ 下实现互补 $\Sigma_1$ 正规形与总 $J$-搜索布尔程序的双向编译，`cd_equiv_l` 证明 **$\Delta_1$ 可定义性等价于 $J$-搜索可计算性**（`D1_defined_d R ↔ Cs_computable_d R`）。 |
+| [ProofCode/Coverage](ProofCode/Coverage.lean) | 模型内部编码的 $J$-构造推导树（叶码引用 $J_\alpha$ 层，运算码引用 13 项基础运算）；证明语法证书与求值证书的往返、求值唯一性，以及 **`Pc_coded_d x ↔ L_d x`**（$L$ 中元素恰为有推导码的对象，`pc_coded_iff_l`）。 |
 
 ---
+
+### 1.1 集合谓词与传递集起层
+
+给定集合谓词 $A$，[`ra_cut_iff_l`](Jensen/PredicateStep.lean) 在基本运算中加入 $x\mapsto x\cap A$。[`ja_successor_l` 与 `ja_limit_l`](Jensen/PredicateHierarchy.lean) 分别描述 $J[A]$ 的后继和极限。背景满足 ZF 时，并类 [`ja_model_zfc_l`](Jensen/PredicateModel.lean) 满足 ZFC。类公式谓词的切片和相容性另见 [PredicateClass](Jensen/PredicateClass.lean)。
+
+[Relative](Relative/README.md) 从给定传递集出发，应用于 $L(A)$ 和 $L(A,\mathbb R)$。引用时应说明选取的起层和后继运算。不同定义之间的逐层对应需要单独的比较定理。
 
 ## 2. 理论与模型的分层
 
@@ -131,11 +140,11 @@ def cp_product_l : Cp_code 2 := setfn! (x, y) {
 
 | 核心声明 | 数学结论（背景仅需 $\mathrm{KPi}$，单层 $J_\alpha$ 无需满足 $\mathrm{KP}$） |
 | --- | --- |
-| [Order/Successor](Order/Successor.lean)：`rw_successor_correct_l` | 微后继载体的集合编码良序与端延拓性质（仅需 $\mathrm{KP}$） |
+| [Order/Formula](Order/Formula.lean)：`rw_successor_correct_l` | 微后继载体的集合编码良序与端延拓性质（仅需 $\mathrm{KP}$） |
 | [Order/Macro](Order/Macro.lean)：`jh_order_rep_l` | 每个宏观层 $J_\alpha$ 均精确识别为有序微层级中的特定一层，且各层均为全局序的初段 |
 | [Order/Uniform](Order/Uniform.lean)：`jh_local_sigma1_l` | **统一局部 $\Sigma_1$ 可定义性**：同一条无参数 $\Sigma_1$ 公式 `js_less_s` 在每个非空 $J_\alpha$ 内部直接定义全局 Jensen 序 `Js_lt_d` 在 $J_\alpha$ 上的限制（$J_\alpha \models \texttt{js\_less\_s}(x,y) \iff \texttt{Js\_lt\_d}(x,y)$） |
-| [Order/Initial](Order/Initial.lean)：`jh_initial_in_l`、`jh_initial_local_l` | 对任意 $x \in J_\alpha$，其完整全局前驱初段 $I_x = \{y : y <_J x\}$ 留在同一个 $J_\alpha$ 内，且由初段公式 `js_initial_s` 在 $J_\alpha$ 内部精确计算 |
-| [Order/Global](Order/Global.lean)：`jh_local_delta1_l` | 正反两条 $\Sigma_1$ 比较证书在每个非空 $J_\alpha$ 层内部互补（局部 $\Delta_1$） |
+| [Order/InitialSigma1](Order/InitialSigma1.lean)：`jh_initial_in_l`、`jh_initial_local_l` | 对任意 $x \in J_\alpha$，其完整全局前驱初段 $I_x = \{y : y <_J x\}$ 留在同一个 $J_\alpha$ 内，且由初段公式 `js_initial_s` 在 $J_\alpha$ 内部精确计算 |
+| [Order/Statement](Order/Statement.lean)：`jh_local_delta1_l` | 正反两条 $\Sigma_1$ 比较证书在每个非空 $J_\alpha$ 层内部互补（局部 $\Delta_1$） |
 | [Order/Statement](Order/Statement.lean)：`jh_order_model_l`、`js_l_model_l` | 每个非空 $J_\alpha$ 层、整个内模型 $L$ 以及 $\mathrm{KPi} + V=L$ 均满足同一条全局良序与初段集合性句子 `js_universe_s` |
 
 ---
@@ -184,7 +193,6 @@ def cp_product_l : Cp_code 2 := setfn! (x, y) {
 
 | 待扩展课题 | 当前已具备的基础与待完成的结论 |
 | --- | --- |
-| **带谓词的相对构造 $L[A]$** | 已完成以传递集 $\mathrm{TC}(\{A\})$ 为起层的 $L(A)$ 型构造及 $L(\mathbb{R}) \models \mathrm{ZF}$；每步对额外谓词 $A \cap J_\alpha$ 取闭包的方括号内模型 $L[A]$ 尚未实现。 |
 | **一般可容许递归语法归一化** | 已完成单存在量词 `S1_binary` 正规形及互补 $\Delta_1$ 关系与 $J$-搜索程序的等价；一般 Lévy $\Sigma_1$ 公式向该正规形的自动语法归约，以及模型内部非标准 DSL 程序码的统一解释器尚未展开。 |
 | **归纳强度的进一步下探** | 当前总 $J$-搜索、$J_\alpha$ 层递归与全局良序构建在 $\mathrm{KPi}$ 上；将相关端点进一步下探至基础 $\mathrm{KP} + V=L$ 仍需独立证明。 |
 | **不同 $L$/$J$ 层级定义的等价性** | 本库固定使用 13 项 rudimentary 有限基与宏观层方程 $J_0 = \emptyset$、$J_{\alpha+1} = \mathop{\mathrm{Rud}}\nolimits(J_\alpha \cup \{J_\alpha\})$、$J_\lambda = \bigcup_{\alpha < \lambda} J_\alpha$；它与一般 rudimentary 项定义或基于 $\mathop{\mathrm{Def}}\nolimits(L_\alpha)$ 的传统 Gödel $L_\alpha$ 层级之间的逐层对应尚未单独形式化。 |

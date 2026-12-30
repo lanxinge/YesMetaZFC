@@ -46,3 +46,39 @@ $$
 正向用同实数模型间的[实数序列下传](../../../Model/SetTheory/Images/RealSequencePull.lean)。逆向给定实数子集 $X$ 上处处有后继的关系，把有效边的两个端点交织成实数，令 $A$ 收集所有这些码。$L(A,\mathbb R)$ 解出边集后，取第一坐标投影就能恢复 $X$。于是该模型中的链也满足背景中的要求。这里的 $A$ 可以依赖于待处理的关系。
 
 单独构建这两项等价与 ZFC 推论可运行 `lake --wfail build +YesMetaZFC.SetTheory.InnerModel.Relative.LarDCExact`。
+
+## 带实数参数的层与序数编码
+
+### 实数种子与模板
+
+| 模块 | 数学内容 |
+| --- | --- |
+| [AnalyticDiagonal](AnalyticDiagonal.lean) | 相对构造类中的实际非解析高度检验 |
+| [RealCapture](RealCapture.lean) | 用实际小壳压低相对构造层号 |
+| [RealSeed](RealSeed.lean) | 实数基集传递闭包的四步刻画 |
+| [RealTemplateSet](RealTemplateSet.lean) | 全部有限模板共用的实际查询谓词 |
+| [RealTemplateSyntax](RealTemplateSyntax.lean) | 带集合参数的有限实数量词模板 |
+| [SeedAbsoluteness](SeedAbsoluteness.lean) | 相对构造类中的种子与规范层 |
+
+### 有序层与定义码
+
+| 模块 | 数学内容 |
+| --- | --- |
+| [OrderedHierarchy](OrderedHierarchy.lean) | 从给定良序种子出发的有序 Jensen 微层级 |
+| [OrderedLevels](OrderedLevels.lean) | 相对 Jensen 宏层的有序微层识别 |
+| [OrderedMinimum](OrderedMinimum.lean) | 相对构造层中的最小候选及共同背景中的识别 |
+| [OrderedMinimumCertificate](OrderedMinimumCertificate.lean) | 最小相对构造候选的有界证书 |
+| [OrdinalCode](OrdinalCode.lean) | 相对构造类中用序数子集编码传递集 |
+| [OrdinalDefinition](OrdinalDefinition.lean) | 相对 Jensen 层的实际序数定义码 |
+| [OrdinalWitness](OrdinalWitness.lean) | 相对构造模型的最小序数见证 |
+| [SingletonOrdinal](SingletonOrdinal.lean) | 单点实数种子的最小序数见证 |
+| [WellOrderedSeed](WellOrderedSeed.lean) | 以内部可良序传递集生成的模型满足选择公理 |
+
+### 可容许性与层内性质
+
+| 模块 | 数学内容 |
+| --- | --- |
+| [Admissible](Admissible.lean) | 弱背景中的相对构造类收集与 KP |
+| [CountableLevel](CountableLevel.lean) | 可数传递种子的实际相对层大小 |
+| [MeasurableLayer](MeasurableLayer.lean) | 可测高度处的原相对评价层 |
+| [SkolemRecovery](SkolemRecovery.lean) | 相对构造类中的规范壳与传递坍塌 |

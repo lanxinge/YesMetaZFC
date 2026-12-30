@@ -1,5 +1,7 @@
 # Pmax 最大性目标与条件构造的优化
 
+[源码与定理入口](../YesMetaZFC/SetTheory/Pmax/README.md)
+
 本项目的 Pmax 主线以带实数集参数及非平稳理想谓词的 Π₂ 最大性为终点。
 [模型序列与闭性](PMAX_CLOSURE.md) 是其中一个模块；其中对上游存在性输入的局部削减，
 不能作为整条主线的条件构造规格。本稿固定目标并展开所需的实际构造。
@@ -144,7 +146,7 @@ $$
 
 若 D＝U_a，则代入 x＝a 得到 a∈D 当且仅当 a∉D，故 D 非解析。
 仓库已有对应的
-[通用集对角论证](../YesMetaZFC/SetTheory/Descriptive/Projective/Strict.lean#L1053)。
+[通用集对角论证](../YesMetaZFC/SetTheory/Descriptive/Projective/Strict.lean#L903)。
 
 设较大传递捕获模型 N 中有树 T_D，其在真实背景中的投影恰为 D。
 只需 T_D 的标号集能由 N 内的一个序数枚举。
@@ -762,7 +764,7 @@ $$
 T 内保存原史的完整有界档案，末箭头的临界序数像及参数像与 q 的坐标相同，末理想的迹满足 (C2)。
 J 在 T 中是实际的正规、非主且 precipitous 的非平稳理想。该构造也给出同一个 A∩T，
 并沿每条输入迭代读取 (C3)。T 内的实际相对幂集、临界序数的有界理想段和内部统一化给出再次准备所需的原生行。
-`co_prepare_lr_l` 从总 Woodin 极限及其上可测基数和给定原行直接构造上述输出，原条件码与档案的起点逐槽一致。
+[FamilyBudget](../YesMetaZFC/SetTheory/Pmax/Condition/FamilyBudget.lean) 中，`co_pmax_prepare_lr_l` 从 Woodin 极限及上方可测基数和原条件构造严格加强。若需读取原档案起点，使用同文件的 `co_pmax_prepare_budget_l`，其中第 8、9、10、25、26 槽与原数据逐一对应。
 `Co_zfc_circle_d` 按 [Larson §1–2](https://paulblarson.github.io/pmhand.pdf#page=7) 组织条件理论。
 T 满足保留全分离的基本 ZF 公理、序数双射形式的选择、内部 ω₁ 的双幂集，以及可定义类树的极大分支模式。
 其中选择和分支由同一个规范小壳名字的逐式反射给出，双幂集来自共用准备滤子下的两次实际幂集。

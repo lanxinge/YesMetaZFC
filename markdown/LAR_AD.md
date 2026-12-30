@@ -1,32 +1,34 @@
-# 带泛 Baire 谓词的 $L(A, \mathbb{R})$ 决定性：最小代码成本强化总纲
+# 带泛 Baire 谓词的 $L(A,\mathbb R)$ 决定性
 
-> **12 小时集群纸面推导与持续精化总控文档**
-> - **推导时间窗口**：2026-12-25 21:42 — 2026-12-26 09:42（+08:00）
-> - **核心课题**：在不假定背景模型 $\mathcal{M}$ 外部良基（无 `WellFounded M.mem` / 无 `Acc M.mem κ`）、不假定内部自然数集 $\omega$ 外部标准、且严格使用最弱数学前提的条件下，以**最小代码改动成本**将现有 [`wd_lr_ad_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)（$L(\mathbb{R}) \models \mathrm{AD}$）原地强化为带泛 Baire 谓词的 **$L(A, \mathbb{R}) \models \mathrm{AD}$**，使 $A = \emptyset$ 成为零兼容层字面特例，并为攻克 **Woodin Remark 4.4 / Poveda Corollary 3.8**（$V = \mathrm{Ultimate}\text{-}L \implies \neg\exists\delta\text{ 超紧}$）奠定直接形式化基石。
+## 从源码选择入口
 
----
+在 ZFC 中给定一列严格递增的 $\omega$ 个 Woodin 基数和上方一个可测基数。对内部泛 Baire 实数集 $A$，仓库给出 $L(A,\mathbb R)\models\mathrm{AD}^++\mathrm{DC}$ 的模型论版本和一阶推导。证明适用于外部非良基、内部自然数非标准的模型。
 
-## 0. 六卷专著体系导航与当前进度
+| 已有输入 | 使用的声明 |
+| --- | --- |
+| 泛 Baire 谓词或拓扑见证 | [LReal](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) 中的 `wd_gamma_lar_ad_l`、`wd_ub_lar_ad_l`，空谓词情形用 `wd_lr_ad_l`。相应的一阶推导是 `wd_ub_lar_ad_d` 与 `wd_lr_ad_d`。 |
+| 每个 Woodin 坐标上的坍缩覆盖 | [`wd_tc_lar_ad_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/CollapseTest.lean) 处理逐坐标树条件。固定单个检验坐标的加强见 [BoundedPlus](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/BoundedPlus.lean)。 |
+| AD⁺ 和完整 DC | [LRealPlus](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 中的 `wd_gamma_lar_ad_plus_dc_l` 和 `wd_ub_lar_ad_plus_dc_d`。参阅[第二条路线](LAR_AD_PLUS_BASIS.md)、[完整 DC 的背景条件](LAR_AD_PLUS.md#62-完整-dc-的精确背景条件)和[证明模块对照](LAR_AD_PLUS.md#7-第二条路线的形式化)。 |
 
-> **同一前提下的 AD⁺ + DC**　[`wd_ub_lar_ad_plus_dc_d`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LRealPlus.lean) 已沿[第二条路线](LAR_AD_PLUS_BASIS.md)完成形式推导。见[完整 DC 的精确背景条件](LAR_AD_PLUS.md#62-完整-dc-的精确背景条件)和[证明模块对照](LAR_AD_PLUS.md#7-第二条路线的形式化)。本专题保留原 AD 路线。下表记录各卷纸面工作，形式化范围以[已编译的声明](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md)为准。
+## 六卷纸面研究
 
-| 卷次 | 文档链接 | 核心内容与已闭合成就 | 当前状态 |
-| :---: | :--- | :--- | :---: |
-| **第 I 卷** | **[LAR_AD.md](LAR_AD.md)**（本文档） | 主定理两级陈述、四大核心突破总结、10 层严格无环 `import` DAG、零改动边界与全仓净负/近零代码账单 | **已完成六卷跨卷一致性锁死与战术级闭环** |
-| **第 II 卷** | **[LAR_AD_TYPE_GAME.md](LAR_AD_TYPE_GAME.md)** | `Types/`(15) + `Game/`(~120) + 查询树 **0 行业务逻辑改动**、`Nkpair_d` 80 槽 **0 平移**、**`qs_signed_trees_l`“一核三用”双树主引擎**、Kripke 小偏序吸收与含有限 $n$-Woodin 阶梯 $\Lambda_n(A)$ 的全谱系大基数阈值表 | **已完成 `qs_signed_trees_l` 三实例（`AD` / $L_{\omega_1}(A,\mathbb{R})$ / $\mathbf{\Delta}^2_1(A)$）与 `LReal.lean` 9 大主定理草稿** |
-| **第 III 卷** | **[LAR_AD_ABSORPTION.md](LAR_AD_ABSORPTION.md)** | 纯 `ZFC` + $\kappa$ 强不可达**免 `ZF.lr_finite_l` 全 `IsDelta0` 树秩压缩**（双输出 `Ub_poset_trees_d ∧ Ub_tree_pair_d`）、`Ap_name_d` + `Fp_sym_name_d`、零改动穿越 `TestRun.lean` 与双路线闭合 | **已完成 `{M}` 隐式 `(C Q z ω ...)` 标准签名锁死与 `Collapse/` 完整编译级代码** |
-| **第 IV 卷** | **[LAR_AD_RELATIVE.md](LAR_AD_RELATIVE.md)** | 纯 `KP` 种子分类、4 层 `Hp_d P' S₁`、传递见证 + 既有 `omega0_m` **连同 `ProductQueryTop` 实证裁撤 `-914` 行旧代码**、**单次调用 `Ub_top_d` 的反射单调茎不交并空间 $X_{\mathrm{ch}}$ 双向零布尔代数 FMW92** | **已完成纯 `KP` / `Hp_d` 零 `sorry` 证明体与 `-914` 行全仓零破坏审计** |
-| **第 V 卷** | **[LAR_AD_REMARK44.md](LAR_AD_REMARK44.md)** | 纯 `ZFC` 零大基数战略持久性、单 Woodin `wd1_ub_det_l` 与**博弈量词 $\Game$ 传播 `wd1_game_quantifier_ub_l`**、Phase 2（~210 行）、`Stationary/` ~75 行拔除 `Acc`（统一 `woodin_small_forcing_l`）、**纯 `ZF` 锥正则化 Vopěnka**（Phase 3–4 压至 **6 模块 ~1,085 行**）及无驻集塔 $\Sigma_1(A,\mathbb{R},\mathbb{R})$ 双向绝对性与 $(A,\mathbb{R})^\#$ 初等嵌入 $i_g$ | **已完成多轮显微镜级对抗排雷与 `OmegaLogic/` 无缝咬合** |
-| **第 VI 卷** | **[LAR_AD_TACTIC_BLUEPRINT.md](LAR_AD_TACTIC_BLUEPRINT.md)** | **Layer 0 $\to$ Layer 9 + Phase 2–4 严格拓扑序编译级 / 零 `sorry` Lean 4 战术代码总图谱**（共 **9,394 行、237 项零 `sorry` 声明**，完整收录双向零布尔代数 FMW92、单前提 `ub_tree_compress_l`、`Collapse/`、`qs_signed_trees_l`、`LReal.lean` 9 大主定理、`dw_cert0_height_top_force_l` 及无 Pass Martin–Monk / 4 行秩鸽笼 `VopenkaBounded` / 零 `Acc` 测度池迹限制） | **已完成 9,394 行零 `sorry` 战术全集闭环** |
+第 1 节起保留原 AD 研究方案，包含曾拟议的定理名、局部前提和改动估算。单乘积偏序方案、去掉上方可测基数的方案及单 Woodin 推广须分别核对。当前可调用的接口以[决定性导览](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md)和对应源码为准。
 
----
+| 卷 | 研究内容 |
+| --- | --- |
+| I · 本文 | 互补树条件、拓扑版本及候选证明的结构 |
+| [II · 类型博弈](LAR_AD_TYPE_GAME.md) | 双树查询、有限参数、空树情形和小偏序吸收 |
+| [III · 吸收](LAR_AD_ABSORPTION.md) | 树秩压缩、对称坍缩、正规测度尾迭代 |
+| [IV · 相对内模型](LAR_AD_RELATIVE.md) | 传递种子、收益见证和泛 Baire 的拓扑刻画 |
+| [V · Woodin Remark 4.4](LAR_AD_REMARK44.md) | Poveda 反证路线、包络决定性与 HOD 反射的纸面推导 |
+| [VI · 战术草稿](LAR_AD_TACTIC_BLUEPRINT.md) | 设计阶段的分层与 Lean 代码示例 |
 
-## 1. 两级主定理精确陈述（最弱局部技术内核 + 拓扑泛 Baire 推论）
+## 1. 纸面方案的两个版本
 
 对任意一阶隶属结构 $\mathcal{M} \models \mathrm{ZFC}$（`hZFC : M.Models ZFC`），设 $\omega$ 为其内部自然数集（`hw : M.IsOmega ω`），$B = \omega^\omega$ 为内部 Baire 空间（`Baire_d I ω B`），$\eta : \omega \to \kappa$ 为严格递增的内部 Woodin 基数序列 $\delta_0 < \delta_1 < \dots < \kappa$（`Wd_sequence_d I ω η` 且 `M.IsSetFunctionFromTo I η ω κ`；最弱局部内核 `wd_lar_trees_ad_l` 仅消费首项 Woodin $\alpha < \eta(0)$、尾序列 $\eta$ 与上方可测基数 $\kappa$，而零可测内核 `wd_proper_lar_trees_ad_l` 仅消费 $\omega + 2$ 个 Woodin 与上方 $1$ 个强不可达基数 $\theta$）。定义相对可构造内模型：
 $$L(A, \mathbb{R}) \;:=\; \bigcup_{\alpha \in \mathrm{Ord}^{\mathcal{M}}} J_\alpha\bigl(\mathrm{TC}(\{A, B\})\bigr) \quad (\texttt{lar\_model\_l hZF A}).$$
 
-### 1.1 定理 A（最弱局部互补树内核定理 `wd_lar_trees_ad_l`）
+### 1.1 单个乘积偏序上的候选条件（拟用名 `wd_lar_trees_ad_l`）
 
 设 $A \subseteq B$，且关于右移一位的有限支撑对称坍缩乘积偏序
 $$P_{\mathrm{prod}} \;:=\; \prod_{i \in \omega}^{\mathrm{fin}} \mathrm{Col}\bigl(\omega,\; \eta(i+1)\bigr) \in V_\kappa$$
@@ -38,11 +40,11 @@ $$P_{\mathrm{prod}} \;:=\; \prod_{i \in \omega}^{\mathrm{fin}} \mathrm{Col}\bigl
 $$\mathcal{M} \;\models\; L(A, \mathbb{R}) \models \mathrm{AD}.$$
 - **无损统一原定理 `wd_lr_ad_l`**：当 $A = \emptyset$ 时，$\mathrm{TC}(\{\emptyset, B\}) = \mathrm{TC}(\{B\}) \cup \{\emptyset\} = \mathrm{TC}(\{B\})$ **字面集合相等**（故 `lar_model_l hZF ∅` 与 `lr_model_l hZF` 定义上完全一致！），取空树 $U^+ = \emptyset$ 与全空间树 $U^- = (\omega \times \omega)^{<\omega}$ 即在 3 行内退化为原 `wd_lr_ad_l`！
 
-### 1.2 定理 B（拓扑泛 Baire 主定理 `wd_ub_lar_ad_l` 及零可测基数伴随定理 `wd_proper_ub_lar_ad_l`）
+### 1.2 拓扑泛 Baire 版本与候选推广
 
 1. **可测封顶版（`wd_ub_lar_ad_l`）**：在 $\omega$ 个 Woodin 基数 + 上方 $1$ 个可测基数 $\kappa$ 下，若 $A \subseteq B$ 在 $\mathcal{M}$ 内部满足拓扑泛 Baire 定义 `Ub_top_d hZF ω B τB A`（直接复用 [`Topology/Basic.lean`](../YesMetaZFC/SetTheory/Topology/Basic.lean) 的 `Top_d` 与 `Tp_cont_d`，即 $A \in \Gamma^\infty$：对 $\mathcal{M}$ 内任意拓扑空间 $(X, \tau_X)$ 与连续映射 $f : X \to B$，$f^{-1}[A]$ 在 $X$ 中具有 Baire 性质），则由内部无紧性 FMW92 定理 3.2（[第 IV 卷 定理 4.1](LAR_AD_RELATIVE.md)）在单个偏序 $P_{\mathrm{prod}} \in V_\kappa$ 上实例化产出互补树，立即得到：
    $$\mathcal{M} \models A \in \Gamma^\infty \quad\Longrightarrow\quad \mathcal{M} \models \mathrm{AD}^{L(A, \mathbb{R})}.$$
-2. **无可测基数版（`wd_proper_lar_trees_ad_l` / `wd_proper_ub_lar_ad_l`）**：仅在 **$\omega + 2$ 个 Woodin 基数 + 上方 $1$ 个强不可达基数 $\theta$**（或真类多 Woodin 基数 `Wd_proper_d`，零可测基数假设！）且对单一乘积偏序 $P_{\mathrm{prod}}$ 存在任意高秩互补树 $(U^+, U^-)$ 下，对备用 Woodin 基数 $\delta > \mu$（其自身强不可达！）调用同一条树秩压缩引理 `ub_tree_compress_l` 将树压入 $V_\delta \subseteq V_\theta$，同样推出 $L(A, \mathbb{R}) \models \mathrm{AD}$（详见 [第 III 卷 §4.4](LAR_AD_ABSORPTION.md)）。
+2. **不另设上方可测基数的候选推广（拟用名 `wd_proper_lar_trees_ad_l` / `wd_proper_ub_lar_ad_l`）**：仅在 **$\omega + 2$ 个 Woodin 基数 + 上方 $1$ 个强不可达基数 $\theta$**（或真类多 Woodin 基数 `Wd_proper_d`，零可测基数假设！）且对单一乘积偏序 $P_{\mathrm{prod}}$ 存在任意高秩互补树 $(U^+, U^-)$ 下，对备用 Woodin 基数 $\delta > \mu$（其自身强不可达！）调用同一条树秩压缩引理 `ub_tree_compress_l` 将树压入 $V_\delta \subseteq V_\theta$，同样推出 $L(A, \mathbb{R}) \models \mathrm{AD}$（详见 [第 III 卷 §4.4](LAR_AD_ABSORPTION.md)）。
 
 ---
 
@@ -62,7 +64,7 @@ flowchart TD
 
 1. **突破一：`Types/`（15）+ `Game/`（~120）+ 全部五层 14 个查询树模块严格 0 行改动 + `80` 槽位 `0` 平移！**
    - `td_ground_l` 仅要求着法集 $\omega \in V_{\delta_0}$，对查询树字母表秩无任何上界（`tg_low_l` 动态在 $\delta_0 \cup \mathrm{rank}(S)$ 上方取局部不可辨对）。
-   - **终极 `Nkpair_d` 有序对对称名塌缩**：复用 [`PairConstruction.lean:171`](../YesMetaZFC/Model/Forcing/Names/PairConstruction.lean#L171) 现成的规范配对名 `Nkpair_d N P ȧ_star r σ_AB`，18 行证得 $\sigma_{AB}$ 被全乘积一切自同构字面固定（`aut_nkpair_fixed_l`）且在任意扩张中精确求值为有序对 $\langle A^*, \mathbb{R}^* \rangle$；同时 [`TwinTreeOutward.lean:903`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L903) 原本传给 `qs_context_l` 的 `base : ω → X` 恰是一条被 `_` 丢弃的常值占位序列，直接通过 `jt_params_finite_l` 压入 7 项参数 `[ȧ_star, r, Γ̄, Ỹ, F̃, Ũ⁺, Ũ⁻]` 即可！
+   - **终极 `Nkpair_d` 有序对对称名塌缩**：复用 [`PairConstruction.lean:171`](../YesMetaZFC/Model/Forcing/Names/PairConstruction.lean#L171) 现成的规范配对名 `Nkpair_d N P ȧ_star r σ_AB`，18 行证得 $\sigma_{AB}$ 被全乘积一切自同构字面固定（`aut_nkpair_fixed_l`）且在任意扩张中精确求值为有序对 $\langle A^*, \mathbb{R}^* \rangle$；同时 [`TwinTreeOutward.lean:810-815`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L810-L815) 中 `qs_context_l` 的调用通过常值图登记 `D₀`，随后以 `present` 读取该条目。草案另设想把七项参数压入同一序列，此时还需要保留所用条目的登记证明。
    - **惊人效果**：全部五层查询树业务逻辑 **0 行改动**（顺手裁撤 `QueryAttempt.lean:5, 322-334` 零外部引用的 13 行孤立包装 `qs_cover_l`，使 `Model/Forcing/Order/*` 与 `InnerModel/Relative/*` 彻底解耦！），**`qs_source_cov_m` / `qs_source_min_m` 保持 `Formula 1 12`、`qs_input_cov_m` 保持 `Formula 1 80`（80 个槽位 0 平移！）、`nm_payoff_safe_m` 保持 `Formula 1 9`**，且由单一参数化双树主引擎 **`qs_signed_trees_l`（“一核三用”）** 零胶水同时驱动 `wd_lar_trees_ad_l`、第 1–2 级 $L_{\omega_1^{\mathcal{M}}}(A, \mathbb{R}) \subseteq {<}\delta_0\text{-uB}$ 与第 3 级无驻集塔 $(\mathbf{\Delta}^2_1(A))^{L(A, \mathbb{R})} \subseteq {<}\delta_0\text{-uB}$！（详见 [第 II 卷 §5–6](LAR_AD_TYPE_GAME.md)。）
 
 2. **突破二：纯一阶 `ZFC` + $\kappa$ 强不可达下的免 `ZF.lr_finite_l` 互补树秩压缩引理（20 参纯 `IsDelta0` 证书 `Ub_dense0_d`）**
@@ -80,35 +82,9 @@ flowchart TD
 
 ---
 
-## 3. 逐目录零改动边界与模块重构概览（经 Wave 1–10 全仓源码实证核验）
+## 3. 纸面步骤与源码的对应
 
-| 模块子树 | 现有文件数 | 需改动/新增文件数 | 预估净代码变化 | 核心改动说明 |
-| :--- | :---: | :---: | :---: | :--- |
-| `Model/SetTheory/Types/` | 15 | **0** | **0 行** | 弹性类型与角色恢复，100% 零改动复用 |
-| `LargeCardinal/Game/` | ~120 | **0** | **0 行** | 闭辅助类型博弈与 `Corollary610`，100% 零改动复用 |
-| `LargeCardinal/Iteration/` | 全目录 | **0** | **0 行** | 迭代树与分支良基性，100% 零改动复用 |
-| `Determinacy/TwinTreeRank`（及 `TwinTreeSyntax` 核心 `td_battle_l` / `td_generic_dichotomy_l`） | 2 | `TwinTreeRank` **0**（`TwinTreeSyntax` 仅 `qs_collapse_cover_l` 微改 ~6 行） | **0 / +6 行** | 双树序数秩证书与 `td_generic_dichotomy_l` 100% 零改动复用（`td_cover0_m` 9 行下沉至 `TreeTail.lean`） |
-| `Absorption/`（测度尾迭代与吸收机器主干：`TestRun`[1091行], `Target`, `Limit`, `MeasuredRoot/RawEdge/Limit/TestRun/RealLimit/Tail*`, `MeasuredWoodinTail`, `OldProduct`[165行]） | 14 | **0** | **0 行** | 因 $(\tilde{U}^+, \tilde{U}^-) \in V_\kappa$ 被尾迭代逐点固定、`ab_test_run_l` / `nm_root_l` 已多态且 `Ab_common_d` 与单行 `lar_row_upload_l` 解耦，**14 个重型模块全部 0 行改动**（`Links.lean:835` 仅改 1 行）！ |
-| **全部五层查询树**（`SkolemWitnessTree`, `GenericTreeGround`, `JointParameters`, `NameLetters`, `JointCollapse`, `NameTree`, `NameContext`, `NameComplete`, `NameValue`, `QueryAttempt`, `QueryTree`, `TreeCertificateSyntax`, `Ground/QueryTree`, `QueryContext`）+ `ProductRankAbsorption` | 15 | 业务逻辑 **0**（仅删 `QueryAttempt.lean` 14 行未用孤立包装解耦） | **`-14` 行** | 通过 `Nkpair_d` 有序对对称名 $\sigma_{AB} = \langle \dot{A}^*, \dot{\mathbb{R}}^* \rangle$ 与 `qs_context_l` 既有序列槽 `B` + `{φ : Bool → Formula 1 4}` 原生多态，**五层查询树核心 0 行改动**！ |
-| **[新增]** `Cardinals/UbTreeCompression.lean`（+ `ElementaryTrace.lean` 12 行任意无穷基数坍缩）& `Descriptive/UniversallyBaire.lean` | 0 | **+2（新增）** | ~565 行 | `{M}` 隐式 `(C Q z ω ...)` 三层规范结构体、定理 2.1（免 `ZF.lr_finite_l` 20 参纯 `IsDelta0` 证书 `Ub_dense0_d`，~185 行）+ 定理 4.1 & 4.2（单次调用不交并茎空间 $X_{\mathrm{ch}}$ + 残余开核 $C_X$ 双向 FMW92 + 0 大基数重解释唯一性，~380 行） |
-| **[原地升级 + 大幅瘦身]** `InnerModel/Relative/`（`TruthSyntax`, `TruthImage`, `PayoffLayer`, `PayoffModelMinimum`, `PayoffQuerySound`；其余 4 文件 0 改动）+ `SetTruthReals.lean` + `ReflectedSeed.lean` | 11 | **7** | **净减 ~592 行**（新增 ~161 行，实证裁撤旧非传递坍缩与二值重编码 `-753` 行！） | `Lar_tc_d` / `Lar_seed_d`（$A=\emptyset$ 字面退化）、纯 `KP` `lar_seed_subsets_l`、4 层 `Hp_d P' S₁`、传递见证 `Dr_lar_truth_d` + 既有 `omega0_m`（`PayoffQuerySound` `-493` 行，`SetTruthReals` `-260` 行！） |
-| **[原地升级 + 死代码精简]** `Model/Forcing/Collapse/`（`ProductRealCollapse`, `ProductTopTruth`, `ProductQueryTop`, `ProductTruthPrefix`） | 4 | **4** | **~+53 行**（新增 ~192 行，实证裁撤 `ProductQueryTop` 零调用死代码 `-122` 行 + `ProductTruthPrefix` `-17` 行！） | 对称谓词名 `Ap_name_d`、`aut_nkpair_fixed_l`、`Fp_sym_name_d`、`Fp_product_d.*` 齐性归位、`Rp_lar_pair_d`、`lar_no_new_reals_l`、`lar_minimum_top_l`、`cov_query_top_l` |
-| **[原地升级]** `Determinacy/TwinTreeSyntax`(~6行), `QueryTreeTruth`(~35行), `TwinTreeOutward`(~55行，**80 槽 0 平移 + `qs_signed_trees_l`“一核三用”**), `LReal` + `Absorption/Links`(1行), `Realization`(~15行), `QueryHull`(净增 ~40行，含裁撤 `-25` 行), `MeasuredStart`, `MeasuredPayoffClose`(~8行，**9 槽 0 平移**), `MeasuredCounterPayoff` (`HeightPreserve`+6行, `CounterLimit`, `CounterHeight`, `CounterPayoff`, `BoundedLimit`) | 15 | **15** | ~+220 行 | `Rp_lar_pair_d` 0 平移接入、`qs_signed_trees_l` 三实例统一引擎、`Links.lean:835` 1 行升级、引理 4.1 `ap_background_image_l`、顶层 9 大旗舰主定理 |
-
-> **总成本核算（全仓净代码量接近零增长，核心主定理净负 `-430` 行！）**：在不触碰超过 **165 个核心类型博弈、迭代树、测度尾迭代与全部五层查询树主干模块**、且保持 `TwinTreeOutward.lean` **80 个公式槽位 0 平移**的前提下，新增与升级代码合计仅约 **870–940 行**，同时实证净裁撤旧非传递商坍缩、二值解码与零调用死代码 **`-914` 行**，**全仓库净代码变化仅约 $+30$ 至 $+195$ 行（核心互补树主定理 `wd_lar_trees_ad_l` 升级实现全仓净负 `~ -430` 行！）**，全部涉及模块峰值仅 **~1,190 行**（远低于 2,000 行上限），即可在任意非良基、非标准 $\omega$ 的一阶 `ZFC` 模型中完整交付 $L(A, \mathbb{R}) \models \mathrm{AD}$、无损涵摄 $L(\mathbb{R}) \models \mathrm{AD}$，并附赠：(1) 纯 `ZFC` 零大基数全宇宙战略持久性、单 Woodin $\Gamma^\infty$-决定性与**博弈量词 $\Game$ 传播 `wd1_game_quantifier_ub_l`**（导出有限 $n$-Woodin 阶梯 $\Lambda_n(A)\text{-Det}$ 与 Martin–Steel $\mathbf{\Pi}^1_{n+1}\text{-Det}$）；(2) 无驻集塔 $L_{\omega_1^{\mathcal{M}}}(A,\mathbb{R})$ 及 $(\mathbf{\Delta}^2_1(A))^{L(A,\mathbb{R})} \subseteq {<}\delta_0\text{-uB}$；(3) ~75 行拔除 `Stationary/` 三处 `Acc` 零重复统一 `woodin_small_forcing_l` 解锁第 4 级全量闭合 $\mathcal{P}(\mathbb{R}) \cap L(A_0,\mathbb{R}) \subseteq \Gamma^\infty$；(4) 无驻集塔 $\Sigma_1(A,\mathbb{R},\mathbb{R})$ 双向力迫绝对性、$(A,\mathbb{R})^\#$ 重解释恒等式与初等嵌入 $i_g : L(A,\mathbb{R})^{\mathcal{M}} \prec L(A^E,\mathbb{R}^E)^E$ 及纯 `ZFC` $\Omega$-可靠性 `ol_soundness_l`；(5) Phase 2 $L(\mathbb{R}, \Gamma^\infty) \models \mathrm{AD}$（~210 行）及纯 `ZF` 锥正则化 Vopěnka 将通往 `ultimate_l_no_supercompact_l` 的 Phase 3–4 剩余距离压降至 **6 个模块 ~1,085 行**！
-
----
-
-## 4. 经源码实测验证的 10 层严格单向 `import` 拓扑序与 `< 15s` 编译防爆守则
-
-1. **下沉 `Tp_projection_d`、`Td_cover_d / td_cover0_m` 与 `td_checks_m` 切断三角耦合（100% 零循环依赖铁证）**：
-   - 在 **Layer 0** [`Descriptive/Tree/TreeTail.lean`](../YesMetaZFC/SetTheory/Descriptive/Tree/TreeTail.lean) 顶部加入 1 行最底层无环 `import YesMetaZFC.SetTheory.FunctionSpaceAlgebra`，在文件末尾独立单态 `section ProjectionCover`（`variable (I : kpair_convention_l.Interpretation M)`，避开 `{𝒞}` 多态污染）下沉 [`ShiftedProjection.lean:513`](../YesMetaZFC/SetTheory/LargeCardinal/Game/ShiftedProjection.lean#L513) 的 `Tp_projection_d / tp_projection_m` 与 [`TwinTreeSyntax.lean:27`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeSyntax.lean#L27) 的 `Td_cover_d / td_cover_m / td_cover0_m`（`spw_fn → Formula.satisfies_isFunctionFromTo_iff`），并将 [`TwinTreeSyntax.lean:233-247`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeSyntax.lean#L233-L247) 的 14 行 `td_checks_m / td_checks_sat_l` 前移至 [`CheckPool.lean`](../YesMetaZFC/Model/Forcing/Ground/CheckPool.lean)（同层包括既有 [`Topology/Basic.lean`](../YesMetaZFC/SetTheory/Topology/Basic.lean) 与 [`Topology/Closure.lean`](../YesMetaZFC/SetTheory/Topology/Closure.lean)）！
-   - 由此 **Layer 2** `Descriptive/UniversallyBaire.lean` **零 `Collapse/*` 依赖、零 `LargeCardinal/*` 依赖**，形成严格单向 10 层 DAG：
-     `L0: TreeTail & Topology/{Basic,Closure}` $\to$ `L1: LipschitzReduction & InnerModel/Relative/*` $\to$ `L2: UniversallyBaire` $\to$ `L3: Collapse/Product*` $\to$ `L4: Cardinals/UbTreeCompression` $\to$ `L5: TwinTreeSyntax` $\to$ `L6: Absorption/{Links, Realization, QueryHull}` $\to$ `L7: Determinacy/{QueryTreeTruth, TwinTreeOutward}` $\to$ `L8: Measured* & Counter*` $\to$ `L9: Determinacy/{LReal, UbEnvelope, HyperprojectiveUb}`！
-   - **根聚合挂载铁律**：业务模块一律只导入叶子模块；**`UniversallyBaire.lean` 严禁写入 `Descriptive.lean` 根入口**（从根源锁死 `Descriptive.lean` 纯描述集合论零力迫依赖！）；新增模块分别挂载于 [`InnerModel.lean:58`](../YesMetaZFC/SetTheory/InnerModel.lean#L57)（`ThetaConfluence`）、[`Descriptive.lean:10`](../YesMetaZFC/SetTheory/Descriptive.lean#L9)（`LipschitzReduction`）与 [`LargeCardinal.lean:74-78`](../YesMetaZFC/SetTheory/LargeCardinal.lean#L73)（`UniversallyBaire`、`UbTreeCompression`、`CounterPayoff`、`UbEnvelope`、`HyperprojectiveUb`）。
-2. **`set_predicate` 与 `deltaₛ` 单模块 `< 15s` 四条防爆守则**：
-   - **单 `set_predicate` 量词深度 $\le 6$**：将复合公式拆为扁平子谓词链（避免 `Term.weaken` 链触发 $O(D^2)$ `whnf` 开销）；
-   - **$>4$ 合取支 `IsDelta0` 引理显式拼装**：直接用 `.conj` / `.forallMem` / `.existsMem` 组合子谓词 `sub_delta_l ..`（内核耗时 $< 50\text{ ms}$）；
-   - **10+ 槽环境统一用 `(v:assign[k]) bound`**；
-   - **内嵌闭公式预挂 `attribute [local simp] ..._closed_l`**，使 `derive_free_closed` 一步零回溯收敛。
-3. **顶层 [`Determinacy/LReal.lean`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) 9 大旗舰出口**：`wd_lar_trees_ad_l`、`wd_ub_lar_ad_l`、`wd_proper_lar_trees_ad_l`、`wd_proper_ub_lar_ad_l`、原签名一字不改的 `wd_lr_ad_l`、`wd_proper_lr_ad_l`（均由 $A = \emptyset$ 6 行无损导出）、`wd1_trees_det_l`、`wd1_ub_det_l` 与三层模型战略贯通定理 `wd1_ub_strategy_trinity_l`！
+1. [`qs_context_l`](../YesMetaZFC/Model/Forcing/Order/QueryContext.lean) 组装联合参数，[`gh_query_upload_l`](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/QueryHull.lean) 传递查询所需的实数资料。
+2. [QueryTreeTruth](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/QueryTreeTruth.lean) 说明查询树真值。[TwinTreeOutward](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean) 给出 `td_determinacy_l`、`qs_trees_l` 与 `Td_winner_d.outward_l`。
+3. [MeasuredStart](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredStart.lean) 启动反例的吸收列，[MeasuredCounterPayoff](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/MeasuredCounterPayoff.lean) 中的 `nm_lar_counterexample_close_l` 排除收益反例。
+4. 原方案中另列的 `wd_proper_lar_trees_ad_l`、`wd_proper_ub_lar_ad_l`、`wd_proper_lr_ad_l`、`wd1_trees_det_l`、`wd1_ub_det_l` 和 `wd1_ub_strategy_trinity_l` 是草拟的进一步目标。第 V 卷保留这些目标在反证路线中的用途，第 VI 卷收录相关草稿。

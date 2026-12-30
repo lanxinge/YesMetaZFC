@@ -10,8 +10,7 @@
 
 | 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [Certificate.lean](Certificate.lean) | 定义传递集合域上的部分递归历史证书（以 $\Delta_0$ 公式核验每一步在各元素的前驱限制图上满足给定算子）。 |
-| [Uniqueness.lean](Uniqueness.lean) | 利用内部公式隶属归纳证明任意两个部分递归历史证书在其公共传递定义域上逐点一致。 |
+| [Cover.lean](Cover.lean) | 定义传递集合域上的部分递归历史证书（以 $\Delta_0$ 公式核验每一步在各元素的前驱限制图上满足给定算子）。利用内部公式隶属归纳证明任意两个部分递归历史证书在其公共传递定义域上逐点一致。 |
 | [LocalRestrict.lean](LocalRestrict.lean) | 部分递归证书向传递子集的限制保持性。 |
 | [LocalExtend.lean](LocalExtend.lean) | 由前驱传递包络上的相容证书族取并，并通过单步 $\Sigma_1$ 算子延拓至当前元素。 |
 | [Cover.lean](Cover.lean) & [LocalCover.lean](LocalCover.lean) | 利用 $\mathrm{KP}$ 的 $\Sigma_1$ 收集模式收集任意给定集合的所有前驱递归证书并构造覆盖传递域。 |

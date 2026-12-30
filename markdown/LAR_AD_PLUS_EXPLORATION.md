@@ -39,7 +39,7 @@ $$
 $$
  x\in X\quad\longleftrightarrow\quad y\in Y.
 $$
-此博弈及把 $Y$ 换成补集的博弈，其收益均在 $\Gamma_0$。对每个收益，取着法集 $\omega$，用 [`td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L714) 和 $\operatorname{Col}(\omega,\delta_0)$ 得决定性。若第二方胜，就得到非扩张的连续归约；若第一方胜，它的应答将已确定的 $k$ 位输入变为至少 $k+1$ 位确定输出。
+此博弈及把 $Y$ 换成补集的博弈，其收益均在 $\Gamma_0$。对每个收益，取着法集 $\omega$，用 [`td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L722) 和 $\operatorname{Col}(\omega,\delta_0)$ 得决定性。若第二方胜，就得到非扩张的连续归约；若第一方胜，它的应答将已确定的 $k$ 位输入变为至少 $k+1$ 位确定输出。
 
 ### 1.2 排除无限多次严格下降
 

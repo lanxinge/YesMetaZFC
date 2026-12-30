@@ -13,15 +13,15 @@
 # 1. 构建默认公共入口（任何 warning 均会导致构建失败）
 lake --wfail build
 
-# 2. 全源构建：直接扫描并编译仓库中全部 Lean 源文件（含未被默认入口导入的独立模块）
+# 2. 编译主包全部 Lean 源文件，含默认入口没有导入的模块
 python scripts/lean_cache.py build
 
 # 3. 完整原生构建（CI 标准门禁）：在全源构建基础上，同时编译全部原生对象、静态库与共享库
 python scripts/lean_cache.py build --native
 ```
 
-- **动态源文件枚举**：构建脚本直接扫描工作区中的 `.lean` 源文件，模块的重命名、合并或新增无需维护额外的静态模块注册表。
-- **核验准则**：构建通过代表当前工作区源码完整通过了 Lean 4 类型检查与内核核验。公开定理的数学前提强度与定义准确性以源码中的实际声明为准。
+[构建脚本的 `sources` 函数](../scripts/lean_cache.py) 枚举根文件 `YesMetaZFC.lean` 和 `YesMetaZFC/` 下全部 `.lean` 文件。默认入口只沿导入关系构建。另行构建的项目包括 [MathlibBridge](../MathlibBridge/README.md)、[HerbrandCollection](RESTORE.md#独立工程) 和 [LeanBatch](RESTORE.md#导入复用)。
+构建结果只对应运行时的源码和所选目标。定理的前提和结论以实际声明为准。
 
 ---
 
@@ -36,12 +36,12 @@ python scripts/lean_cache.py build --native
 | **3. 模型内部相对层（Internal / Relative Models）** | 固定背景模型 $\mathcal{M}$ 内部通过公式或集合编码构造的相对结构及其满足关系，如可构造宇宙 $L$、规范内模型 $L(\mathbb{R})$、$\mathrm{HOD}$、力迫泛型商 $\mathcal{M}[U]$ 以及模型内部的集合结构码 $(X, R)$。 |
 
 ### 1.1 元层经典推理与对象理论选择公理的区分
-- **宿主 `Prop` 经典推理 $\neq$ 对象模型选择公理（AC）**：在 Lean 元层证明一个对象模型满足某性质时，在宿主 `Prop` 命题层使用经典排中律（因而在 `#print axioms` 中出现 `Classical.choice`），**绝不等于**假设所研究的对象模型 $\mathcal{M}$ 满足集合论选择公理 $\mathrm{AC}$。对象模型是否假定 $\mathrm{AC}$，完全由定理参数是 `hZF : M.Models ZF` 还是 `hZFC : M.Models ZFC` 决定。
+- **宿主经典推理与对象选择公理。** 宿主层在 `Prop` 中用排中律，可能使 `#print axioms` 列出 `Classical.choice`。对象模型是否需要选择，须查看理论、局部选择证书及定理的其他输入。例如 [`unique_maximum_l`](../YesMetaZFC/Model/Forcing/Maximum/Unique.lean) 使用 ZF 和各非零条件上的唯一性，而 [`maximum_l`](../YesMetaZFC/Model/Forcing/Maximum/Bounded.lean) 使用 ZFC。
 - **宿主 `Prop` 存在性 $\neq$ 宿主 `Type` 数据选择**：反过来，证明了宿主命题 `∃ x, P x` 也不自动成为 `Type` 层可引用的函数或模型载体数据。本库严格控制 `noncomputable` 的使用：在通用模型底座、算术子库等模块中，配对、商与同构逆均通过显式关系图或携带逆映射的数据结构实现，不借用 `Classical.choose` 构造全局不可计算的模型载体。
 
-### 1.2 零自定义公理与零隐藏缺口
-- 全库生产代码**不引入任何自定义 `axiom`**，也不通过虚空假设或伪造实例掩盖未完成的证明；开发过程中的未完成分支只允许用显式 `sorry` 标记（而 `lake --wfail build` 会直接拒绝任何含 `sorry` 警告的构建）。
-- 如需单独审查某个终端定理的元层公理依赖，可在本地临时文件中使用 `#print axioms <定理名>` 结合其类型签名核对（临时探针文件不提交进正式源码树）。
+### 1.2 公理与证明缺口的核对
+- 生产证明不引入自定义 `axiom`。开发中的缺口用显式 `sorry` 标记。`--wfail` 会把所构建目标的警告视为失败，默认入口和主包全源的覆盖范围见第 1 节。
+- 用 `#print axioms <定理名>` 和类型签名核对具体声明。比如 [Zermelo 入口](../YesMetaZFC/Model/Zermelo.lean) 分别检查 `model`、`rules`、`models_z` 和 `z_consistent` 的零公理依赖。复用原 ZF 检查器的结果另看 [CheckedLift](../YesMetaZFC/Model/Zermelo/CheckedLift.lean) 的逐项输出。
 
 ---
 
@@ -53,9 +53,9 @@ python scripts/lean_cache.py build --native
    - 模型语义定理不会自动转化成指定算术编码下的对象内部证明树；从相对模型性导出外部模型性，或从模型真值经完备性导出 `Derives`，都必须调用显式形式化的传输或完备性定理。
 2. **外部非良基与非标准内部 $\omega$**：
    - 任意满足 $\mathrm{KP}$ / $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的一阶模型 $\mathcal{M}$，其内部自然数集 $\omega^{\mathcal{M}}$ 不假定与宿主 `Nat` 同构，其隶属关系 $\in^{\mathcal{M}}$ 也不假定在宿主层良基。
-   - 因此，模型内部的超限归纳或自然数归纳**只能作用于可由对象语言公式表达（因而可分离）的性质**，不能将宿主层的任意外部谓词直接代入对象理论的归纳或分离模式。
+   - [KP](../YesMetaZFC/SetTheory/Axioms/KP.lean) 的分离和收集模式只直接接受 $\Delta_0$ 公式。若要通过分离构造反例集再归纳，需要相应的分离证书。[KPi](../YesMetaZFC/SetTheory/Axioms/KPInduction.lean) 另给出适用于任意对象公式的成员归纳模式。两种方法都须核对公式及模型参数，不能把任意宿主谓词直接当作对象公式。
 3. **局部测试壳与完整 ZF 模型的区分**：
-   - 在大基数、力迫与凝聚证明中，由有限公式反射或可数 Skolem 闭包构造的局部传递壳（如 $N \prec H(\chi)$ 或吸收测试壳 $P$）仅携带已显式证明的有限反射、有界分离或统一化证书，不会在未被证明的情况下被当作满足完整 $\mathrm{ZF}$ 的模型使用。
+   - 对有限公式反射层、可数初等子结构 $N\prec H(\chi)$、其传递坍塌及吸收测试壳，分别使用已取得的反射、传递性、分离或统一化证书。一般的初等子结构还需经过[坍塌](../YesMetaZFC/SetTheory/Collapse/README.md)才能取得传递副本。若后续需要完整 ZF，须另有该载体的模型性证明。
 
 ---
 
@@ -81,6 +81,6 @@ python scripts/lean_cache.py build --native
 
 GitHub Actions 工作流（`.github/workflows/lean_action_ci.yml`）在 **Linux x86-64 和 ARM64** 上执行全源与原生构建。
 
-1. 编译全部独立 Lean 模块及原生静态/动态库（`--wfail` 零警告门禁）；
+1. 编译主包全部独立 Lean 模块及原生静态/动态库（`--wfail` 零警告门禁）；
 2. 生成 `lean` 与 `full` 两类预编译缓存归档，并在干净环境中实际执行解包恢复与 `lake --no-build` 校验；
 3. 主分支的两种 Linux 架构均通过后，自动发布与当前提交 SHA 严格绑定的 `cache-<commit>` Release（详见 [CACHE.md](CACHE.md)）。

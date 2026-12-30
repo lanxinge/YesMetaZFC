@@ -1,5 +1,7 @@
 # Pmax 泛型迭代的提升与外部良基性
 
+[源码与定理入口](../YesMetaZFC/SetTheory/Pmax/Iteration/README.md)
+
 本稿对应 [证明 DAG](PMAX_DAG.md) 的 L 区域。
 目标是把扩壳所得的实际可数小模型的任意泛型迭代提升到较大的传递模型，
 再证明所需长度范围内的外部良基性。参数 A 的树表示及扩壳由 R、H 区域承担；
@@ -494,7 +496,7 @@ $$
 `il_diagram_bad_window_l` 结合局部秩和全长共尾性，把任一外部失败限制到某个根序数像以下。
 `mh_regular_cover_l` 用有限参数的共同传递容器取正则后继基数 χ。强极限性保证 χ 留在 θ 以下。
 在大壳内构造 (H_chi)，再由遗传大小绝对性核对它的实际成员。
-`il_window_cover_collapse_l` 将共同幂集、子集和函数闭性连同实际遗传片段一次反射到坍塌中。
+[`il_window_cover_large_l`](../YesMetaZFC/SetTheory/Pmax/Iteration/WindowCover.lean) 在大壳中同时构造遗传片段和共同的幂集、函数闭性。[`il_window_cover_seed_l`](../YesMetaZFC/SetTheory/Pmax/Iteration/WindowSeedCover.lean) 从保留这些闭性的源结构中取出指定参数所需的种子。
 
 现在仅为反证，转到一个把整个集合 N 变可数的辅助力迫宇宙。
 原有的不良基见证仍然存在；N 的成员结构及其一阶真值不变。
@@ -562,7 +564,7 @@ $$
 `il_succ_window_wf_l` 沿归档的换码传递整个窗口。
 每个后继对象都落在一个常值容器中，原源的局部秩给该容器一个更大的传递容器，
 其常值像在目标内仍传递。于是 `il_succ_external_wf_l` 给出实际目标的整个成员关系的外部良基性。
-`il_collapse_rank_ground_l` 从扩壳的同一个实际传递坍塌取得全分离、幂集、序数枚举与局部秩。
+[`il_source_theory_l`](../YesMetaZFC/SetTheory/Pmax/Iteration/LocalTheory.lean) 把逐式反射的闭性还原为弱地模型、局部秩和窗口覆盖证书。局部秩在遗传片段中的构造及沿初等图的传输见 [OrdinalWindow](../YesMetaZFC/SetTheory/Pmax/Iteration/OrdinalWindow.lean)。
 `il_lifted_successor_wf_l` 沿实际根箭头把这些全称性质、内部 ω 和分割判据送到指定前驱，
 再从原史读出其真实泛型商。`il_lifted_first_bad_limit_l` 排除根行和后继行。
 `il_lifted_select_bad_limit_l` 在背景的良基成员关系上选出实际首次坏行，并保留它不晚于原给定失败行的比较。

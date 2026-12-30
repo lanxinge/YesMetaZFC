@@ -20,5 +20,5 @@
 
 ## 2. 构建与验证边界
 
-- 日常验证使用 `lake --wfail build` 构建默认入口，使用 `python scripts/lean_cache.py build`（或 `--native`）编译并核验仓库中全部独立 Lean 模块。
+- 日常验证使用 `lake --wfail build` 构建默认入口，使用 `python scripts/lean_cache.py build`（或 `--native`）编译并核验主包全部独立 Lean 模块。
 - 构建、预编译缓存与 CI 完全基于当前仓库源码自包含运行，不依赖已剥离的外部搜索证明器归档。关于 Lean 内核公理与数据构造的边界见 [UNIFIED_VERIFICATION.md](UNIFIED_VERIFICATION.md#当前-lean-公理边界)。

@@ -1,5 +1,7 @@
 # 固定背景中的参数迹与 HC 正确性
 
+[源码与定理入口](../YesMetaZFC/SetTheory/Pmax/Parameter/README.md)
+
 本稿接合 [证明 DAG](PMAX_DAG.md) 的 H、L 区域。
 所有模型、泛型滤子和迭代历史均作为固定背景 V 中的实际集合处理。
 任意 A 的初始测度表示由 [R1 的实际构造](PMAX_REPRESENTATION.md) 提供。

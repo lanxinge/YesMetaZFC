@@ -36,8 +36,7 @@
 
 | 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [FiniteTail.lean](FiniteTail.lean) | 在内部公式码上编码“自第 $n$ 个有限后继起成立”的尾段控制与高度比较。 |
-| [Eventual.lean](Eventual.lean) | 定义层高 $\beta+1$（以 $\omega$ 为最大极限序数）上的最终理论谓词 `Ol_event_d`；在 $V_{\omega+\omega}$ 真句子中分离出内部理论 $T$（`ol_event_theory_l`），证明一方面任意泛型扩张中满足 $j(T)$ 的秩层必为极限层（`ol_tail_limit_l`），另一方面 $T$ 的任意内部有限片段 $S$ 均在某个后继层 $V_{\omega+n+1}$ 中成立（`ol_event_fragment_rank_l`）。 |
+| [Eventual.lean](Eventual.lean) | 在内部公式码上编码“自第 $n$ 个有限后继起成立”的尾段控制与高度比较。定义层高 $\beta+1$（以 $\omega$ 为最大极限序数）上的最终理论谓词 `Ol_event_d`；在 $V_{\omega+\omega}$ 真句子中分离出内部理论 $T$（`ol_event_theory_l`），证明一方面任意泛型扩张中满足 $j(T)$ 的秩层必为极限层（`ol_tail_limit_l`），另一方面 $T$ 的任意内部有限片段 $S$ 均在某个后继层 $V_{\omega+n+1}$ 中成立（`ol_event_fragment_rank_l`）。 |
 | [LimitSentence.lean](LimitSentence.lean) | 用五条固定内部指令显式构造表达“无最大隶属元素”的闭句码 $a$（`ol_limit_code_l`），证明其在非空秩层 $V_\alpha$ 中成立当且仅当 $\alpha$ 为极限序数（`ol_limit_sentence_l`），且沿规范地嵌入保持同一指令结构（`ol_limit_code_image_l`）。 |
 | [Noncompactness.lean](Noncompactness.lean) | 正向由 `ol_event_valid_countable_l` 证得 $T \models_\Omega a$；反向对任意内部有限子集 $S \subseteq T$，在平凡二元完备布尔代数（`Boolean/Trivial`）上读出后继层反例证得 $\neg \mathrm{Ol\_valid\_d}\;S\;a$，并由初等转移给出任意 $\mathrm{ZF}$ 模型上的 **`ol_noncompact_l`**。 |
 
@@ -47,6 +46,6 @@
 | --- | --- |
 | [Preservation.lean](Preservation.lean) | 利用无新序数定理将二次扩张检验的秩指标拉回地模型，通过二步合成扩张同构（`two_step_extension_over_l`）转移秩层满足并调用地面 $\Omega$-有效性，再反射到可数初等模型证明任意正条件力迫保持 **`ol_valid_forces_l`** 及实际扩张保持 **`ol_valid_extension_l`**。 |
 | [Counterexample.lean](Counterexample.lean) | 将泛型反例 `Ol_bad_generic_d` 编码为地模型内部的一阶反例存在句 `Ol_counterexample_d`（同一偏序中存在共同正加强 $r \le p, q$，使 $p$ 迫使前提秩满足而 $q$ 迫使结论失败）。 |
-| [RankImage.lean](RankImage.lean) & [SmallExtension.lean](SmallExtension.lean) | 证明小偏序泛型限制在地面强不可达初段 $V_\kappa$ 上的名字商在全扩张中呈示为实际秩层，使原生秩模型与外层地模型给出完全一致的 $\Omega$-秩层真值（`ol_small_extension_l`）。 |
+| [SmallExtension.lean](SmallExtension.lean) | 证明小偏序泛型限制在地面强不可达初段 $V_\kappa$ 上的名字商在全扩张中呈示为实际秩层，使原生秩模型与外层地模型给出完全一致的 $\Omega$-秩层真值（`ol_small_extension_l`）。 |
 | [RankCounterexample.lean](RankCounterexample.lean) | 建立小力迫反例在强不可达秩初段 $V_\kappa$ 中的有界公式读取 `ol_local_counterexample_l` 与反向恢复 `ol_local_counterexample_up_l`，使反例断言化归为参数位于 $V_\kappa$ 的 $\Delta_0$ 相对化公式 `ol_cut_body_m`。 |
 | [ForcingTheorem.lean](ForcingTheorem.lean) | **`ol_from_forces_l`** / **`ol_forcing_l`**：设地模型反例与原偏序 $Q$ 均落入某秩层 $V_\beta$，取上方不可达 $\kappa < \delta$（其中 $\delta$ 为 Woodin 基数）。在高度 $\delta$ 的全平稳塔 $\mathbb{P}_{<\delta}$ 中选取吸收原偏序泛型的条件（`ft_absorb_l`），结合 Woodin 高度全塔传递坍塌 [`Stationary/FullWoodin.fe_woodin_p_l`](../../../SetTheory/Stationary/FullWoodin.lean) 将不可达截段 $V_\kappa$ 上的有界反例沿塔初等嵌入与坍塌传输至塔扩张（固定 $\omega, T, a \in \mathcal{P}(V_\omega)$），而塔扩张同构于先对 $Q$ 力迫再取商泛型的两步扩张（已由 `ol_valid_extension_l` 保持 $\Omega$-有效），导出矛盾。 |

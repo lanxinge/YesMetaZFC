@@ -160,7 +160,7 @@ $$
 Lean 的连续统闭性归纳可以自行给出 τ<κ。若实际活动边的 κ≤τ，则地面存在从全部自然数子集
 到 κ 的满射。施加源对 τ 序列闭合，各个自然数子集与整个满射图都属于源。目标中的满射像
 必须取到旧 κ，原像仍是一个源中的旧实数。嵌入固定这个实数及其原取值，故旧 κ 无法取到。
-`ec_critical_above_l` 证明这个矛盾，`Ic_history_d.continuum_l` 随后在实际复制历史中
+[`ec_critical_size_l`](../YesMetaZFC/SetTheory/LargeCardinal/Extender/IndexedCritical.lean) 证明这个矛盾，`Ic_history_d.continuum_l` 随后在实际复制历史中
 对内部自然数作强归纳。测度完备性的额外预算留给产生测度的步骤。
 
 `It_desc_table_d.vectors_l` 从原坏枝表按结点转置出同一张函数表。每个图的大小至多 τ，

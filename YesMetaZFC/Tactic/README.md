@@ -572,10 +572,16 @@ constructor
 
 ## 导入层次
 
-`Core` 只依赖 Lean。`Tactic.Forward` 直接调用 `Tactic.ObtainDep` 的消去器。`Tactic.Slim` 与其他基础战术一起编入 `ProofSearch`，可选的 `Tactic.Slim.Exchange` 留在集合论层。`Tactic.Forward` 和 `Tactic.Balance` 共用 `Tactic.Flow.Index` 的局部事实索引。`Tactic.Balance` 导入 `Tactic.ObtainDep` 与 `Tactic.Flow`，使配平器可以直接复用分块构造。`Tactic.Transfer` 也只依赖元程序，模型层的 `ProjectBounded` 与一阶 `LevyAbsoluteness` 自动提供此语法。公式、读法和集合运算先在各自数学模块中建立，前端按需依赖这些定理。`Witness` 依赖分离、收集、函数构造和编码定理，因此这些基础证明继续直接使用原始接口。只用声明器的基础模块无需导入整套集合论。
+[Core](Core.lean) 只导入以 Lean 为基础的策略模块，受控约化属性见 [DeepRflAttr](DeepRflAttr.lean)。`Tactic.Forward` 直接调用 `Tactic.ObtainDep` 的消去器。`Tactic.Slim` 与其他基础战术一起编入 `ProofSearch`，可选的 `Tactic.Slim.Exchange` 留在集合论层。`Tactic.Forward` 和 `Tactic.Balance` 共用 `Tactic.Flow.Index` 的局部事实索引。`Tactic.Balance` 导入 `Tactic.ObtainDep` 与 `Tactic.Flow`，使配平器可以直接复用分块构造。`Tactic.Transfer` 也只依赖元程序，模型层的 `ProjectBounded` 与一阶 `LevyAbsoluteness` 自动提供此语法。公式、读法和集合运算先在各自数学模块中建立，前端按需依赖这些定理。`Witness` 依赖分离、收集、函数构造和编码定理，因此这些基础证明继续直接使用原始接口。只用声明器的基础模块无需导入整套集合论。
 
 [`Tactic.Chase`](Chase.lean) 汇合 `Tactic.Transfer` 和 `Tactic.Balance`，由集合函数层的 [FunctionSemantics](../Model/SetTheory/FunctionSemantics.lean) 引入。已有该依赖的数学模块直接使用 `chaseₛ`、`rowₛ`、`envₛ` 和 `transferₛ along`。只导入 `Tactic.Core` 时仍可单独使用配平与声明语法。追图引擎和传输器随 `ProofSearch` 原生编译，数学定理在各自模块中登记。
 
 `Witness` 已导入 `Witness.Let`。原来能用 `obtainₛ` 的文件均可直接使用 `letₛ`。`Witness.Maps` 补充 `obtainₛ` 的映射与复合语法。`Witness.Standard` 在自然数存在定理建立后提供完整标准构造，使用 `ωₛ[M]` 时可导入此层。`Tactic.DSL`、`Tactic` 和根入口依次汇合这些功能。
 
-构建整套策略使用 `lake build +YesMetaZFC.Tactic`。根入口用 `lake build`，全部独立模块用 `py scripts/lean_cache.py build`。
+构建整套策略使用 `lake build +YesMetaZFC.Tactic`。根入口用 `lake build`，主包全部独立模块用 `python scripts/lean_cache.py build`。
+
+### 语法入口与证据索引
+
+[DSL/FirstOrder/SurfaceSyntax](DSL/FirstOrder/SurfaceSyntax.lean) 定义一阶表面语法，[Surface](DSL/FirstOrder/Surface.lean) 处理展开，[Relation](DSL/FirstOrder/Relation.lean) 处理关系记号。调试公式时可对照 [Raw](DSL/FirstOrder/Raw.lean) 的底层写法。
+
+[FirstOrderDerives/TypedView](FirstOrderDerives/TypedView.lean) 提供推导策略读取的内在类型公式视图。[Flow](Flow.lean) 按目标合成证明，[Flow/Index](Flow/Index.lean) 保存局部证据的双向索引。追查自动化为何没有找到证据时，先看证据的方向与实参，再查调用方如何查询该索引。

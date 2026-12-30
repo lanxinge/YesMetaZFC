@@ -1,5 +1,7 @@
 # 算术子库接口、设计边界与来源说明
 
+[按文件查句法入口](../YesMetaZFC/Logic/Arithmetic/README.md) · [按模型与理论查结论](../YesMetaZFC/Model/Arithmetic/README.md)
+
 本文档提供独立算术子库（$\mathrm{Q}$、$\mathrm{PA}$、$\mathrm{Z}_2$、内部有限序列编码与原始递归表示）的完整接口导航与技术边界说明。扩展规划与维护流程见 [ARITHMETIC_PLAN.md](ARITHMETIC_PLAN.md)，逻辑目录导览见 [YesMetaZFC/Logic/Arithmetic/README.md](../YesMetaZFC/Logic/Arithmetic/README.md)。
 
 ---

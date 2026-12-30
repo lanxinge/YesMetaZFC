@@ -1,6 +1,6 @@
 # 约化幂与 Łoś
 
-本目录按依赖次序组织相关定义、构造与证明。公开声明保留原命名空间，调用时直接导入下列模块。
+[上级导览](../README.md)
 
 | 模块 | 数学内容 |
 | --- | --- |
@@ -17,6 +17,7 @@
 | [RelationCopyClass](RelationCopyClass.lean) | 实际原代表图的商类复制 |
 | [RelationCopyPull](RelationCopyPull.lean) | 原关系代表族的一阶规格；原函数码赋值的唯一商像；原关系函数码沿初等图的实际复制；原坐标代表在复制下的精确像 |
 | [RelationCrossBounded](RelationCrossBounded.lean) | 原关系共同切片中的全部有界代表 |
+| [RelationFamilyCheck](RelationFamilyCheck.lean) | 原超幂代表族的全覆盖检验 |
 | [RelationFormulaImage](RelationFormulaImage.lean) | 原关系商及其初等像中的有限公式 |
 | [RelationMeasure](RelationMeasure.lean) | 原关系坐标子集代数的实际逆像 |
 | [RelationNormalize](RelationNormalize.lean) | 源内部代表赋值上的 Łoś 原公式；源代表赋值的实际商投影；源内真值逆像的超滤读取；原关系函数码、实际坐标图与商赋值 |
@@ -29,4 +30,7 @@
 | [SourceComposition](SourceComposition.lean) | 源内部代表沿实际坐标函数的拉回 |
 | [SourceFormula](SourceFormula.lean) | 原二元公式在源超幂中的逐点解释 |
 | [SourceModel](SourceModel.lean) | 内部约化幂的几乎处处关系；模型内的函数等价类集合与投影；约化幂的实际内部结构码；实际代表图下降到商图 |
+| [SourceModelCheck](SourceModelCheck.lean) | 原约化幂商的有界检验 |
+| [SourceModelKP](SourceModelKP.lean) | KP 内的约化幂类、投影与商关系 |
 | [SourceProjection](SourceProjection.lean) | 源中的实际逆像与代表相等集 |
+| [WellFounded](WellFounded.lean) | 可数交非空的滤基保持原关系的良基性 |

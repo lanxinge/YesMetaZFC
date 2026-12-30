@@ -1,5 +1,7 @@
 # Pmax 最大性证明 DAG 与分工
 
+[源码与定理入口](../YesMetaZFC/SetTheory/Pmax/README.md)
+
 终点固定为 [Pmax 最大性目标](PMAX_MAXIMALITY.md) 的带 A 与 NSω₁ 谓词的 Π₂ 最大性。
 本图记录已经接合的纸面证明依赖；状态“纸面稿”不等于 Lean 已实现。
 箭头表示下游需要的数学输入；虚线只表示已有设施的复用，不是定理蕴涵。
@@ -262,7 +264,7 @@ C 所需的非解析检验集已在 (L(mathbb R)) 中构造。它的正树、任
 H 的同步坍塌从该树族读取大壳的高度，K 的逐行正确性直接使用同一限制图上的原始正负树。
 原史、准备偏序、实数配对表已与树族进入同一次同步坍塌，并取得大小壳的同一个准备泛型。
 `co_family_prepared_l` 从这个滤子得到可数传递的准备模型、内部完整原史、正规 precipitous NS、精确末端迹和逐行 C3。
-`co_prepare_lr_l` 从总 Woodin 极限及其上可测基数统一实例化 C。测度完备度取 χ⁺。
+[`co_pmax_prepare_lr_l`](../YesMetaZFC/SetTheory/Pmax/Condition/FamilyBudget.lean) 用 Woodin 极限及上方可测基数从给定条件取得严格加强与准备证书。测度完备度取 χ⁺。
 大壳高度在 ZFC 中依实际树族和测度池构造，小壳的强极限 χ 在原 Woodin 极限以下选取。
 任意条件在良基背景中都可由自身公理恢复原生行，准备入口直接从给定条件取用。
 同一个 T 已验证 ZFC°，并以相对 Jensen 参数条款构造严格加强。末理想迹推出同一终高度。

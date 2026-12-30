@@ -17,7 +17,7 @@ $\Gamma$ 只要求对大小 $<\lambda$ 的所有力迫有同一对互补树。$\
 采用以下结果。
 
 1. [主证明的引理 M 及其模型构造](LAR_AD_PLUS.md#3-从已形式化的吸收论证提取一组模型)，另用不作测度尾迭代的原前缀吸收。后者在第 3 节展开。二者均不依赖派生模型定理 W。
-2. 仓库的[双树决定性 `td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L714)。特别地，$\Gamma$ 中每个实数集在 $V$ 中决定。取着法集 $\omega$、Woodin 基数 $\delta_0$ 和相应的互补树即可，因为 $\operatorname{Col}(\omega,\delta_0)$ 的大小 $<\lambda$。
+2. 仓库的[双树决定性 `td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L722)。特别地，$\Gamma$ 中每个实数集在 $V$ 中决定。取着法集 $\omega$、Woodin 基数 $\delta_0$ 和相应的互补树即可，因为 $\operatorname{Col}(\omega,\delta_0)$ 的大小 $<\lambda$。
 3. [技术篇 S0](LAR_AD_PLUS_SEMISCALE.md) 证明每个 $\Gamma$ 集有比较关系也在 $\Gamma$ 内的半尺度。该篇使用[局部稳定化 E1](LAR_AD_PLUS_EXPLORATION.md#1-可以只检查一个有界阶段)和 Woodin 高度的可数平稳塔定理。E1 只依赖 T 和第 2 项。若允许直接引用完整尺度定理，则 [Schlutzenberg–Steel 定理 1.1、1.2](https://arxiv.org/pdf/2406.02727#page=1) 给出相同输入，不需阅读平稳塔构造。
 4. [技术篇 K](LAR_AD_PLUS_PARTITION.md) 从单谓词模型中的 AD 直接推出 $\Theta$ 以下弱分割基数共尾。[技术篇 O](LAR_AD_PLUS_ORDINAL.md) 从弱分割性质直接证明需要的序数着法博弈决定性。
 

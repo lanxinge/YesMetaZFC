@@ -59,3 +59,68 @@
 | [CollectionCode.lean](CollectionCode.lean)、[Uniformization.lean](Uniformization.lean)、[UniformizationSource.lean](UniformizationSource.lean) | 编译全体内部公式的收集实例与统一化（Uniformization）函数图代码，在正则遗传小结构 $H(\chi)$ 中构造统一见证函数并沿初等嵌入回拉。 |
 | [UniformizationHull.lean](UniformizationHull.lean) | **`h_uniform_hull_l`**：在 $\mathrm{ZFC}$ 中从任意可数种子自动选取正则 $H(\chi)$ 并构造可数传递初等壳，使所得可数传递模型**同时具备全体内部公式码的分离、收集与统一化能力**（直接供大基数源内部超幂的 Łoś 定理使用）。 |
 | [ClosureLetters.lean](ClosureLetters.lean)、[BinaryDecode.lean](BinaryDecode.lean)、[MembershipSlice.lean](MembershipSlice.lean)、[NaturalBasis.lean](NaturalBasis.lean)、[RealTrace.lean](RealTrace.lean)、[Registration.lean](Registration.lean)、[RegularRankImage.lean](RegularRankImage.lean) | 服务于迭代树复制与实数吸收的有限闭包尝试树、见证位置配对字母、正则秩初等像及测试壳背景实数迹识别。 |
+
+## 有界程序、商结构与一级查询
+
+### 有界公式与参数
+
+| 模块 | 数学内容 |
+| --- | --- |
+| [BoundedProgram](BoundedProgram.lean) | 带谓词的内部有界公式码 |
+| [BoundedProgramAbsoluteness](BoundedProgramAbsoluteness.lean) | 内部有界真值的绝对性 |
+| [BoundedProgramBuild](BoundedProgramBuild.lean) | 有界公式的实际指令构造 |
+| [BoundedProgramFinite](BoundedProgramFinite.lean) | 内部有限实参的有界集合公式 |
+| [BoundedProgramRange](BoundedProgramRange.lean) | 有限值集析取的语法证书 |
+| [BoundedProgramSet](BoundedProgramSet.lean) | 有限赋值值集的语法核验 |
+| [BoundedProgramSetCertificate](BoundedProgramSetCertificate.lean) | 值集编译证书的有界读取 |
+| [BoundedProgramSource](BoundedProgramSource.lean) | 有界源码的内部编译 |
+| [BoundedSourceCertificate](BoundedSourceCertificate.lean) | 固定源码的有界语法核验 |
+| [BoundedUpdate](BoundedUpdate.lean) | 无需指定值域的赋值更新 |
+| [FiniteRecordBounded](FiniteRecordBounded.lean) | 同一有界集合中的有限记录 |
+| [FiniteSubsetImage](FiniteSubsetImage.lean) | 传递嵌入下内部有限序数的子集 |
+| [FormulaFiniteRank](FormulaFiniteRank.lean) | 实际内部公式码的遗传有限秩 |
+| [InputSlots](InputSlots.lean) | 给每个输入保留一个独立的高槽 |
+
+### 商结构的编译与解释
+
+| 模块 | 数学内容 |
+| --- | --- |
+| [QuotientApplication](QuotientApplication.lean) | 将实际实参代入内部译文 |
+| [QuotientArguments](QuotientArguments.lean) | 名字解释中的参数与二元关系 |
+| [QuotientCompilation](QuotientCompilation.lean) | 任意内部公式的名字翻译 |
+| [QuotientFormula](QuotientFormula.lean) | 名字解释下可定义的关系 |
+| [QuotientInstructions](QuotientInstructions.lean) | 名字程序的单行构造 |
+| [QuotientInterpretation](QuotientInterpretation.lean) | 通过带参数的名字域解释原一阶公式 |
+| [QuotientParameters](QuotientParameters.lean) | 名字程序的初始赋值 |
+| [QuotientPredicate](QuotientPredicate.lean) | 给名字解释增加一份可定义谓词 |
+| [QuotientProgram](QuotientProgram.lean) | 内部程序的名字赋值 |
+| [QuotientRestriction](QuotientRestriction.lean) | 名字解释在可定义子结构上的限制 |
+| [QuotientTags](QuotientTags.lean) | 名字结构中的有限标号与四元组 |
+
+### 一级查询与可定义性
+
+| 模块 | 数学内容 |
+| --- | --- |
+| [DefinableInterpretation](DefinableInterpretation.lean) | 在可定义的成员图上解释一阶公式 |
+| [DefinableProgram](DefinableProgram.lean) | 在给定内部程序上继续编译 |
+| [DefinableRange](DefinableRange.lean) | 可定义的截面族仍有可定义的隶属表 |
+| [DefinableRelation](DefinableRelation.lean) | 无参数内部二元关系 |
+| [SigmaOneDirected](SigmaOneDirected.lean) | 内部 Σ₁ 真值在有向并中的回读 |
+| [SigmaOneImage](SigmaOneImage.lean) | 内部 Σ₁ 公式码的绝对性 |
+| [SigmaOneMask](SigmaOneMask.lean) | 内部 Σ₁ 程序的存在前缀 |
+| [SigmaOneMaskReading](SigmaOneMaskReading.lean) | 存在前缀的真值仅取决于未绑定的输入 |
+| [SigmaOnePrefix](SigmaOnePrefix.lean) | 内部有限存在前缀的语法证书 |
+| [SigmaOneProgram](SigmaOneProgram.lean) | 带谓词的内部 Σ₁ 公式码 |
+| [SigmaOneRootsBounded](SigmaOneRootsBounded.lean) | Σ₁ 语法的有界证书 |
+| [SigmaOneSetQuery](SigmaOneSetQuery.lean) | 从有限尾赋值读取 Σ₁ 集合参数 |
+| [SigmaOneSetQueryCertificate](SigmaOneSetQueryCertificate.lean) | Σ₁ 集合参数编译的有界证书 |
+
+### 载体与限制
+
+| 模块 | 数学内容 |
+| --- | --- |
+| [HereditaryKP](HereditaryKP.lean) | 极限遗传片段的收集由同一小壳坍塌取得 |
+| [MemberCut](MemberCut.lean) | 传递集合成员的实际诱导截面 |
+| [PredicateCollapse](PredicateCollapse.lean) | 带谓词初等子结构的传递坍塌 |
+| [RelativizationCorrect](RelativizationCorrect.lean) | 全部内部程序的限制翻译 |
+| [WellFoundedSyntax](WellFoundedSyntax.lean) | 良基背景中，实际内部程序的原语言还原 |

@@ -109,6 +109,6 @@ $$
 
 取 $Y$ 的正负互补树。在两棵树上分别加一条实数见证轨，搜索 $h(x)$ 及它在相应侧的分支。为保证坍缩后仍读到全函数，具体用地面的有限前缀表。对每个 $m$，还未能决定输出前 $m$ 位的有限输入串形成一棵无枝树。它在地面有良基秩，故任何扩张中的每个新输入仍有决定此前缀的某个有限初段。有限决定的一致性由地面保持。对已读到的输出只核查已决定的各位，较迟的决定在后面核查。由此得到两棵树，在地面投影互斥，在 $\operatorname{Col}(\omega,\delta_i)$ 后投影覆盖。
 
-现在用[仓库的 `td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L714)。其着法参数正允许 $I\in V_{\delta_i}$，所需坍缩大小为 $\delta_i<\lambda$。得到 $V$ 中的胜策。这一项本身不使用上方可测基数。
+现在用[仓库的 `td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L722)。其着法参数正允许 $I\in V_{\delta_i}$，所需坍缩大小为 $\delta_i<\lambda$。得到 $V$ 中的胜策。这一项本身不使用上方可测基数。
 
 例如，取 $I=B$，给各个着法离散拓扑。把整列实数交织成一个实数的映射连续。由 (S)，每个来自 $C_A$ 的实数着法收益在交织后都属于 $\Gamma$，所以在 **$V$** 中有胜策。但这份策略的图本身可能是一整个实数集。[主证明的 $R_A$ 游戏](LAR_AD_PLUS.md#61-完整的依赖选择与实数着法的障碍)正好说明该策略可以不在 $C_A$ 中。本文没有从 H4 断言每个这样的无限博弈都有策略图属于 $\Gamma$。

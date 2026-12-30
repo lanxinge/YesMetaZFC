@@ -1,12 +1,12 @@
-# 第 VI 卷：10 层严格无环编译级 / 零 `sorry` Lean 4 战术代码总图谱
+# 第 VI 卷　决定性证明的分层设计与 Lean 战术草稿
 
-> **阅读提示**　本文保留设计阶段的模块名和 Lean 代码草稿。未附源码链接的模块名可能只出现在方案中。构建只检查仓库中的 `.lean` 文件。实际已编译的 [AD 与 AD⁺ + DC 推导](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md) 可从 `wd_ub_lar_ad_d` 和 `wd_ub_lar_ad_plus_dc_d` 开始核对。
+> 本卷是设计记录。文中所称“零 `sorry`”、行数、文件增删和模块依赖是当时的方案或估计，Markdown 代码块未纳入 Lake 构建。复用时先核对[现行接口](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/README.md)，AD 与 AD⁺ + DC 的推导分别见 `wd_ub_lar_ad_d`、`wd_ub_lar_ad_plus_dc_d`。
 
 > **关联总纲**：[LAR_AD.md](LAR_AD.md) · **姊妹卷**：[第 II 卷（类型博弈与查询树）](LAR_AD_TYPE_GAME.md) · [第 III 卷（吸收与树秩压缩）](LAR_AD_ABSORPTION.md) · [第 IV 卷（泛 Baire 与相对内模型）](LAR_AD_RELATIVE.md) · [第 V 卷（底层结构与 Remark 4.4）](LAR_AD_REMARK44.md)
 > **工程与数学准则**：
 > 1. **严格 10 层单向 `import` DAG（零循环依赖）**：按 `Layer 0 → Layer 9` 拓扑编译序逐层展开；`UniversallyBaire.lean`（Layer 2）**零 `Collapse/*` 依赖、零 `LargeCardinal/*` 依赖**，且严禁挂载入 `SetTheory/Descriptive.lean` 根入口。
 > 2. **零外部良基、零标准 $\omega$、最弱公理前提**：全链路不出现任何 `WellFounded M.mem`、`Acc M.mem κ` 或 `Omega_std_d ω`；局部引理严格剥离至 `Extensional M` / `KP` / `KPi` / `ZF` / `ZFC` 理论最弱前提。
-> 3. **实证 `-914` 行旧代码净裁撤清单**（全仓零破坏核验完毕）：
+> 3. **原方案估算的精简位置**（行号指当时的草稿）
 >    - [`SetTruthReals.lean`](../YesMetaZFC/Model/SetTheory/Truth/SetTruthReals.lean)：删 `L5–7` 与 `L323–579`（**`-260` 行**）；
 >    - [`PayoffQuerySound.lean`](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean)：删 `L257–517`、`L520–717` 与 `L783–974` 旧非传递商坍缩/二值解码层（净减 **`-493` 行**）；
 >    - [`ProductQueryTop.lean`](../YesMetaZFC/Model/Forcing/Collapse/ProductQueryTop.lean)：删 `L602–662` 与 `L715–747` 零调用 `Dm_prefix_d / minimum_prefix_l / counterexample_l`（**`-122` 行**，全文件净减 `~ -30` 行）；
@@ -19,7 +19,7 @@
 
 ### 0.1 [`Descriptive/Tree/TreeTail.lean`](../YesMetaZFC/SetTheory/Descriptive/Tree/TreeTail.lean)（顶部 `+1` 行无环导入，末尾 `+28` 行单态 `ProjectionCover` 节）
 
-同步从 [`ShiftedProjection.lean:512-520`](../YesMetaZFC/SetTheory/LargeCardinal/Game/ShiftedProjection.lean#L512-L520) 与 [`TwinTreeSyntax.lean:22-31,227-231`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeSyntax.lean#L22-L31) 移除原重复定义（下游已全部 `open ... Descriptive`，零名称解析断裂）。
+同步从 [`ShiftedProjection.lean:514-520`](../YesMetaZFC/SetTheory/LargeCardinal/Game/ShiftedProjection.lean#L514-L520) 与 [`TwinTreeSyntax.lean:22-31,227-231`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeSyntax.lean#L22-L31) 移除原重复定义（下游已全部 `open ... Descriptive`，零名称解析断裂）。
 
 ```lean
 -- 顶部第 2 行新增无环叶子导入：

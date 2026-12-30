@@ -115,3 +115,5 @@ $$
 * 源定理和所发布的推导须通过宿主公理依赖检查，仅允许 `propext`、`Quot.sound`、`Classical.choice`。元程序负责生成证明，Lean 内核检查最终项。
 
 主库的独立入口为 [YesMetaZFC.SetTheory.Shallow](../../SetTheory/Shallow.lean)。构建与下游接入见 [使用手册](../../../MathlibBridge/README.md)。
+
+早期方案的实验环境和成本记录见[浅反射企划](../../../markdown/SHALLOW_REFLECTION.md)。运行当前版本请使用[下游包手册](../../../MathlibBridge/README.md)。

@@ -222,7 +222,7 @@ $$
 $$
                       s\in D_S\quad\longleftrightarrow\quad z\notin B_0 .
 $$
-此博弈决定。把两类字母用同一个小于 $\epsilon$ 的序数及两个满射解码，两方各自在自己的回合使用对应满射。可在地面预定两个截面，因而编码博弈的胜策能传回原博弈。收益由两对树作有限布尔运算及逐位读取而得，树在大小 $<\nu$ 的力迫下仍互补。由于 $\epsilon<\nu$，条件恰可使用 [`td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L714)。重编号使着法集本身位于 $V_\epsilon$，未要求超滤条目的秩都这么低。
+此博弈决定。把两类字母用同一个小于 $\epsilon$ 的序数及两个满射解码，两方各自在自己的回合使用对应满射。可在地面预定两个截面，因而编码博弈的胜策能传回原博弈。收益由两对树作有限布尔运算及逐位读取而得，树在大小 $<\nu$ 的力迫下仍互补。由于 $\epsilon<\nu$，条件恰可使用 [`td_determinacy_l`](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean#L722)。重编号使着法集本身位于 $V_\epsilon$，未要求超滤条目的秩都这么低。
 
 第二方不能胜，否则它会把 $D_S$ 连续归约到 $\rho^\omega\setminus B_0$，与上一节断言矛盾。因此第一方有胜策。让第二方输入任意 $z$，第一方输出 $s$，得
 $$

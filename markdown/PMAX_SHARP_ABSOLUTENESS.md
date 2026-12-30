@@ -289,7 +289,7 @@ $$
 的同一个条件，并为第一低塔的每个条件生产实际平稳共同加强。
 内外两层均沿模型自身的 ω 递归，包含所有新增任务及完整内部公式；没有假设 ω 外部标准。
 条件入 V_m 的证明只要求 m 为高于塔列极限上界 ρ 的极限序数。
-`CaptureSeed.ft_capture_seed_l` 已通过原始商中的实际支撑种子回收地面泛型成员，
+[`ft_capture_seed_l`](../YesMetaZFC/SetTheory/Stationary/CountableGeneric.lean) 已通过原始商中的实际支撑种子回收地面泛型成员，
 `CountableGeneric.sh14_restriction_generic_l` 已证明限制的完整相对泛型性。
 `CountableExtension.fe_countable_generic_l` 保留同一个 P 中的实际集合 H，并给出对全部
 地面稠密族的证书。下游原始初等因子和直极限已有实例；B_N 及其 sharp 识别仍待构造。
@@ -475,7 +475,7 @@ $$
 它给出共同扩张中 A_N 的精确成员刻画，且为 V[H] 中 A_H 的每个成员给出完整的外层函数图。
 
 此处只使用有限前缀之间的实际包含图，没有把整个外层 G 送进 V[H]。
-V[H] 是小于 m 的地面强迫扩张。`cr_product_measure_l` 用两重有限列给原全乘积取得
+V[H] 是小于 m 的地面强迫扩张。[CountableSharpMeasured](../YesMetaZFC/SetTheory/Stationary/CountableSharpMeasured.lean) 的 `cr_symmetric_sharp_family_l` 调用私有引理 `cr_product_small_l`，用两重有限列给原全乘积取得
 小于 m 的地面单射界。对地面的正规测度 U，`sm_measure_l` 在给定的同一个扩张中构造
 由旧测度一集生成的超滤。每个新子集由对旧元素的检查名字分解为逐条件截面，
 用 U 在全部条件上取一次小交即可判定该子集。扩张里的函数列也按条件分截面，

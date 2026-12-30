@@ -12,7 +12,7 @@ $$
 
 **证明。** 在 $N$ 里选双射 $f:a\to T$。在 $a$ 上定义 $i\,R\,j\iff f(i)\in f(j)$，得到实际的隶属坍塌码。$R$ 及图 $f$ 都是 $V$ 中的集合，[`wc_pullback_l` 与 `wc_image_l`](../YesMetaZFC/SetTheory/InnerModel/OrdinalPresentation.lean) 对应这两步。
 
-令 $W=J[R]^V$。所有序数都在 $W$ 中。因为 $a^2$ 可在包含 $a$ 的层内作出，按谓词切取便得到 $R$ 自身，见 [`ja_relation_self_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CorePredicateSeed.lean)。$W$ 内对同一关系作良基坍塌，外部已有坍塌图，故良基性向下成立。由递归唯一性，两次坍塌的像都是 $T$，即 [`wc_recover_l`](../YesMetaZFC/SetTheory/InnerModel/OrdinalPresentation.lean)。
+令 $W=J[R]^V$。所有序数都在 $W$ 中。因为 $a^2$ 可在包含 $a$ 的层内作出，按谓词切取便得到 $R$ 自身，见 [`ja_relation_self_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateRelationCode.lean)。$W$ 内对同一关系作良基坍塌，外部已有坍塌图，故良基性向下成立。由递归唯一性，两次坍塌的像都是 $T$，即 [`wc_recover_l`](../YesMetaZFC/SetTheory/InnerModel/OrdinalPresentation.lean)。
 
 对任意序数 $b$，在 $N$ 中作 $J_b[R]$，以成员满嵌入送出其历史，按 `Ja_value_d.image_l` 和 `ja_value_unique_l`，目标就是 $V$ 的 $J_b[R]$。所有序数均有原像，取并即得式 (1)。$W$ 的传递真类、定义性与 ZFC 分别由 [`ja_class_l`](../YesMetaZFC/SetTheory/InnerModel/ClassComposition.lean) 和 [`ja_model_zfc_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateModel.lean) 给出。$\square$
 

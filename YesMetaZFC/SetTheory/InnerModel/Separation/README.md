@@ -13,8 +13,7 @@
 | 模块 | 核心数学内容与接口 |
 | --- | --- |
 | [Tuple.lean](Tuple.lean) | 有界域 $U^n$ 上基于右嵌套有序对的有限元组空间及其坐标操作在 rudimentary 闭包中的保持。 |
-| [Atomic.lean](Atomic.lean) | 隶属原子 $x_i \in x_j$ 与等号原子 $x_i = x_j$ 在 $U^n$ 上的真值集可由基础运算（笛卡尔积、隶属截集、坐标重排 `mid`/`last` 与差集）直接构造。 |
-| [Boolean.lean](Boolean.lean) | 否定与合取/析取联结词在 $U^n$ 上的真值集对应于 rudimentary 闭包中的差集与并集运算。 |
+| [Atomic.lean](Atomic.lean) | 隶属原子 $x_i \in x_j$ 与等号原子 $x_i = x_j$ 在 $U^n$ 上的真值集可由基础运算（笛卡尔积、隶属截集、坐标重排 `mid`/`last` 与差集）直接构造。否定与合取/析取联结词在 $U^n$ 上的真值集对应于 rudimentary 闭包中的差集与并集运算。 |
 | [Witness.lean](Witness.lean) | 有界存在量词 $\exists y \in x_i\,\psi$ 的真值集可通过值域投影（`range`）与坐标交换从高一维真值集构造。 |
 | [Enclosure.lean](Enclosure.lean) | 为 $\Delta_0$ 公式中的所有束缚变量与参数计算统一的传递包络容器。 |
 | [Formula.lean](Formula.lean) | 对完整 $\Delta_0$ 公式结构归纳，在 rudimentary 闭包内构造其多变量真值表集合。 |
