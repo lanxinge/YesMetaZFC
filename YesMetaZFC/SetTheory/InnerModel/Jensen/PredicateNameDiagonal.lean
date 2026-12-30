@@ -32,7 +32,8 @@ theoremₛ Rnm_hull_d.diagonal_l (sy : M.mem s Y) (vy : M.mem V Y)
     (gen : Rnm_hull_d k Y B s V Y) (ds : M.mem d σ) (low : M.MemberSubset d Y)
     (fy : M.mem f Y) (inj : M.IsSetInjectionFromTo I f V d) : False := by
   have ty := ja_value_trans_l K ly
-  obtain ⟨φ,hφ,cφ,eval⟩ := rnm_value_formula_l Z hs ty
+  obtain ⟨φ,hφ,cφ,law₀⟩ := rnm_value_formula_l Z
+  have eval := law₀ hs ty
   let arg : Fin 3 → Term 3 := fun i => .bound (([1,0,2] : List (Fin 3)).get i)
   let test := set! (x y _) ⟪¬ ⌜pr_mem_m⌝ₚ(y, x)⟫
   have dt : Pr_delta_d test := .neg (.member ..)
@@ -61,10 +62,23 @@ theoremₛ Rnm_hull_d.diagonal_l (sy : M.mem s Y) (vy : M.mem V Y)
     exact out ((name.2 _ x.property val).symm ▸ wd)
   exact no (law.mpr ⟨⟨D,dy⟩,(row _).mpr ⟨no,name.1⟩⟩)
 
+omit hw ob ly hs cl proj in
+include Z in
+/-- 只要存在生成参数，就能取到构造序列良序下的首个参数。 -/
+theoremₛ Rnm_hull_d.first_l (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ Y L)
+    (sy : M.mem s Y) (gen : Rnm_hull_d k Y B s V Y) :
+    ∃ u, M.mem u Y ∧ Rnm_hull_d k Y B u V Y ∧
+      ∀ t, M.mem t Y → Rnm_hull_d k Y B t V Y → u = t ∨ Rd_entry_d u t L := by
+  obtainₛ P,read := ⟪z ∈ Y | Rnm_hull_d(Y,B,z,V,Y)⟫
+  have wo := (ra_order_coherence_l K og ord).2.1
+  haveₛ⟨u,up,first⟩ := wo.least P (fun z h => ((read z).mp h).1) ⟨s,(read s).mpr ⟨sy,gen⟩⟩
+  have ⟨uy,h⟩ := (read u).mp up
+  exact ⟨u,uy,h,fun t ty gt => (first t ((read t).mpr ⟨ty,gt⟩)).imp_left (Z.1.eq_of_same_members u t)⟩
+
 theoremₛ Rw_cond_d.least_generator_l (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ Y L)
     (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (cond : Rw_cond_d k ω X N Y B c p) (py : M.mem p Y)
     (tv : M.TransitiveSet V) (cv : Rd_closed_d V) (wv : M.MemberSubset ω V)
-    (vy : M.MemberSubset V Y) (nv : M.MemberSubset N V) (av : M.mem A V)
+    (vy : M.MemberSubset V Y) (nv : M.MemberSubset N V) (access : M.mem A V ∨ Rwc_marker_d Y A B)
     (sx : M.mem σ X) (sv : M.MemberSubset σ V)
     (old : ∀ W, M.mem W X → M.MemberSubset W σ → M.mem W Y) :
     ∃ s, M.mem s Y ∧ Rnm_hull_d k Y B s V Y ∧
@@ -73,12 +87,8 @@ theoremₛ Rw_cond_d.least_generator_l (og : M.IsOrdinal γ) (ord : Ra_order_val
   have wd : M.MemberSubset W σ := by
     haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,read⟩ := defW
     exact fun x wx => ((read x).mp wx).1
-  haveₛ⟨s,sy,gen⟩ := cond.generate_l Z hw oa lx ob ly hs cl py tv cv wv vy nv av sx sv defW
+  haveₛ⟨s,sy,gen⟩ := cond.generate_l Z hw oa lx ob ly hs cl py tv cv wv vy nv access sx sv defW
     (fun wx => out (old W wx wd))
-  obtainₛ P,read := ⟪z ∈ Y | Rnm_hull_d(Y,B,z,V,Y)⟫
-  have wo := (ra_order_coherence_l K og ord).2.1
-  haveₛ⟨u,up,first⟩ := wo.least P (fun z h => ((read z).mp h).1) ⟨s,(read s).mpr ⟨sy,gen⟩⟩
-  have ⟨uy,h⟩ := (read u).mp up
-  exact ⟨u,uy,h,fun t ty gt => (first t ((read t).mpr ⟨ty,gt⟩)).imp_left (Z.1.eq_of_same_members u t)⟩
+  exact gen.first_l Z og ord sy
 
 end YesMetaZFC.SetTheory.InnerModel

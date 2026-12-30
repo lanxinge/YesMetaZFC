@@ -58,12 +58,13 @@ theoremₛ Rp_row_gen_d.read_l (sx : Spred_d I c X A R) {g : Ru_kind M}
   obtain ⟨kind,tag,all⟩ := gen
   exact Ru_at_d.unique_l Z hw ot tag at' ▸ all
 
-/-- 任意内部行的生成参数在该行的极限投射处没有整表。
+/-- 若任一极限界内的支持足以生成全层，则生成参数在该界处没有整表。
+允许该界不同于本行投射。
 逐行辨认默认值后，使用同一个自指查询。 -/
 theoremₛ Rp_row_gen_d.missing_l (sx : Spred_d I c X A R)
     (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
-    (ht : Ra_height_d θ X) (lev : Rth_level_d k ω c X θ n D ρ)
-    (lim : M.IsLimitOrdinal ρ) (gen : Rp_row_gen_d k ω θ n ρ sx p) :
+    (ht : Ra_height_d θ X) (lev : Rth_level_d k ω c X θ n D σ)
+    (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ X) (gen : Rp_row_gen_d k ω θ n ρ sx p) :
     ∀ T, ¬ Rth_at_d D ρ p T := by
   intro T hit
   obtain ⟨g,at',names⟩ := gen
@@ -75,7 +76,7 @@ theoremₛ Rp_row_gen_d.missing_l (sx : Spred_d I c X A R)
       haveₛ⟨V,σ,other,up⟩ := lev.prev_l hw su
       obtain ⟨rfl,rfl⟩ := prev.unique_l Z hw ot other
       exact ⟨prev.bound_subset_l ht ot,up⟩
-  exact names.missing_l Z sx tr hw cl lim (lev.bound_subset_l ht ot)
+  exact names.missing_l Z sx tr hw cl lim low
     (ru_cell_l Z cl data.1 data.2 hit) ((lev.entry_l Z hw ot).mp hit).2.2.1
 end
 
@@ -143,7 +144,7 @@ theoremₛ rpi_term_l {g : Ru_kind M} (tag : Ru_at_d k ω c X θ n g) :
   simpa only [rpi_default_l Z hw ot tag] using one z zx
 
 /-- 一份给定参数生成全层，当且仅当它在内部程序判据下逐元素有名字。 -/
-theoremₛ rpi_gen_l (lev : Rth_level_d k ω c X θ n D ρ) :
+theoremₛ rpi_gen_l (lev : Rth_level_d k ω c X θ n D σ) :
     Rpi_gen_d k ω c X θ n ρ p ↔ Rp_row_gen_d k ω θ n ρ sx p := by
   constructor
   · intro all

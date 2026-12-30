@@ -1,8 +1,8 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateExpansion
 
-/-! # 用固定列同时保存原谓词和两张真值图
+/-! # 用固定列同时保存原谓词、两张真值图与构造历史
 
-只有原谓词和两张图的无参数定义参与合并。标号是固定自然数，
+各列都用无参数定义参与合并。标号是固定自然数，
 故所得谓词仍由一个不带参数的存在式定义。
 -/
 
@@ -45,12 +45,6 @@ theoremₛ pr_s1_or_l {d} {φ ψ}
     simp only [Formula.satisfies_exists_iff,row]
     exact ⟨fun ⟨x,g⟩ => g.imp_left (fun t => ⟨x,t⟩),
       fun g => g.elim (fun ⟨x,t⟩ => ⟨x,.inl t⟩) (fun t => ⟨η.free 0,.inr t⟩)⟩
-
-def Rwc_s1_d {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M} (hs : Spred_d I c Y B R)
-    (P : M.Domain) : Prop :=
-  ∃ φ : Formula 1 1, Pr_sigma1_d φ ∧ φ.FreeClosed ∧
-    ∀ η : Env (smdl_structure_l I (R := R) hs.1.2.1) 1,
-      Formula.satisfies η φ ↔ M.mem (η.bound 0).val P
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -99,29 +93,38 @@ theoremₛ Rwc_s1_d.tag_l (defP : Rwc_s1_d hs P) (j : Nat) :
     haveₛ⟨_,v,_,tag,_⟩ := (cut w).mp wg
     exact ⟨v,tag⟩
 
-theoremₛ Rwc_s1_d.columns_l (left right) :
-    ∃ E, M.MemberSubset E Y ∧ Rwc_s1_d hs E ∧ Rnm_tagged_d 0 Y B E ∧
-      Rnm_tagged_d 1 Y P E ∧ Rnm_tagged_d 2 Y Q E := by
-  have base : Rwc_s1_d hs B := ⟨_,.bounded (.predicate .newest),⟨rfl,rfl⟩,fun η =>
+omit ty in
+include Z in
+theoremₛ rwc_self_l : Rwc_s1_d hs B :=
+  ⟨_,.bounded (.predicate .newest),⟨rfl,rfl⟩,fun η =>
     (Formula.satisfies_mem_iff ..).trans (spred_read_l I k hs (η.bound 0).val (η.bound 0).val).1⟩
-  haveₛ⟨D,d,ds,r,h⟩ := base.tag_l Z hs ty 0
+
+theoremₛ Rwc_s1_d.columns_l (left right) (mark : Rwc_s1_d hs A) :
+    ∃ E, M.MemberSubset E Y ∧ Rwc_s1_d hs E ∧ Rnm_tagged_d 0 Y B E ∧
+      Rnm_tagged_d 1 Y P E ∧ Rnm_tagged_d 2 Y Q E ∧ Rnm_tagged_d 3 Y A E := by
+  haveₛ⟨D,d,ds,r,h⟩ := (rwc_self_l Z hs).tag_l Z hs ty 0
   haveₛ⟨F,f,fs,s,g⟩ := left.tag_l Z hs ty 1
   haveₛ⟨G,b,gs,t,u⟩ := right.tag_l Z hs ty 2
+  haveₛ⟨J,a,js,j,o⟩ := mark.tag_l Z hs ty 3
   obtainₛ W,both := ⟪D ∪ F⟫
-  obtainₛ E,all := ⟪W ∪ G⟫
-  have law x := (all x).trans (or_congr_left (both x))
+  obtainₛ V,other := ⟪G ∪ J⟫
+  obtainₛ E,all := ⟪W ∪ V⟫
+  have law x := (all x).trans (or_congr (both x) (other x))
   have ne {n m : Nat} {x y H} (tag : Ra_tag_d n Y x y) (read : ∀ w, M.mem w H → ∃ v, Ra_tag_d m Y w v)
       (diff : n ≠ m) : ¬ M.mem x H := fun hx => (read x hx).elim fun _ h => diff (tag.unique_l k h).1
-  refine ⟨E,fun x hx => ((law x).mp hx).elim (fun q => q.elim (ds x) (fs x)) (gs x),
-    (d.union_l Z hs f both).union_l Z hs b all,?_,?_,?_⟩
+  refine ⟨E,fun x hx => ((law x).mp hx).elim (fun q => q.elim (ds x) (fs x)) (fun q => q.elim (gs x) (js x)),
+    (d.union_l Z hs f both).union_l Z hs (b.union_l Z hs a other) all,?_,?_,?_,?_⟩
   · intro y yy x xy tag
-    exact (law x).trans ((or_iff_left (ne tag u (by decide))).trans
+    exact (law x).trans ((or_iff_left (not_or.mpr ⟨ne tag u (by decide),ne tag o (by decide)⟩)).trans
       ((or_iff_left (ne tag g (by decide))).trans (r _ yy _ xy tag)))
   · intro y yy x xy tag
-    exact (law x).trans ((or_iff_left (ne tag u (by decide))).trans
+    exact (law x).trans ((or_iff_left (not_or.mpr ⟨ne tag u (by decide),ne tag o (by decide)⟩)).trans
       ((or_iff_right (ne tag h (by decide))).trans (s _ yy _ xy tag)))
   · intro y yy x xy tag
     exact (law x).trans ((or_iff_right (not_or.mpr ⟨ne tag h (by decide),ne tag g (by decide)⟩)).trans
-      (t _ yy _ xy tag))
+      ((or_iff_left (ne tag o (by decide))).trans (t _ yy _ xy tag)))
+  · intro y yy x xy tag
+    exact (law x).trans ((or_iff_right (not_or.mpr ⟨ne tag h (by decide),ne tag g (by decide)⟩)).trans
+      ((or_iff_right (ne tag u (by decide))).trans (j _ yy _ xy tag)))
 
 end YesMetaZFC.SetTheory.InnerModel

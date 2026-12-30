@@ -40,7 +40,7 @@ theoremₛ Rs_def_d.single_l {Φ : M.Domain → M.Domain → Prop}
   haveₛ⟨β,L,ob,order⟩ := ja_order_rep_l Z oa lx
   have wo := (ra_order_coherence_l K ob order).2.1
   refine ⟨fun z x => Ra_sw_val_d k B X L x a i s z,?_,?_⟩
-  · have select := (rs_skolem_l Z hs oa lx ob order cl old).reindex_l
+  · have select := ((rs_rules_l hs).skolem_l Z hs oa lx ob order cl old).reindex_l
       (fun j => ([3,4,0,1,2] : List (Fin 5)).get j)
     have guard' : Rs_def_d hs (n := 5) (fun v => v 0 = a ∧ v 1 = i ∧ v 2 = s) := by
       refine rs_delta_l Z hs (n := 5) tr envₛ[a,i,s] (by rowₛ)

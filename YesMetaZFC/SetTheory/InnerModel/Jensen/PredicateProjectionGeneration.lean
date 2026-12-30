@@ -29,7 +29,7 @@ theoremₛ Rw_cond_d.generate_l (hw : M.IsOmega ω)
     (hs : Spred_d I c Y B R) (cl : Ra_closed_d B Y)
     (cond : Rw_cond_d k ω X N Y B c p) (py : M.mem p Y)
     (tv : M.TransitiveSet V) (cv : Rd_closed_d V) (wv : M.MemberSubset ω V)
-    (vy : M.MemberSubset V Y) (nv : M.MemberSubset N V) (av : M.mem A V)
+    (vy : M.MemberSubset V Y) (nv : M.MemberSubset N V) (access : M.mem A V ∨ Rwc_marker_d Y A B)
     (dx : M.mem D X) (dv : M.MemberSubset D V)
     (defW : Ra_s1_subset_d I ω c Y D W) (out : ¬ M.mem W X) :
     ∃ s, M.mem s Y ∧ Rnm_hull_d k Y B s V Y := by
@@ -52,6 +52,6 @@ theoremₛ Rw_cond_d.generate_l (hw : M.IsOmega ω)
     exact (out (emb.collect_native_l Z hw oa lx tr src tx cx dx dt hs bij ob ly cl h pin ha iw uh vh' read)).elim
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
   haveₛ⟨s,sy,st⟩ := bij.2 _ th
-  exact ⟨s,sy,hull.preimage_l Z tr hs emb st bij.1.1.2.2 (fun x xv => ⟨x,xv,fix x xv⟩)⟩
+  exact ⟨s,sy,hull.preimage_l Z tr tr hs hs emb st bij.1.1.2.2 (fun x xv => ⟨x,xv,fix x xv⟩)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

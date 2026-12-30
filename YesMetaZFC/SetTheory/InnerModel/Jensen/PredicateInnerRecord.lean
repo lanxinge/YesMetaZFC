@@ -1,3 +1,5 @@
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateImageUnion
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTableDomain
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInnerQuery
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTheoryRecognition
 
@@ -10,11 +12,11 @@ variable {M : Structure.{u}}
 variable {ω X Y e P a b A t h D p α β B Q W G ρ σ : M.Domain}
 variable {θ K z q n w l η : M.Domain}
 
-private set_predicate Rth_pack_d / rth_pack_m (Y θ P n D σ w) in M using (Extensional M) :=
+set_predicate Rth_pack_d / rth_pack_m (Y θ P n D σ w) in M using (Extensional M) :=
   ⟪∃ a ∈ θ, ∃ p ∈ Y, ∃ t ∈ Y, rd_triple0_sat_l(w,a,p,t) ∧
     ∀ z ∈ Y, z ∈ t ↔ Rth_step_query_d(Y,P,n,D,σ,a,p,z)⟫
 
-private theoremₛ rth_pack_delta_l {l} (Y θ P n D σ w : Term l) :
+theoremₛ rth_pack_delta_l {l} (Y θ P n D σ w : Term l) :
     (rth_pack_m Y θ P n D σ w).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..)
     (.forallMem _ (.iff (.mem ..) (rth_step_query_delta_l ..))))))
@@ -30,7 +32,7 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (ly : Ja_value_d B β Y)
 include Z hw ob ly ot ht read
 
 /-- 在 Y 自身上核验整表。即使第 n 行有缺失，也恰好收集所有已经在 Y 中的表。 -/
-private theoremₛ rth_pack_l (prev : Rth_preceding_d k ω e Y θ n D σ)
+theoremₛ rth_pack_l (prev : Rth_preceding_d k ω e Y θ n D σ)
     (level : Rth_level_d k ω e Y θ n G ρ) (w : M.Domain) :
     M.mem w G ↔ M.mem w Y ∧ Rth_pack_d Y θ P n D σ w := by
   have tr := ja_value_trans_l K ly
@@ -53,20 +55,20 @@ private theoremₛ rth_pack_l (prev : Rth_preceding_d k ω e Y θ n D σ)
     exact ⟨fun h => (check (tr _ ty _ h)).mp h,fun h => (check (sub _ h)).mpr h⟩
   exact ⟨a,p,t,tag,(level.entry_l Z hw ot).mpr ⟨at',py,ty,same.symm ▸ tab⟩⟩
 
-variable (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (yx : M.mem Y X) (px : M.mem P X)
-include oa lx yx px
+variable (outer : Rti_outer_d X) (yx : M.mem Y X) (px : M.mem P X)
+include outer yx px
 
 theoremₛ Rth_preceding_d.record_l (tx : M.mem θ X) (dx : M.mem D X) (sx : M.mem σ X)
     (prev : Rth_preceding_d k ω e Y θ n D σ)
     (level : Rth_level_d k ω e Y θ n G ρ) : M.mem G X := by
-  have nx := ja_nat_subset_l Z hw lx yx _ level.unfold_l.1
+  have nx := outer.rud.naturals_l Z hw yx _ level.unfold_l.1
   let φ : Delta0UnarySchema 6 := {
     code := closedₛ set! (w Y θ P n D σ) ⟪⌜rth_pack_m⌝ₚ(Y, θ, P, n, D, σ, w)⟫
     delta0 := deltaₛ rth_pack_delta_l .. }
   let η := envₛ[Y,θ,P,n,D,σ]
   have sat w : φ.toUnarySchema.denote η w ↔ Rth_pack_d Y θ P n D σ w :=
     readₛ rth_pack_sat_l Z.1 ..
-  haveₛ⟨W,wx,sep⟩ := ja_separation_l Z oa lx yx φ η (by rowₛ)
+  haveₛ⟨W,wx,sep⟩ := outer.sep φ η (by rowₛ) yx
   have eq := Z.1.eq_of_same_members W G fun w => (sep w).trans
     ((and_congr_right fun _ => sat w).trans (rth_pack_l Z hw ob ly ot ht read prev level w).symm)
   exact eq ▸ wx

@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateConstructionTrace
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNameDiagonal
 
 /-! # 自坍塌固定投射层与最小生成参数
@@ -22,11 +23,23 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
+/-- 保持无参的旧列读法即可逐段传递构造历史。 -/
+theoremₛ Rwc_marker_d.self_l (hs : Spred_d I c X B R) (tr : M.TransitiveSet X)
+    (cl : Ra_closed_d B X) (mark : Rwc_marker_d X A B)
+    (emb : Spred_s1map_d I c R c R j hs.1 hs.1) : Ra_cut_map_d A A j := by
+  haveₛ⟨φ,pr,hc,law⟩ := mark.form_l Z hs tr cl
+  intro x y u v xu yv cut
+  let N₀ := smdl_structure_l I (R := R) hs.1.2.1
+  let η : Env N₀ 2 := envₛ[⟨x,emb.inject.1.input_mem_of_pairMember xu⟩,⟨y,emb.inject.1.input_mem_of_pairMember yv⟩]
+  let ξ : Env N₀ 2 := envₛ[⟨u,emb.inject.1.output_mem_of_pairMember xu⟩,⟨v,emb.inject.1.output_mem_of_pairMember yv⟩]
+  have pairs : ∀ i, Rd_entry_d (η.bound i).val (ξ.bound i).val j := by rowₛ
+  exact (law ξ).mp ((emb.source φ hc pr η ξ pairs).mp ((law η).mpr cut))
+
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (ly : Ja_value_d A β Y)
     (hs : Spred_d I c Y B R) (cl : Ra_closed_d B Y) (proj : Ra_pr1_d k ω c Y σ)
     (lg : M.IsLimitOrdinal γ) (lv : Ja_value_d A γ V) (ht : Ra_height_d σ V) (vy : M.mem V Y)
     (od : M.IsOrdinal δ) (ord : Ra_order_value_d A δ Y L)
-    (emb : Spred_s1map_d I c R c R j hs.1 hs.1) (aa : Rd_entry_d A A j) (uv : Rd_entry_d U V j)
+    (emb : Spred_s1map_d I c R c R j hs.1 hs.1) (aa : Ra_cut_map_d A A j) (uv : Rd_entry_d U V j)
 include hw ob ly hs cl proj lg lv ht vy od ord emb aa uv
 
 theoremₛ Rnm_hull_d.fixed_domain_l (sy : M.mem s Y) (gen : Rnm_hull_d k Y B s U Y) : U = V := by
@@ -70,7 +83,7 @@ theoremₛ Rnm_hull_d.fixed_generator_l (ss : Rd_entry_d t s j)
   have ty := ja_value_trans_l K ly
   have m := emb.s0_l I
   have delta : Ra_delta_map_d k Y Y j := ⟨m.inject,fun {_ _} d c => m.base_l I k hs hs ty ty d c⟩
-  haveₛ gen := hull.preimage_l via []
+  have gen := hull.preimage_l Z ty ty hs hs emb ss im pre
   chaseₛ as tt : M.mem t Y
   haveₛ eq := gen.fixed_domain_l via []
   refine ⟨eq,?_⟩

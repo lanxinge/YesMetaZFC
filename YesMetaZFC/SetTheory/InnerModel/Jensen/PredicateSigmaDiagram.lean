@@ -68,7 +68,8 @@ private theoremₛ rnm_test_formula_l :
 theoremₛ rnm_cell_formula_l :
     ∃ ψ : Formula 1 2, Pr_sigma1_d ψ ∧ ψ.FreeClosed ∧
       ∀ η : Env N₀ 2, Formula.satisfies η ψ ↔ Rnm_cell_d k X B (η.bound 1).val (η.bound 0).val := by
-  obtain ⟨φ,hφ,cφ,read⟩ := rnm_value_formula_l Z hs tr
+  obtain ⟨φ,hφ,cφ,law₀⟩ := rnm_value_formula_l Z
+  have read := law₀ hs tr
   obtain ⟨δ,hδ,cδ,test⟩ := rnm_test_formula_l Z hs tr
   let f : Fin 3 → Term 7 := fun i => .bound (([1,3,6] : List (Fin 7)).get i)
   let g : Fin 3 → Term 7 := fun i => .bound (([2,4,6] : List (Fin 7)).get i)

@@ -18,8 +18,9 @@ variable (l : M.Models KP) in
 set_predicate Rnm_diagram_d / rnm_diagram_m (U X B p E) in M using l,l.1 :=
   ⟪∀ w, w ∈ E ↔ w ∈ U ∧ Rnm_cell_d(X,B,p,w)⟫
 
-def Rnm_answer_d (E t a b : M.Domain) : Prop :=
-  ∃ w, M.mem w E ∧ Rd_triple_d w t a b
+variable (ext : Extensional M) in
+set_predicate Rnm_answer_d / rnm_answer_m (E t a b) in M using ext :=
+  ⟪∃ w ∈ E, rd_triple0_sat_l(w,t,a,b)⟫
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z

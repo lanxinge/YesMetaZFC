@@ -80,7 +80,8 @@ theoremₛ Ra_s1_subset_d.form_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   haveₛ⟨q,key⟩ := pc_triple_exists_l k a i s
   have qx := amen.1 .triple a i s ax ix sx q (rd_triple_value_l Z.1 key)
   haveₛ⟨w,wx,tag⟩ := amen.1.tag_l k 1 qx
-  haveₛ⟨φ,pr,cl,eval⟩ := rnm_value_formula_l Z hs tr
+  haveₛ⟨φ,pr,cl,law₀⟩ := rnm_value_formula_l Z
+  have eval := law₀ hs tr
   let ρ : Env N 2 := ⟨Fin.cases ⟨w,wx⟩ (fun _ => ⟨p,px⟩),fun _ => ⟨p,px⟩⟩
   let sw : Fin 3 → Fin 3 := Fin.cases 1 (Fin.cases 0 (fun _ => 2))
   refine ⟨2,ρ,φ.rename sw,pr.bind_l (fun j => .bound (sw j)),

@@ -73,6 +73,13 @@ private theoremₛ Ra_append_d.read_l (l) : M.mem p H ↔ Ra_readback_d X P δ p
       obtain rfl := num_unique_l l.1 ni nj
       exact (kp_pair_l l).unique ix jx ▸ qh
 
+/-- 给定实际的追加结果，可以唯一读回原来的两列。 -/
+theoremₛ Ra_append_d.unique_l (l : M.Models KP) (other : Ra_append_d X B δ P)
+    (marked : ∀ p, M.mem p B → ∃ x, M.mem x X ∧ (Ra_tag_d 0 X p x ∨ Ra_tag_d 1 X p x)) :
+    H = B := by
+  exact l.1.eq_of_same_members H B fun p =>
+    (app.read_l tr out tags l).trans (other.read_l tr out marked l).symm
+
 omit tr in
 include Z in
 theoremₛ Ra_append_d.mem_l (oa : M.IsOrdinal a) (lx : Ja_value_d P a X) (ht : Ra_height_d δ X)

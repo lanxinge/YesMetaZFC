@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCollapseRestriction
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSingleHull
 
 /-! # 第一投射层的原子图继承凝聚选择
 
@@ -27,33 +28,22 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
     (ob : M.IsOrdinal β) (ly : Ja_value_d A β Y) (hs : Spred_d I c Y B R)
     (cl : Ra_closed_d B Y) (proj : Ra_pr1_d k ω c Y σ)
     (lg : M.IsLimitOrdinal γ) (lv : Ja_value_d A γ V) (ht : Ra_height_d σ V) (vy : M.mem V Y)
-    (tn : M.TransitiveSet N) (an : M.mem A N)
-    (py : M.mem p Y) (cond : Rw_cond_d k ω X N Y B c p)
+    (marker : Rwc_marker_d Y A B)
     (od : M.IsOrdinal δ) (ord : Ra_order_value_d A δ Y L)
     (sy : M.mem s Y) (gen : Rnm_hull_d k Y B s V Y)
     (first : ∀ r, M.mem r Y → Rnm_hull_d k Y B r V Y → s = r ∨ Rd_entry_d s r L)
     (dst : Spred_d I e V E S) (diag : Rnm_diagram_d k V Y B s E) :
-    ∃ z, M.mem z V ∧ Rw_cond_d k ω X N V E e z := by
+    Rw_hull_d k ω e V U → Rnm_hull_d k Y B s U H → Rw_hull_d k ω c Y H →
+      M.mem s H → M.mem V H → Rwc_good_d X Y B H → Rwc_good_d X V E U := by
+  intro h hull high sh vh good
   have ty := ja_value_trans_l K ly
   have tv := ja_value_trans_l K lv
   have cv := (ja_value_closed_l K lg.1 lv).1
   have sub := ty V vy
-  haveₛ⟨_,v,vv,nv'⟩ := (gen V).mp vy
-  haveₛ⟨_,w,wv,np⟩ := (gen p).mp py
-  haveₛ⟨z,zv,code⟩ := cv.pair_l k vv wv
-  refine ⟨z,zv,?_⟩
-  intro U h nu zu
-  obtain ⟨vu,wu⟩ := fillₛ h.pair_l via []
-  haveₛ⟨H,hull⟩ := rnm_hull_l Z Y B s U
-  have uy : M.MemberSubset U Y := fun x a => sub _ (h.1 x a)
-  have uh := hull.seed_l h.2.2.1 uy
-  have nh : M.MemberSubset N H := fun i a => uh _ (nu i a)
-  have high := hull.internal_l Z hw ob ly hs cl h.2.2.1 h.2.1 uy (nu _ an) sy
-  have sh := hull.param_l Z hw ob ly hs cl h.2.2.1 h.2.1 uy sy
-  have ph := (hull _).mpr ⟨py,w,wu,np⟩
-  have vh := (hull _).mpr ⟨vy,v,vu,nv'⟩
+  have uh := hull.seed_l h.2.2.1 (fun x xu => sub _ (h.1 _ xu))
   have low := diag.pull_l Z hw tv cv sub dst h hull
-  haveₛ⟨Z₀,C,F,j,d,Q,tz,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l via []
+  haveₛ⟨Z₀,C,F,j,d,Q,tz,iso,bij,inv,mark,src,emb⟩ := high.collapse_l Z hw ty hs sh
+  have alt := good.read_l Z (rwc_iso_iff_l.mpr ⟨tz,iso,mark⟩)
   haveₛ⟨T,tz',tv'⟩ := bij.2 V vh
   have vt := (inv _ _).mp tv'
   have m := emb.s0_l I
@@ -72,7 +62,7 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
   · have tx := ja_value_trans_l K lx _ zx T tz'
     exact .inl ⟨tx,emb.collect_l Z hw oa lx tz src zx cx tx (tz _ tz') pt hs bij pr cf η (fun _ => sh) law⟩
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
-  haveₛ aa := rw_fixed_l via [K]
+  have aa := marker.self_l Z src ty cl emb
   haveₛ⟨t,_,ts⟩ := bij.2 s sh
   have pre x (xu : M.mem x U) : ∃ y, M.mem y T ∧ Rd_entry_d y x j := by
     haveₛ⟨y,_,yx⟩ := bij.2 x (uh _ xu)

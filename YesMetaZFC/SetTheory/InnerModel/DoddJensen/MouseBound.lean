@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreUniverse
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MouseLocal
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSubsetHull
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGeneratedSeeds
 import YesMetaZFC.Model.SetTheory.LevyReflection.Hereditary
 
 /-! # 用生成界截取鼠模型集
@@ -52,14 +53,7 @@ local_alias "Z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ Ra_generated_d.bound_l {X U ρ p μ} (hw : M.IsOmega ω)
-    (inf : M.IsInfiniteCardinal I ω μ) (g : Ra_generated_d k ω U X ρ p)
-    (size : M.CardinalLessOrEqual I ρ μ) : M.CardinalLessOrEqual I X μ := by
-  haveₛ⟨_, _, _, _, _, ob, order, add, hull⟩ := g
-  haveₛ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l Z hw ob order
-  exact fillₛ ZFC.fc_hull_bound_l via [inf.2, ZF.infinite_insert_l I Z hw inf size add]
-
-theoremₛ Dj_short_d.small_l {H} (hw) (lim : M.IsLimitOrdinal θ)
+theoremₛ Dj_short_d.small_l {H} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (hh : H_d I θ H) (h : Dj_short_d k ω θ s) : M.mem s H := by
   haveₛ⟨D, X, U, γ, ρ, p, ⟨q, xu, dq⟩, m, rt, _, g⟩ := h
   haveₛ⟨μ, mt, inf, small, _⟩ := ZF.common_cardinal_l I Z lim.1 wθ rt wθ

@@ -37,6 +37,22 @@ theoremₛ rp_closed_l : Rdf_closed_d X (fun {_} => Rp_form_d hs) := by
     exact ⟨fun ⟨x,h⟩ => ⟨x.val,x.property,(law _).mp h⟩,
       fun ⟨x,xx,h⟩ => ⟨⟨x,xx⟩,(law _).mpr h⟩⟩
 
+/-- 关系类在换元、存在、合取下封闭，并包含不带集合常量的一级公式。
+编号、重值和逐位核验只用到这些运算。 -/
+structure Rdf_pure_d {I : kpair_convention_l.Interpretation M} (hs : Spred_d I c X B R)
+    (L : {n : Nat} → ((Fin n → M.Domain) → Prop) → Prop) : Prop extends Rdf_closed_d X L where
+  lift : ∀ {n} {Φ : (Fin n → M.Domain) → Prop}, Rp_form_d hs Φ → L Φ
+
+theoremₛ rp_rules_l : Rdf_pure_d hs (fun {_} => Rp_form_d hs) := ⟨rp_closed_l hs,id⟩
+
+theoremₛ rs_rules_l : Rdf_pure_d hs (fun {_} => Rs_def_d hs) := by
+  refine ⟨rs_closed_l hs,?_⟩
+  rintro n Φ ⟨φ,pr,hc,read⟩
+  refine (rs_sat_def_l hs pr hc).congr_l fun v inside => ?_
+  haveₛ⟨x,xx⟩ := hs.1.2.1
+  let η : Env N n := ⟨fun i => ⟨v i,inside i⟩,fun _ => ⟨x,xx⟩⟩
+  exact (rs_sat_iff_l hs hc η).trans (read η)
+
 variable (Z : M.Models ZF)
 include Z
 

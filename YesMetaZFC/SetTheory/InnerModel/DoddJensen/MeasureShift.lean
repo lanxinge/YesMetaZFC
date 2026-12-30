@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureFiniteGeneration
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistorySize
-import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinal
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinalComposition
 
 /-! # 单测度历史的共尾移位
 
@@ -78,36 +78,6 @@ theoremₛ shift_l {γ} (hw ux ij si sj) (low : M.MemberSubset γ a) :
 
 end Dj_history_d
 
-/-- 有限运算图的复合不要求中间载体传递，也不要求任一张图共尾。 -/
-theoremₛ Ra_fin_map_d.comp_l {X U Y V T W f g}
-    (p : Ra_fin_map_d k X U Y V f) (q : Ra_fin_map_d k Y V T W g) :
-    ∃ h, Ra_fin_map_d k X U T W h ∧ ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z g → Rd_entry_d x z h := by
-  obtainₛ h, fn, read := ⟪g ∘ f⟫ via p.inject.1, q.inject.1
-  have leg x y z (xy : Rd_entry_d x y f) (yz : Rd_entry_d y z g) : Rd_entry_d x z h :=
-    (read x z).mpr ⟨by chaseₛ [p.inject.1] , y, xy, yz⟩
-  have mid {x z} (xz : Rd_entry_d x z h) := ((read x z).mp xz).2
-  have m : Ra_fin_map_d k X U T W h := by
-    refine ⟨⟨fn, ?_⟩, ?_, ?_, ?_, ?_⟩
-    · balance via [p.inject, q.inject]
-    · intro x y r s xr ys
-      haveₛ⟨_, xu, ur⟩ := mid xr
-      haveₛ⟨_, yv, vs⟩ := mid ys
-      balance [p.member, q.member]
-    · intro x r xr t
-      haveₛ⟨_, xu, ur⟩ := mid xr
-      balance [q.transitive, p.transitive]
-    · intro x y r s xr ys t
-      haveₛ⟨_, xu, ur⟩ := mid xr
-      haveₛ⟨_, yv, vs⟩ := mid ys
-      balance [q.cut, p.cut]
-    · intro r x y z w a b c d xa yb zc wd t
-      haveₛ⟨_, xx, a'⟩ := mid xa
-      haveₛ⟨_, yy, b'⟩ := mid yb
-      haveₛ⟨_, zz, c'⟩ := mid zc
-      haveₛ⟨_, ww, d'⟩ := mid wd
-      balance [q.rud, p.rud]
-  balance via []
-
 namespace Dj_shift_d
 variable {γ a X U b Y V c T W f g : M.Domain}
 
@@ -119,16 +89,7 @@ theoremₛ comp_l (lx : Ra_level_d U X) (u : Dj_shift_d Z γ a X U b Y V f) (v :
   haveₛ⟨h, m, leg⟩ := p.comp_l Z q
   refine ⟨h, ⟨(ra_fin_map_iff_l k).mpr m, ?_, leg a b c u.2.2.1 v.2.2.1, u.2.2.2.1,
     v.2.2.2.2.1, fun x hx => leg x x x (u.2.2.2.2.2 x hx) (v.2.2.2.2.2 x hx)⟩, leg⟩
-  intro y yt
-  haveₛ⟨b, B, bB, yB⟩ := v.2.1 y yt
-  haveₛ⟨a, A, aA, bA⟩ := u.2.1 b (by chaseₛ [q.inject.1])
-  haveₛ⟨_, _, lev⟩ := lx
-  haveₛ⟨D, dx, td, ad⟩ := ja_transitive_enclosure_l Z lev (p.inject.1.input_mem_of_pairMember aA)
-  chaseₛ [p.inject] at D as ⟨E, ey, de⟩
-  chaseₛ [q.inject] at E as ⟨P, _, ep⟩
-  have te := p.transitive de td
-  have be := te A ((p.member aA de).mp ad) b bA
-  exact ⟨D, P, leg D E P de ep, q.transitive ep te B ((q.member bB ep).mp be) y yB⟩
+  exact p.composite_cofinal_l Z (lx.closed_l K₀).1 u.2.1 q v.2.1 m leg
 
 end Dj_shift_d
 end YesMetaZFC.SetTheory.InnerModel

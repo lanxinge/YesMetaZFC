@@ -22,6 +22,20 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
+/-- 任意子域上的原子图都由一个一级查询给出，不必先证明它是投射层。 -/
+theoremₛ Rnm_diagram_d.s1_l (hw : M.IsOmega ω) (hs : Spred_d I c X B R)
+    (tr : M.TransitiveSet X) (yx : M.MemberSubset V X) (px : M.mem p X)
+    (diag : Rnm_diagram_d k V X B p E) : Ra_s1_subset_d I ω c X V E := by
+  let N₀ := smdl_structure_l I (R := R) hs.1.2.1
+  let η : Env N₀ 1 := ⟨fun _ => ⟨p,px⟩,fun _ => ⟨p,px⟩⟩
+  obtain ⟨φ,pr,hc,read⟩ := rnm_cell_formula_l Z hs tr
+  haveₛ⟨u,n,F,r,i,b,s,ha,iw,bw,fn,code⟩ :=
+    pr_s1_query_l Z hw hs tr (fun _ h => h) px pr hc η (fun j => (η.bound j).property)
+  refine ⟨u,n,F,r,b,s,p,i,ha,bw,fn,px,iw,fun w => (diag w).trans ?_⟩
+  refine and_congr_right fun wy => ?_
+  let x : N₀.Domain := ⟨w,yx _ wy⟩
+  exact (read (η.push x)).symm.trans (code x).symm
+
 variable {Y : M.Domain}
 variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (hs : Spred_d I c X B R) (cl : Ra_closed_d B X)
@@ -49,17 +63,7 @@ theoremₛ Ra_pr1_d.trace_l (defE : Ra_s1_subset_d I ω c X Y E) : Ra_closed_d E
 theoremₛ Ra_pr1_d.diagram_l (px : M.mem p X) :
     ∃ E e S, Rnm_diagram_d k Y X B p E ∧ Ra_closed_d E Y ∧ Spred_d I e Y E S := by
   obtainₛ E,diag := ⟪w ∈ Y | Rnm_cell_d(X,B,p,w)⟫
-  have tr := ja_value_trans_l K lx
-  let N₀ := smdl_structure_l I (R := R) hs.1.2.1
-  let η : Env N₀ 1 := ⟨fun _ => ⟨p,px⟩,fun _ => ⟨p,px⟩⟩
-  obtain ⟨φ,pr,hc,read⟩ := rnm_cell_formula_l Z hs tr
-  haveₛ⟨u,n,F,r,i,b,s,ha,iw,bw,fn,code⟩ :=
-    pr_s1_query_l Z hw hs tr (fun _ h => h) px pr hc η (fun j => (η.bound j).property)
-  have defE : Ra_s1_subset_d I ω c X Y E := by
-    refine ⟨u,n,F,r,b,s,p,i,ha,bw,fn,px,iw,fun w => (diag w).trans ?_⟩
-    refine and_congr_right fun wy => ?_
-    let x : N₀.Domain := ⟨w,yx _ wy⟩
-    exact (read (η.push x)).symm.trans (code x).symm
+  have defE := Rnm_diagram_d.s1_l Z hw hs (ja_value_trans_l K lx) yx px diag
   haveₛ⟨j,_,jw⟩ := hw.1.1
   have jy := ((ht j).mp (ja_pr1_omega_l Z hw oa lx proj _ jw)).1
   haveₛ⟨e,S,dst⟩ := spred_exists_l I Z ⟨j,jy⟩ (fun z h => ((diag z).mp h).1)

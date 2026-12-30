@@ -18,19 +18,23 @@ local_alias "K" => ZF.models_kpi_l Z
 include Z
 
 /-- 条目的合法性已保证它在任意含 a 的传递闭层内。 -/
-theoremₛ Rth_scope_d.mem_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
-    (cl : Rd_closed_d X) (ax : M.mem a X) (scope : Rth_scope_d ω a x) : M.mem x X := by
+theoremₛ Rth_scope_d.inside_l (hw : M.IsOmega ω)
+    (cl : Rd_closed_d X) (ax : M.MemberSubset a X) (scope : Rth_scope_d ω a x) : M.mem x X := by
   haveₛ⟨i,ia,_,_,r,_,ir,j,jw,_,_,s,_,js,m,mw,fn⟩ := scope
-  have sx := rd_finite_seq_mem_l Z hw cl ax mw (fn0_function_l k (fn.mono_target_l (tr _ ax)))
-  exact cl .triple i j s (tr _ ax _ ia) (cl.naturals_l Z hw ax _ jw) sx x
+  have sx := rd_finite_seq_mem_l Z hw cl (ax _ ia) mw (fn0_function_l k (fn.mono_target_l ax))
+  exact cl .triple i j s (ax _ ia) (cl.naturals_l Z hw (ax _ ia) _ jw) sx x
     (rd_triple_value_l Z.1 ⟨r,js,ir⟩)
+
+theoremₛ Rth_scope_d.mem_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
+    (cl : Rd_closed_d X) (ax : M.mem a X) (scope : Rth_scope_d ω a x) : M.mem x X :=
+  scope.inside_l Z hw cl (tr _ ax)
 
 /-- 关于两个条目同问一条固定问题。把重写轨迹限制到 V，
 最后只在原表 T 中查一个条目。在 V² 上分离，实参条目无需属于真表。 -/
-theoremₛ Rth_positive_d.pair_query_l (hw : M.IsOmega ω)
+theoremₛ Rth_positive_d.pair_query_bound_l (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (hs : Spred_d I c X B R)
     (ob : M.IsOrdinal β) (lv : Ja_value_d H β V) (vx : M.mem V X)
-    (ord : M.IsOrdinal a) (av : M.mem a V) (wa : M.MemberSubset ω a)
+    (ord : M.IsOrdinal a) (ax : M.mem a X) (av : M.MemberSubset a V) (wa : M.MemberSubset ω a)
     (wx : M.mem ω X) (low : M.MemberSubset ρ X) (px : M.mem p X) (tx : M.mem T X)
     (tab : Rth_positive_d k ω c X D ρ a p T) (z : M.Domain) (zx : M.mem z X) :
     ∃ L, M.mem L X ∧ ∀ x y u v, Rth_scope_d ω a x → Rth_scope_d ω a y → M.mem u X → M.mem v X →
@@ -38,11 +42,9 @@ theoremₛ Rth_positive_d.pair_query_l (hw : M.IsOmega ω)
       (Rd_entry_d x y L ↔ Rz_bit_d k ω c X D ρ a v z) := by
   have tr := ja_value_trans_l K lx
   have cl := (ja_value_closed_l K oa lx).1
-  have tv := ja_value_trans_l K lv
   have cv := (ja_value_closed_l K ob lv).1
-  have ax := tr _ vx _ av
-  haveₛ⟨C,cx,push⟩ := rz_change_l Z (D := D) (ρ := ρ) hw oa lx hs ob lv vx ord av false
-  haveₛ⟨E,ex,append⟩ := rz_change_l Z (D := D) (ρ := ρ) hw oa lx hs ob lv vx ord av true
+  haveₛ⟨C,cx,push⟩ := rz_change_bound_l Z (D := D) (ρ := ρ) hw oa lx hs ob lv vx ord av false
+  haveₛ⟨E,ex,append⟩ := rz_change_bound_l Z (D := D) (ρ := ρ) hw oa lx hs ob lv vx ord av true
   haveₛ⟨Q,qx,prod⟩ := cl.exists_l k .prod vx vx vx
   let φ : Delta0UnarySchema 7 := {
     code := closedₛ set! (w T V ω C E a z) ⟪∃ x ∈ V, ∃ y ∈ V, ⌜kpair0_m⌝ₚ(w,x,y) ∧
@@ -61,10 +63,10 @@ theoremₛ Rth_positive_d.pair_query_l (hw : M.IsOmega ω)
     rfl
   haveₛ⟨L,le,read⟩ := ja_separation_l Z oa lx qx φ η (by rowₛ)
   refine ⟨L,le,fun x y u v xok yok ux' vy first last => ?_⟩
-  have xv := xok.mem_l Z hw tv cv av
-  have yv := yok.mem_l Z hw tv cv av
-  have left := last.move_l Z push append hw tr cl cv vx tv av wa ux' vy xok (z := z)
-  have right r := first.move_l Z push append hw tr cl cv vx tv av wa px ux' yok (z := r)
+  have xv := xok.inside_l Z hw cv av
+  have yv := yok.inside_l Z hw cv av
+  have left := last.move_bound_l Z push append hw tr cl cv vx av wa ux' vy xok (z := z)
+  have right r := first.move_bound_l Z push append hw tr cl cv vx av wa px ux' yok (z := r)
   constructor
   · rintro ⟨w,tag,wl⟩
     haveₛ⟨_,_,_,_,key,r,rv,move,s,sv,step,st⟩ := (sat _).mp ((read w).mp wl).2
@@ -76,5 +78,17 @@ theoremₛ Rth_positive_d.pair_query_l (hw : M.IsOmega ω)
   haveₛ⟨w,key⟩ := I.total x y
   exact ⟨w,key,(read _).mpr ⟨(prod _).mpr ⟨x,y,xv,yv,key⟩,(sat w).mpr
     ⟨x,xv,y,yv,key,r,rv,move,s,sv,step,(tab.bit_l Z cl low px).mpr yes⟩⟩⟩
+
+theoremₛ Rth_positive_d.pair_query_l (hw : M.IsOmega ω)
+    (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (hs : Spred_d I c X B R)
+    (ob : M.IsOrdinal β) (lv : Ja_value_d H β V) (vx : M.mem V X)
+    (ord : M.IsOrdinal a) (av : M.mem a V) (wa : M.MemberSubset ω a)
+    (wx : M.mem ω X) (low : M.MemberSubset ρ X) (px : M.mem p X) (tx : M.mem T X)
+    (tab : Rth_positive_d k ω c X D ρ a p T) (z : M.Domain) (zx : M.mem z X) :
+    ∃ L, M.mem L X ∧ ∀ x y u v, Rth_scope_d ω a x → Rth_scope_d ω a y → M.mem u X → M.mem v X →
+      Rz_frame_d y p u → Rz_frame_d x u v →
+      (Rd_entry_d x y L ↔ Rz_bit_d k ω c X D ρ a v z) :=
+  tab.pair_query_bound_l Z hw oa lx hs ob lv vx ord (ja_value_trans_l K lx _ vx _ av)
+    (ja_value_trans_l K lv _ av) wa wx low px tx z zx
 
 end YesMetaZFC.SetTheory.InnerModel

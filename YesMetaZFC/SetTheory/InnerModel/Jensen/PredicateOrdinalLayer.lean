@@ -31,6 +31,13 @@ theoremₛ Ra_layer_d.mono_l (hw : M.IsOmega ω) (lo : Ra_layer_d A ξ X)
     ((hy t).mp (sub t ((hx t).mpr ⟨tx,ot⟩))).1) lx ly
 
 include Z in
+/-- 实际高度与构造谓词已唯一确定一层。 -/
+theoremₛ Ra_layer_d.unique_l (hw : M.IsOmega ω) (left : Ra_layer_d A θ X)
+    (right : Ra_layer_d A θ Y) : X = Y :=
+  Z.1.eq_of_same_members X Y fun x =>
+    ⟨left.mono_l Z hw right (fun _ h => h) x,right.mono_l Z hw left (fun _ h => h) x⟩
+
+include Z in
 /-- 极限宏层中，两给定参数共同落在某个高度严格较低的完整层内。 -/
 theoremₛ ja_layer_pair_l (lim : M.IsLimitOrdinal a) (lx : Ja_value_d A a X)
     (ht : Ra_height_d θ X) (xx : M.mem x X) (yx : M.mem y X) :

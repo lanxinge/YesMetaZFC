@@ -25,27 +25,32 @@ variable (hs : Spred_d I c Y B R)
 local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
 include hs
 
+/-- 列可以来自较高的结构。只需在当前层能读出编码谓词的限制。 -/
 theoremₛ Rnm_tagged_d.sigma_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d Y)
-    {j} (col : Rnm_tagged_d j Y P B) : Rwc_s1_d hs P := by
-  let key : Formula 1 3 := .conj (num0_m j (.bound 1)) (kpair0_m .newest (.bound 1) (.bound 2))
-  have dk : key.IsDelta0 := .conj (num0_delta_l ..) (kpair0_delta_l ..)
-  have ck : key.FreeClosed := ⟨by closedₛ,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
-  refine ⟨_,.existsE (.existsE (.bounded (.conj (.predicate .newest) (.pure dk)))),
-    ⟨⟨rfl,rfl⟩,pr_base_closed_l _ ck⟩,fun η => ?_⟩
-  have row (i w : N₀.Domain) :
-      Formula.satisfies ((η.push i).push w) (.conj (.mem .newest .newest) (pr_base_m key)) ↔
-        M.mem w.val B ∧ Num_d j i.val ∧ KPair_d M w.val i.val (η.bound 0).val := by
-    refine (Formula.satisfies_conj_iff ..).trans (and_congr
-      ((Formula.satisfies_mem_iff ..).trans (spred_read_l I k hs w.val w.val).1) ?_)
-    exact (pr_base_sat_l I k hs ty _ key dk).trans ((Formula.satisfies_conj_iff ..).trans
-      (and_congr (num0_sat_l Z.1 j _ (.bound 1)) (kpair0_sat_l Z.1 _ .newest (.bound 1) (.bound 2))))
-  simp only [Formula.satisfies_exists_iff,row]
+    (yx : M.MemberSubset Y X) (read : Rwc_s1_d hs E) {j} (col : Rnm_tagged_d j X P E) : Rwc_s1_d hs P := by
+  have rules := rp_closed_l hs
+  have tag : Rp_form_d hs (l := 3) (fun v => Num_d j (v 1) ∧ KPair_d M (v 0) (v 1) (v 2)) :=
+    rp_delta_l Z hs ty (set! (w i v) ⟪⌜num0_m j⌝ₚ(i) ∧ ⌜kpair0_m⌝ₚ(w,i,v)⟫)
+      (.conj (num0_delta_l ..) (kpair0_delta_l ..)) (by closedₛ) (fun _ =>
+        (Formula.satisfies_conj_iff ..).trans (and_congr (num0_sat_l Z.1 j ..) (kpair0_sat_l Z.1 ..)))
+  have source : Rp_form_d hs (l := 1) (fun v => M.mem (v 0) E) := read
+  have test := rules.conj (rules.rename source (fun _ => (0 : Fin 3))) tag
+  change Rp_form_d hs (l := 1) (fun v => M.mem (v 0) P)
+  refine rules.congr (rules.ex (rules.ex test)) fun v inside => ?_
+  have vx := yx _ (inside 0)
   constructor
-  · rintro ⟨i,w,wb,num,tag⟩
-    exact (col _ (η.bound 0).property w.val w.property ⟨i.val,i.property,num,tag⟩).mp wb
+  · rintro ⟨i,iy,w,wy,we,num,code⟩
+    exact (col _ vx _ (yx _ wy) ⟨i,yx _ iy,num,code⟩).mp we
   · intro h
-    haveₛ⟨w,wy,i,iy,num,code⟩ := cy.tag_l k j (η.bound 0).property
-    exact ⟨⟨i,iy⟩,⟨w,wy⟩,(col _ (η.bound 0).property _ wy ⟨i,iy,num,code⟩).mpr h,num,code⟩
+    haveₛ⟨w,wy,i,iy,num,code⟩ := cy.tag_l k j (inside 0)
+    exact ⟨i,iy,w,wy,(col _ vx _ (yx _ wy) ⟨i,yx _ iy,num,code⟩).mpr h,num,code⟩
+
+theoremₛ Rwc_marker_d.sigma_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d Y)
+    (yx : M.MemberSubset Y X) (read : Rwc_s1_d hs E) (mark : Rwc_marker_d X A E) : Rwc_s1_d hs A := by
+  rcases mark with rfl | zero | three
+  · exact read
+  · exact Rnm_tagged_d.sigma_l Z hs ty cy yx read (j := 0) zero
+  exact Rnm_tagged_d.sigma_l Z hs ty cy yx read (j := 3) three
 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (ly : Ja_value_d A β Y) (cl : Ra_closed_d B Y)
 include hw ob ly cl

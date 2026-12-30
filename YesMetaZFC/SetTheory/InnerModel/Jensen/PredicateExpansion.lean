@@ -1,4 +1,7 @@
-import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCounterexampleDescent
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDiagramCondensation
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSingleHull
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateApproachableClosure
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateReductDiagrams
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateWitnessRestriction
 
 /-! # 同一载体上的无参数 Σ₁ 扩张
@@ -16,6 +19,17 @@ variable {C E L N d f g : M.Domain}
 variable {e e' x' y' f' g' u' v' p' q' t' r' : M.Domain}
 variable {Y O W' L' b' a' : M.Domain}
 variable {A' B' C' D' N' T' X' Z₀ J : M.Domain}
+
+variable (l : M.Models KP) in
+set_predicate Rwc_model_d / rwc_model_m (ω X N κ W Y B c R) in M using l,l.1,(kp_pair_l l) :=
+  ⟪Spred_d(c,Y,B,R) ∧ ra_closed_sem_l(B,Y) ∧ Ra_def_subset_d(ω,c,Y,κ,W) ∧
+    ∃ p ∈ Y, Rw_cond_d(ω,X,N,Y,B,c,p)⟫
+
+def Rwc_s1_d {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M} (hs : Spred_d I c Y B R)
+    (P : M.Domain) : Prop :=
+  ∃ φ : Formula 1 1, Pr_sigma1_d φ ∧ φ.FreeClosed ∧
+    ∀ η : Env (smdl_structure_l I (R := R) hs.1.2.1) 1,
+      Formula.satisfies η φ ↔ M.mem (η.bound 0).val P
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
@@ -93,33 +107,29 @@ theoremₛ Rnm_tagged_d.definition_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d 
 
 omit hs dst in
 include Z in
-/-- 在第一投射达到高度的极限宏层，增加无参数 Σ₁ 谓词不破坏最小高度的条件。 -/
-theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (lb : M.IsLimitOrdinal β) (ly : Ja_value_d A' β Y) (ht : Ra_height_d θ Y)
+/-- 在原结构中由无参存在式定义，且已经可截取的扩张保留凝聚选择。 -/
+theoremₛ Rwc_model_d.change_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+    (ob : M.IsOrdinal β) (ly : Ja_value_d A' β Y)
     (ky : M.MemberSubset κ Y) (model : Rwc_model_d k ω X N κ W Y B c R)
-    (proj : Ra_pr1_d k ω c Y θ) (ey : M.MemberSubset E Y)
+    (ce : Ra_closed_d E Y) (ey : M.MemberSubset E Y)
     {φ} (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed)
     (read : ∀ η : Env (smdl_structure_l I (R := R) model.1.1.2.1) 1,
       Formula.satisfies η φ ↔ M.mem (η.bound 0).val E) :
-    ∃ e S, Rwc_model_d k ω X N κ W Y E e S := by
+    ∃ e S, Rwc_model_d k ω X N κ W Y E e S ∧ Rwc_extension_d k ω X Y B c E e := by
   have hs := model.1
   have cl := model.2.1
   have ty := ja_value_trans_l K ly
   haveₛ⟨p,py,cond⟩ := model.2.2.2
   let L := N₁
   let η : Env L 0 := ⟨Fin.elim0,fun _ => ⟨p,py⟩⟩
-  haveₛ⟨a,n,G,r,i,m,s,ha,iw,mw,fn,code⟩ := pr_s1_query_l Z hw hs ty (fun _ h => h) py pr cf η (fun i => i.elim0)
-  have defE : Ra_s1_subset_d I ω c Y Y E := by
-    refine ⟨a,n,G,r,m,s,p,i,ha,mw,fn,py,iw,fun x =>
-      (and_iff_right_of_imp (ey x)).symm.trans (and_congr_right fun xy => ?_)⟩
-    let z : L.Domain := ⟨x,xy⟩
-    exact (read (η.push z)).symm.trans (code z).symm
-  have ce := proj.trace_l Z hw lb.1 ly hs cl lb ly ht (fun _ h => h) (fun _ _ _ h _ => h) defE
   haveₛ⟨e,S,dst⟩ := spred_exists_l I Z hs.1.2.1 ey
-  refine ⟨e,S,dst,ce,old.definition_l Z hw hs dst ty cl.1 ky model.2.2.1,p,py,?_⟩
-  intro H h nh ph
-  haveₛ base := h.forget_l via []
-  haveₛ⟨V,C,F,j,d,T,tv,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l Z hw ty hs base nh ph
+  suffices ext : Rwc_extension_d k ω X Y B c E e from
+    ⟨e,S,⟨dst,ce,old.definition_l Z hw hs dst ty cl.1 ky model.2.2.1,p,py,ext.cond_l cond⟩,ext⟩
+  intro H h
+  have base := h.forget_l Z ob ly dst (old.cut_pure_l Z dst ty ce) hw hs cl
+  haveₛ⟨r,_,rw⟩ := hw.1.1
+  haveₛ⟨V,C,F,j,d,T,tv,iso,bij,inv,mark,src,emb⟩ := base.collapse_l Z hw ty hs (base.2.1 r rw)
+  have orig : Rwc_iso_d H B V C F := rwc_iso_iff_l.mpr ⟨tv,iso,mark⟩
   obtainₛ P,cap := ⟪x ∈ V | ∃ y ∈ E, rd_entry0_sat_l(y,x,F)⟫
   have pv : M.MemberSubset P V := fun x xp => ((cap x).mp xp).1
   have image : Rwc_iso_d H E V P F := by
@@ -131,10 +141,18 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     refine (cap x).trans ((and_iff_right xv).trans (Iff.trans ?_ (read (η.push y)).symm))
     exact ⟨fun ⟨z,ze,zx⟩ => emb.inject.1.1.2 _ _ _ ((inv _ _).mpr zx) xy ▸ ze,
       fun ye => ⟨y.val,ye,(inv _ _).mp xy⟩⟩
+  have store (D γ U : M.Domain) (og : M.IsOrdinal γ) (lu : Ja_value_d D γ U)
+      (vu : M.mem V U) (cu : M.mem C U) :=
+    emb.collect_l Z hw og lu tv src vu cu vu (fun _ h => h) pv hs bij pr cf η (fun i => i.elim0) law
+  refine ⟨base,?_,?recover⟩
+  case recover =>
+    intro V' C' F' iso'
+    obtain ⟨rfl,rfl,rfl⟩ := orig.unique_l Z iso'
+    exact ⟨P,image,store⟩
+  intro good
   refine ⟨V,P,F,image,?_⟩
-  rcases alt with ⟨vx,cx⟩ | ⟨vy,cb⟩
-  · exact .inl ⟨vx,emb.collect_l Z hw oa lx tv src vx cx vx (fun _ h => h) pv hs bij pr cf η
-      (fun i => i.elim0) law⟩
+  rcases good.read_l Z orig with ⟨vx,cx⟩ | ⟨vy,cb⟩
+  · exact .inl ⟨vx,store _ _ _ oa lx vx cx⟩
   subst V C
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
   refine .inr ⟨rfl,Z.1.eq_of_same_members P E fun x => ?_⟩
@@ -145,5 +163,31 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     have pair : ∀ i, Rd_entry_d ((η.push z).bound i).val ((η.push w).bound i).val j := by rowₛ
     exact (law x xy w f).trans ((emb.source φ cf pr _ _ pair).symm.trans (read (η.push z)))
   balance via []
+
+omit hs dst in
+include Z in
+/-- 在第一投射达到高度的极限宏层，增加无参数 Σ₁ 谓词不破坏最小高度的条件。 -/
+theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+    (lb : M.IsLimitOrdinal β) (ly : Ja_value_d A' β Y) (ht : Ra_height_d θ Y)
+    (ky : M.MemberSubset κ Y) (model : Rwc_model_d k ω X N κ W Y B c R)
+    (proj : Ra_pr1_d k ω c Y θ) (ey : M.MemberSubset E Y)
+    {φ} (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed)
+    (read : ∀ η : Env (smdl_structure_l I (R := R) model.1.1.2.1) 1,
+      Formula.satisfies η φ ↔ M.mem (η.bound 0).val E) :
+    ∃ e S, Rwc_model_d k ω X N κ W Y E e S ∧ Rwc_extension_d k ω X Y B c E e := by
+  have hs := model.1
+  have cl := model.2.1
+  have ty := ja_value_trans_l K ly
+  haveₛ⟨p,py,_⟩ := model.2.2.2
+  let L := N₁
+  let η : Env L 0 := ⟨Fin.elim0,fun _ => ⟨p,py⟩⟩
+  haveₛ⟨a,n,G,r,i,m,s,ha,iw,mw,fn,code⟩ := pr_s1_query_l Z hw hs ty (fun _ h => h) py pr cf η (fun i => i.elim0)
+  have defE : Ra_s1_subset_d I ω c Y Y E := by
+    refine ⟨a,n,G,r,m,s,p,i,ha,mw,fn,py,iw,fun x =>
+      (and_iff_right_of_imp (ey x)).symm.trans (and_congr_right fun xy => ?_)⟩
+    let z : L.Domain := ⟨x,xy⟩
+    exact (read (η.push z)).symm.trans (code z).symm
+  have ce := proj.trace_l Z hw lb.1 ly hs cl lb ly ht (fun _ h => h) (fun _ _ _ h _ => h) defE
+  exact model.change_l Z hw old oa lx lb.1 ly ky ce ey pr cf read
 
 end YesMetaZFC.SetTheory.InnerModel

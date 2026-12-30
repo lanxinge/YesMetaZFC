@@ -44,7 +44,7 @@ theoremₛ Ild_path_d.failure_l (jump : Ild_jump_d k ω G H P m) :
   have qu := (sys.arrow_l Z src row edge).inject.1.output_mem_of_pairMember pq
   have og := (row.2.2.1.nonempty_limit_l Z ou lu qu).1
   exact names.missing_l Z hw og row.2.1 (ja_value_trans_l K lu) (ja_value_closed_l K ou lu).1
-    row.2.2.1 row.2.2.2 (path.limit_l Z sys hw row) W hit
+    row.2.2.1 row.2.2.2 (path.limit_l Z sys hw row) (row.2.2.2.bound_subset_l row.2.2.1 og) W hit
 
 /-- 只要起点的参数送到所有站，极限就没有上述越界。 -/
 theoremₛ Ild_path_d.no_jump_l (names : Ild_named_d k ω H P m y) :

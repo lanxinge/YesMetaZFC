@@ -18,15 +18,16 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ Ra_delta_map_d.tuple_agree_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (cl : Rd_closed_d X)
-    (left : Ra_delta_map_d k X Y j) (right : Ra_delta_map_d k X Y j')
-    (nw : M.mem n ω) (fn : Fn0_d n V f) (fg : Rd_entry_d f g j)
+theoremₛ Ra_delta_map_d.tuple_across_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (cl : Rd_closed_d X)
+    (left : Ra_delta_map_d k X Y j) (right : Ra_delta_map_d k X' Y' j')
+    (tx' : M.TransitiveSet X') (cl' : Rd_closed_d X')
+    (nw : M.mem n ω) (fn : Fn0_d n V f) (fx' : M.mem f X') (fg : Rd_entry_d f g j)
     (agree : ∀ ⦃i x y⦄, Rd_entry_d i x f → Rd_entry_d x y j → Rd_entry_d x y j') :
     Rd_entry_d f g j' := by
   have fx := left.inject.1.input_mem_of_pairMember fg
-  haveₛ⟨h,_,fh⟩ := right.inject.1.2.2 _ fx
+  haveₛ⟨h,_,fh⟩ := right.inject.1.2.2 _ fx'
   haveₛ⟨_,gg⟩ := left.finite_image_l via []
-  haveₛ⟨_,hh⟩ := right.finite_image_l Z hw tx cl nw fn fh
+  haveₛ⟨_,hh⟩ := right.finite_image_l Z hw tx' cl' nw fn fh
   have eq : h = g := by
     apply hh.ext_l Z.1 gg
     intro i hi
@@ -35,10 +36,17 @@ theoremₛ Ra_delta_map_d.tuple_agree_l (hw : M.IsOmega ω) (tx : M.TransitiveSe
     have iw := hw.transitive k n nw i hi
     have ix' := cl.naturals_l Z hw fx i iw
     refine ⟨y,?_,?_⟩
-    · transferₛ from ix via right.delta using [right.natural_l Z hw tx iw ix',agree ix xy,fh,rd_entry0_delta_l]
+    · transferₛ from ix via right.delta using [right.natural_l Z hw tx' iw (cl'.naturals_l Z hw fx' i iw),agree ix xy,fh,rd_entry0_delta_l]
         reading rd_entry0_sat_l
     · transferₛ from ix via left.delta using [left.natural_l Z hw tx iw ix',xy,fg,rd_entry0_delta_l]
         reading rd_entry0_sat_l
   exact eq ▸ fh
+
+theoremₛ Ra_delta_map_d.tuple_agree_l (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (cl : Rd_closed_d X)
+    (left : Ra_delta_map_d k X Y j) (right : Ra_delta_map_d k X Y j')
+    (nw : M.mem n ω) (fn : Fn0_d n V f) (fg : Rd_entry_d f g j)
+    (agree : ∀ ⦃i x y⦄, Rd_entry_d i x f → Rd_entry_d x y j → Rd_entry_d x y j') :
+    Rd_entry_d f g j' :=
+  left.tuple_across_l Z hw tx cl right tx cl nw fn (left.inject.1.input_mem_of_pairMember fg) fg agree
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -41,8 +41,8 @@ private set_predicate Rz_run_d / rz_run_m (V ω C E a c X D ρ p q m) in M using
 
 /-- 归纳命题只涉及内部的条目和查询轨迹，允许 m 是非标准自然数。
 归纳过程中不收集任何关于原参数加前缀的中间理论。 -/
-theoremₛ rz_sequence_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cv : Rd_closed_d V)
-    (vx : M.mem V X) (av : M.mem a V) (tv : M.TransitiveSet V)
+theoremₛ rz_sequence_bound_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cv : Rd_closed_d V)
+    (vx : M.mem V X) (av : M.MemberSubset a V)
     (wa : M.MemberSubset ω a) (px : M.mem p X) (zero : Num_d 0 o) (base : KPair_d M q o p)
     (mw : M.mem m ω) (tV : M.mem t V) (fn : Fn0_d m a t)
     (ux : M.mem u X) (key : KPair_d M u t p) (zv : M.mem z V) :
@@ -67,10 +67,10 @@ theoremₛ rz_sequence_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cv : Rd_c
     obtain rfl := Structure.SuccessorOf.eq Z.1 li bi
     have fn' := fn0_function_l k ft
     haveₛ⟨s,δ,fs,da,add⟩ := ra_fs_append_decomp_l Z li fn'
-    have sv := rd_finite_seq_mem_l Z hw cv av iw (fs.mono_target_l I (tv _ av))
+    have sv := rd_finite_seq_mem_l Z hw cv (av _ da) iw (fs.mono_target_l I av)
     haveₛ⟨w,wx,wp⟩ := cl.pair_l k (tr _ vx _ sv) px
     have ia := wa _ iw
-    have ix := tr _ vx _ (tv _ av _ ia)
+    have ix := tr _ vx _ (av _ ia)
     rw [rz_last_l Z push append cl ia ix da wx vy wp vt add]
     constructor
     · rintro ⟨r,rv,last,hit⟩
@@ -80,5 +80,14 @@ theoremₛ rz_sequence_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cv : Rd_c
     haveₛ⟨r,rv,last,rest⟩ := (rz_path_step_l Z hw cv bw li fn' add zv).mp path
     exact ⟨r,rv,last,(ih s sv (fn0_of_function_l k fs) w wx wp r rv).mpr ⟨y,yv,rest,yes⟩⟩
   exact all _ mw t tV fn u ux key z zv
+
+theoremₛ rz_sequence_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cv : Rd_closed_d V)
+    (vx : M.mem V X) (av : M.mem a V) (tv : M.TransitiveSet V)
+    (wa : M.MemberSubset ω a) (px : M.mem p X) (zero : Num_d 0 o) (base : KPair_d M q o p)
+    (mw : M.mem m ω) (tV : M.mem t V) (fn : Fn0_d m a t)
+    (ux : M.mem u X) (key : KPair_d M u t p) (zv : M.mem z V) :
+    Rz_bit_d k ω c X D ρ a u z ↔
+      ∃ r, M.mem r V ∧ Rz_path_d k V ω C E a m t z r ∧ Rz_bit_d k ω c X D ρ a q r :=
+  rz_sequence_bound_l Z push append cl hw tr cv vx (tv _ av) wa px zero base mw tV fn ux key zv
 
 end YesMetaZFC.SetTheory.InnerModel

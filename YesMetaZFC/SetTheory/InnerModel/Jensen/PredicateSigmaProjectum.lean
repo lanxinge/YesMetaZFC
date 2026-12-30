@@ -33,7 +33,8 @@ private theoremₛ rnm_answer_query_l :
       (fun y u => ∃ w p, KPair_d M u w p ∧ Rnm_value_d k X B p w y) := by
   have tr := ja_value_trans_l K lx
   haveₛ⟨x,xx⟩ := hs.1.2.1
-  obtain ⟨φ,pr,hc,read⟩ := rnm_value_formula_l Z hs tr
+  obtain ⟨φ,pr,hc,law₀⟩ := rnm_value_formula_l Z
+  have read := law₀ hs tr
   let g : Formula 1 4 := set! (x y _ p) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
   let arg : Fin 3 → Term 4 := fun j => .bound (([0,2,1] : List (Fin 4)).get j)
   have dg : g.IsDelta0 := kpair0_delta_l ..

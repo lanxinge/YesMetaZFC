@@ -1,5 +1,7 @@
 # Dodd–Jensen 覆盖引理　从最小反例到可提升的壳
 
+[源码与定理入口](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/README.md)
+
 **Lean 入口。** [dj_cover_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringTheorem.lean) 已证明无含可测基数的真类内模型时，任意不可数基数大小的序数集有一份 $K_{\rm DJ}$ 覆盖。同文件的 `Dj_core_d.cover_l` 允许输入为任意一个 $K$ 集合的外部子集。正则大小的证明分为[固定谓词](DJ_PREDICATE_LIFT.md)、[普通短鼠](DJ_MOUSE_ORDINARY.md)与[活动提升](DJ_MOUSE_ACTIVE.md)。[论文应用](MAD_INNER_MODELS.md)说明覆盖和方阵的用途。
 
 **原书与本篇。** [向上延拓中必须保存什么](DJ_UPWARD_MAPPING.md) 逐项对照 Dodd 18.1–19.26 和 Zeman 7.5.1–3，给出 §4 中允许两次选取不同下降列的证明及捕获整条临界点列的取值次序。原书分别使用规范坏序列与频繁延拓，本文只在具体两类源上作比较。

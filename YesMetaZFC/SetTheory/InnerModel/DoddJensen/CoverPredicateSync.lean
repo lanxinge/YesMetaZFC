@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateChain
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateRows
-import YesMetaZFC.SetTheory.Card.FiniteParameters
+import YesMetaZFC.Model.SetTheory.LevyReflection.AbsorbedParameters
 
 /-! # 两条反射链在同一个前缀同步
 
@@ -17,22 +17,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 variable (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg : M.IsRegularCardinal I μ)
 include hw wm reg
-
-private theoremₛ dj_second_hull_l (Φ : List Lr_formula) (S : List M.Domain) :
-    ∃ A σ, Lr_map_d k ω A σ Φ ∧ Fc_below_d I ω μ A ∧
-      (∀ y ∈ S, ∃ x, Rd_entry_d x y σ) ∧
-      ∀ {a b}, Rd_entry_d a b σ → Fc_below_d I ω μ b → ∀ y, M.mem y b → ∃ x, Rd_entry_d x y σ := by
-  haveₛ⟨U,fin,read⟩ := ZF.finite_params_l I Z hw S.get
-  have inf : M.IsInfiniteCardinal I ω ω :=
-    ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
-  obtainₛ V,put := ⟪ω ∪ {ω}⟫
-  obtainₛ T,un := ⟪V ∪ U⟫
-  haveₛ sv := ZF.infinite_insert_l via [Z, inf.2]
-  haveₛ size := ZF.infinite_union_two_l via [Z, ZF.finite_countable_l I Z hw fin]
-  haveₛ⟨A,σ,map,small,hit,absorb⟩ := ZFC.lr_absorb_l C hw wm reg Φ
-    (show Fc_below_d I ω μ T from ⟨ω,wm,inf,size⟩)
-    (fun i iw => (un i).mpr (.inl ((put i).mpr (.inl iw)))) ((un ω).mpr (.inl ((put ω).mpr (.inr rfl))))
-  exact ⟨A,σ,map,small,fun y hy => hit y ((un y).mpr (.inr ((read y).mpr (List.mem_iff_get.mp hy)))),absorb⟩
+slotsₛ ZFC.lr_parameters_l [Φ, S]
 
 /-- 给出任意有限组晚到的参数。同步得到第二壳、早期壳的逆坍塌、
 两图的交换等式，以及最终壳逐点命中的早期预留。 -/
@@ -45,7 +30,7 @@ theoremₛ Dj_prepared_d.sync_l (top : Lr_map_d k ω B p Ψ) (prep : Dj_prepared
         ∃ O, Dj_reserve_d k ω μ τ Q N u j O ∧ ∀ s, M.mem s O → ∃ x, Rd_entry_d x s p := by
   haveₛ⟨H,R,L,bij,chain⟩ := prep
   let E := [μ,R,L,H,B,p]
-  haveₛ⟨A,σ,m,small,hit,all⟩ := dj_second_hull_l C hw wm reg Φ (E ++ S)
+  haveₛ⟨A,σ,m,small,hit,all⟩ := ZFC.lr_parameters_l C hw wm reg Φ (E ++ S)
   have base y (hy : y ∈ E) := hit y (List.mem_append_left _ hy)
   haveₛ⟨_,mm⟩ := base μ (by simp [E])
   haveₛ⟨_,rr⟩ := base R (by simp [E])

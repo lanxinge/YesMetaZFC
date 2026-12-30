@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseGeneration
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseFamily
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseIntersection
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseRange
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalMonotone
 open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 普通代表足够时的覆盖矛盾
@@ -21,25 +22,6 @@ section
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
-
-/-- 只需传递源和序数、隶属的保持性。 -/
-theoremₛ Ra_delta_map_d.ordinal_le_l {a b Y} (f : Ra_delta_map_d k X Y j)
-    (tx : M.TransitiveSet X) (ab : Rd_entry_d a b j) (oa : M.IsOrdinal a) : M.MemberSubset a b := by
-  let φ : UnarySchema 1 := ⟨closedₛ .imp (KP.ord0_m .newest) (.forallE
-    (.imp (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.subset (.bound 1) .newest)))⟩
-  let ρ : Env M 1 := ⟨fun _ => j,fun _ => j⟩
-  have read x : φ.denote ρ x ↔ M.IsOrdinal x → ∀ y, Rd_entry_d x y j → M.MemberSubset x y := by
-    simp only [φ,schema_eval,Formula.satisfies_imp_iff,KP.ord0_sat_l k,
-      Formula.satisfies_forall_iff,rd_entry0_sat_l Z.1,Formula.satisfies_subset_iff]
-    rfl
-  apply (read a).mp (ZF.mem_ind_l M Z I φ ρ ?_ a) oa b ab
-  intro x ih
-  apply (read x).mpr
-  intro ox y xy z zx
-  haveₛ⟨w,_,zw⟩ := f.inject.1.2.2 z (tx x (f.inject.1.input_mem_of_pairMember xy) z zx)
-  have oy : M.IsOrdinal y := by transferₛ from ox via f.delta using [xy] reading KP.ord0_sat_l
-  have wy : M.mem w y := by transferₛ from zx via f.delta using [zw,xy] reading Formula.satisfies_mem_iff
-  exact ordinal_down_l k (ox.mem zx) oy ((read z).mp (ih z zx) (ox.mem zx) _ zw) wy
 
 theoremₛ Dj_iterate_d.fixed_embedding_l {i b Y V} (run : Dj_iterate_d k d X U i b Y V)
     (sub : M.MemberSubset U X) :

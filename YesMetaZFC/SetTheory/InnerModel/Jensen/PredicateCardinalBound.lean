@@ -18,21 +18,33 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 include Z in
+/-- 非基数序数能在同一个层中注入某个严格较小的内部基数。 -/
+theoremₛ ja_compress_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
+    (ox : M.IsOrdinal ξ) (xx : M.mem ξ X) (no : ¬ Ra_card_d ξ X) :
+    ∃ c, Ra_card_d c X ∧ M.mem c ξ ∧ Ra_number_d c X ξ := by
+  obtainₛ D,read := ⟪c ∈ ξ | Ra_number_d(c,X,ξ)⟫
+  have ne : ∃ c, M.mem c D := by
+    apply Classical.byContradiction
+    intro h
+    exact no ⟨xx,ox,fun i hi num => h ⟨i,(read i).mpr ⟨hi,num⟩⟩⟩
+  haveₛ⟨c,cd,min⟩ := KP.mem_minimal_exists_d k ne
+  obtain ⟨cx,num⟩ := (read c).mp cd
+  have tx := ja_value_trans_l K lx
+  have co := tx _ xx _ cx
+  refine ⟨c,⟨co,ox.mem cx,?_⟩,cx,num⟩
+  rintro i ic ⟨g,gx,gi⟩
+  haveₛ⟨f,fx,fi⟩ := num
+  haveₛ⟨h,hx,hi⟩ := ja_comp_inj_l via [tx _ co _ ic, (co_inj0_iff_l k).mp fi, (co_inj0_iff_l k).mp gi]
+  exact min i ((read i).mpr ⟨ox.transitive c cx _ ic,h,hx,(co_inj0_iff_l k).mpr hi⟩) ic
+
+include Z in
 theoremₛ ja_cardinal_of_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (ox : M.IsOrdinal ξ) (xx : M.mem ξ X) :
     ∃ c, Ra_card_d c X ∧ (ξ = c ∨ Ra_number_d c X ξ) := by
-  obtainₛ D,read := ⟪c ∈ ξ | Ra_number_d(c,X,ξ)⟫
-  by_cases ne : ∃ c, M.mem c D
-  · haveₛ⟨c,cd,min⟩ := KP.mem_minimal_exists_d k ne
-    obtain ⟨cx,num⟩ := (read c).mp cd
-    have tx := ja_value_trans_l K lx
-    have co := tx _ xx _ cx
-    refine ⟨c,⟨co,ox.mem cx,?_⟩,.inr num⟩
-    rintro i ic ⟨g,gx,gi⟩
-    haveₛ⟨f,fx,fi⟩ := num
-    haveₛ⟨h,hx,hi⟩ := ja_comp_inj_l via [tx _ co _ ic, (co_inj0_iff_l k).mp fi, (co_inj0_iff_l k).mp gi]
-    exact min i ((read i).mpr ⟨ox.transitive c cx _ ic,h,hx,(co_inj0_iff_l k).mpr hi⟩) ic
-  · exact ⟨ξ,⟨xx,ox,fun i h p => ne ⟨i,(read i).mpr ⟨h,p⟩⟩⟩,.inl rfl⟩
+  by_cases yes : Ra_card_d ξ X
+  · exact ⟨ξ,yes,.inl rfl⟩
+  haveₛ⟨c,cc,_,num⟩ := ja_compress_l Z oa lx ox xx yes
+  exact ⟨c,cc,.inr num⟩
 
 include Z in
 /-- ξ 以内出现的任一真基数都不超过 ξ 的内部基数。 -/

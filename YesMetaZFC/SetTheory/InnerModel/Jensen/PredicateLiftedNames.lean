@@ -36,7 +36,8 @@ theoremₛ Ra_pr1_d.low_values_l (proj : Ra_pr1_d k ω c X σ)
       ∃ w, M.mem w Y ∧ ∃ y, M.mem y Y ∧ KPair_d M v w y ∧ Rnm_value_d k X B s w y := by
   have tr := ja_value_trans_l K lx
   have ty := ja_value_trans_l K ly
-  obtain ⟨φ,pr,hc,val⟩ := rnm_value_formula_l Z hs tr
+  obtain ⟨φ,pr,hc,law₀⟩ := rnm_value_formula_l Z
+  have val := law₀ hs tr
   let g : Formula 1 4 := set! (y x p _) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
   let arg : Fin 3 → Term 4 := fun j => .bound (([1,0,3] : List (Fin 4)).get j)
   have dg : g.IsDelta0 := kpair0_delta_l ..

@@ -21,33 +21,35 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-variable (tr : M.TransitiveSet Y) (hs : Spred_d I c Y B R)
-    (emb : Spred_s1map_d I c R c R j hs.1 hs.1)
+variable (tx : M.TransitiveSet X) (tr : M.TransitiveSet Y)
+    (src : Spred_d I d X A S) (hs : Spred_d I c Y B R)
+    (emb : Spred_s1map_d I d S c R j src.1 hs.1)
 local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
-include tr hs emb
+local_alias "N₁" => smdl_structure_l I (R := S) src.1.2.1
+include tx tr src hs emb
 
 theoremₛ Spred_s1map_d.name_value_l (vv : Rd_entry_d v v' j)
     (ss : Rd_entry_d s t j) (xy : Rd_entry_d x y j) :
-    Rnm_value_d k Y B s v x ↔ Rnm_value_d k Y B t v' y := by
-  obtain ⟨φ,pr,cf,read⟩ := rnm_value_formula_l Z hs tr
-  let η := envₛ[N₀ | v, x, s]
+    Rnm_value_d k X A s v x ↔ Rnm_value_d k Y B t v' y := by
+  obtain ⟨φ,pr,cf,read⟩ := rnm_value_formula_l Z
+  let η := envₛ[N₁ | v, x, s]
   let ξ := envₛ[N₀ | v', y, t]
   have all : ∀ i, Rd_entry_d (η.bound i).val (ξ.bound i).val j := by rowₛ
-  exact (read η).symm.trans ((emb.source φ cf pr η ξ all).trans (read ξ))
+  exact (read src tx η).symm.trans ((emb.source φ cf pr η ξ all).trans (read hs tr ξ))
 
 theoremₛ Rnm_hull_d.preimage_l (ss)
-    (im : ∀ x, M.mem x Y → ∃ y, M.mem y H ∧ Rd_entry_d x y j)
+    (im : ∀ x, M.mem x X → ∃ y, M.mem y H ∧ Rd_entry_d x y j)
     (pre : ∀ w, M.mem w V → ∃ v, M.mem v U ∧ Rd_entry_d v w j)
-    (hull : Rnm_hull_d k Y B t V H) : Rnm_hull_d k Y B s U Y := by
+    (hull : Rnm_hull_d k Y B t V H) : Rnm_hull_d k X A s U X := by
   intro x
   refine ⟨fun xx => ⟨xx,?_⟩,And.left⟩
   haveₛ⟨y,yh,xy⟩ := im x xx
   haveₛ⟨_,w,wv,name⟩ := (hull y).mp yh
   haveₛ⟨v,vu,vw⟩ := pre w wv
-  refine ⟨v,vu,(emb.name_value_l Z tr hs vw ss xy).mpr name.1,?_⟩
+  refine ⟨v,vu,(emb.name_value_l Z tx tr src hs vw ss xy).mpr name.1,?_⟩
   intro z zy val
   haveₛ⟨u,uy,zu⟩ := emb.inject.1.2.2 z zy
-  have eq := name.2 u uy ((emb.name_value_l Z tr hs vw ss zu).mp val)
+  have eq := name.2 u uy ((emb.name_value_l Z tx tr src hs vw ss zu).mp val)
   balance [emb.inject.2]
 
 end YesMetaZFC.SetTheory.InnerModel

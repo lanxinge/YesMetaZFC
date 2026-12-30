@@ -67,6 +67,19 @@ theoremₛ rw_cond_base_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_val
   · exact .inl ⟨ja_value_mem_l K lt lv lx,nx A an⟩
   · exact (KP.mem_irrefl_d k α (ba _ gt)).elim
 
+theoremₛ Rw_hull_d.collapse_l (hw) (ty : M.TransitiveSet Y)
+    (hs : Spred_d I c Y B R) (h : Rw_hull_d k ω c Y H) (ph : M.mem p H) :
+    ∃ V C F j d S, M.TransitiveSet V ∧ Mc_iso_d H V F ∧ M.IsSetBijectionFromTo I j V H ∧
+      (∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y F) ∧
+      (∀ y, M.mem y C ↔ ∃ x, M.mem x B ∧ Rd_entry_d x y F) ∧
+      ∃ src : Spred_d I d V C S, Spred_s1map_d I d S c R j src.1 hs.1 := by
+  haveₛ⟨e,T,incl⟩ := smdl_substructure_l I Z hs.1 h.1 ⟨p,ph⟩
+  have s1 := spred_s1sub_of_witness_l k hs incl (h.witnesses_l Z hw hs ty)
+  haveₛ⟨V,C,F,j,tv,iso,emb,bij,inv,mark⟩ := spred_s1sub_collapse_l via []
+  haveₛ⟨d,S,c',R',src,dst,f⟩ := emb
+  obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs dst
+  exact ⟨V,C,F,j,d,S,tv,iso,bij,inv,mark,src,f⟩
+
 theoremₛ Rw_cond_d.collapse_l (hw) (ty : M.TransitiveSet Y)
     (hs : Spred_d I c Y B R) (cond : Rw_cond_d k ω X N Y B c p)
     (h : Rw_hull_d k ω c Y H) (nh : M.MemberSubset N H) (ph : M.mem p H) :
@@ -75,11 +88,7 @@ theoremₛ Rw_cond_d.collapse_l (hw) (ty : M.TransitiveSet Y)
       (∀ y, M.mem y C ↔ ∃ x, M.mem x B ∧ Rd_entry_d x y F) ∧
       ((M.mem V X ∧ M.mem C X) ∨ (V = Y ∧ C = B)) ∧
       ∃ src : Spred_d I d V C S, Spred_s1map_d I d S c R j src.1 hs.1 := by
-  haveₛ⟨e,T,incl⟩ := smdl_substructure_l I Z hs.1 h.1 ⟨p,ph⟩
-  have s1 := spred_s1sub_of_witness_l k hs incl (h.witnesses_l Z hw hs ty)
-  haveₛ⟨V,C,F,j,tv,iso,emb,bij,inv,mark⟩ := spred_s1sub_collapse_l via []
-  haveₛ⟨d,S,c',R',src,dst,f⟩ := emb
-  obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs dst
+  haveₛ⟨V,C,F,j,d,S,tv,iso,bij,inv,mark,src,f⟩ := h.collapse_l Z hw ty hs ph
   haveₛ⟨V',C',G,image,alt⟩ := cond H h nh ph
   obtain ⟨tv',iso',mark'⟩ := rwc_iso_iff_l.mp image
   obtain ⟨rfl,rfl⟩ := mc_map_unique_l K iso.toMc_map_d iso'.toMc_map_d tv tv'

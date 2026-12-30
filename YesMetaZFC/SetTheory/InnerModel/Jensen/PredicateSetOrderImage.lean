@@ -1,10 +1,10 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinalImage
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderSegment
 
-/-! # 构造谓词是集合参数时的规范序
+/-! # 由构造谓词截面的传递保持规范序
 
-把构造谓词本身连同有序微层证书一起送出，只用纯隶属语言的有界初等性。
-在自嵌入情形，规范序中的每个元素都不晚于它的像。
+规范序的局部证书只查询微层上的截面。自嵌入若传递这些查询，
+规范序中的每个元素都不晚于它的像。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -22,14 +22,22 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
+/-- 沿 j 正向传递截面证书。A、B 可以在相应论域之外。 -/
+def Ra_cut_map_d (A B j : M.Domain) : Prop :=
+  ∀ ⦃x y u v⦄, Rd_entry_d x u j → Rd_entry_d y v j → Ra_cut_d A x y → Ra_cut_d B u v
+
 variable (emb : Ra_delta_map_d k X Y j)
 include emb
+
+theoremₛ Ra_delta_map_d.cut_map_l (ab : Rd_entry_d A B j) : Ra_cut_map_d A B j := by
+  intro x y u v xu yv cut
+  transferₛ from cut via emb.delta using [ab,xu,yv,ra_cut_delta_l] reading ra_cut_sat_l
 
 theoremₛ Ra_delta_map_d.order_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (ob : M.IsOrdinal β) (ly : Ja_value_d B β Y)
     (og : M.IsOrdinal γ) (ol : Ra_order_value_d A γ X L)
     (od : M.IsOrdinal δ) (or' : Ra_order_value_d B δ Y R)
-    (ab : Rd_entry_d A B j) (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j)
+    (ab : Ra_cut_map_d A B j) (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j)
     (xy : Rd_entry_d x y L) : Rd_entry_d u v R := by
   haveₛ⟨a,T,tx,S,ot,lt,yt⟩ := ja_order_cover_l Z oa lx (emb.inject.1.input_mem_of_pairMember yv)
   obtain ⟨b,p,U,D,cut,cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨a,ot,lt⟩
@@ -40,8 +48,7 @@ theoremₛ Ra_delta_map_d.order_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   haveₛ⟨p',py,pp⟩ := emb.inject.1.2.2 p.val p.property
   haveₛ⟨V,vy,uv⟩ := emb.inject.1.2.2 U.val U.property
   haveₛ⟨D',dy,dd⟩ := emb.inject.1.2.2 D.val D.property
-  have cap : Ra_cut_d B V D' := by
-    transferₛ from cut via emb.delta using [ab,uv,dd,ra_cut_delta_l] reading ra_cut_sat_l
+  have cap := ab uv dd cut
   have check : Ra_osc_d D' b' p' V T' S' := by
     transferₛ from cert via emb.delta using [dd,bb,pp,uv,tt,ss,k,ra_osc_delta_l] reading ra_osc_sat_l
   haveₛ⟨b₀,o₀,lt'⟩ := (ja_order_seg_cert_l Z ob ly ty (fun _ _ => Iff.rfl)).mp
@@ -55,7 +62,7 @@ theoremₛ Ra_delta_map_d.order_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
 
 omit emb in
 theoremₛ Ra_delta_map_d.nondecreasing_l (oa lx og ol)
-    (self : Ra_delta_map_d k X X j) (aa : Rd_entry_d A A j) (xy : Rd_entry_d x y j) :
+    (self : Ra_delta_map_d k X X j) (aa : Ra_cut_map_d A A j) (xy : Rd_entry_d x y j) :
     x = y ∨ Rd_entry_d x y L := by
   have wo := (ra_order_coherence_l K og ol).2.1
   have xx := self.inject.1.input_mem_of_pairMember xy

@@ -31,7 +31,8 @@ private theoremₛ rnm_index_l (tr : M.TransitiveSet X) :
       ∃ i, M.mem i X ∧ ∃ y, M.mem y X ∧ ∃ w, M.mem w X ∧
         KPair_d M (η.bound 0).val i y ∧ Rd_entry_d w i (η.bound 2).val ∧
           Rnm_value_d k X B (η.bound 1).val w y := by
-  obtain ⟨φ,pr,hc,read⟩ := rnm_value_formula_l Z hs tr
+  obtain ⟨φ,pr,hc,law₀⟩ := rnm_value_formula_l Z
+  have read := law₀ hs tr
   let g : Formula 1 6 := set! (x y z p _ R) ⟪⌜kpair0_m⌝ₚ(p, z, y) ∧ ⌜rd_entry0_m⌝ₚ(x, z, R)⟫
   have dg : g.IsDelta0 := .conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)
   have cg : g.FreeClosed := by constructor <;> closedₛ

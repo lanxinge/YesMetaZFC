@@ -92,13 +92,17 @@ theoremₛ Rth_table_d.transport_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
     haveₛ⟨u,ux,pu⟩ := cl.pair_l k px (yv.mem_l M tr vx).2
     exact ⟨u,⟨r,qr,w,bw,pu⟩,(read u v ux vx ⟨w,yv,pu⟩).mpr yes⟩
 
-theoremₛ Rth_table_d.recoded_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
+/-- 只须读取带指定单射和最后一个标记的那一个参数的低表。
+实际应用中低表可以只对某个子结构中的参数存在。 -/
+theoremₛ Rth_table_d.recoded_at_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
     (hs : Spred_d I c X B R)
     (ol : M.IsOrdinal η) (lu : Ja_value_d V η U) (uX : M.mem U X)
     (wx : M.mem ω X) (wu : M.MemberSubset ω U)
     (aU : M.mem α U) (kU : M.mem κ U)
     (ab : M.SuccessorOf β α) (fx : M.mem f X)
-    (fn : M.IsSetInjectionFromTo I f β κ) (px) (full : Rth_full_d X D κ) :
+    (fn : M.IsSetInjectionFromTo I f β κ) (px : M.mem p X)
+    (full : ∀ y e, M.mem y X → M.mem e κ → Rd_triple_d y p f e →
+      ∃ T, M.mem T X ∧ Rth_at_d D κ y T) :
     M.mem t X := by
   have tr := ja_value_trans_l K lx
   have cl := (ja_value_closed_l K on' lx).1
@@ -112,7 +116,7 @@ theoremₛ Rth_table_d.recoded_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
   haveₛ⟨e,ek,mark⟩ := fn.1.2.2 α ab.predecessor_mem
   haveₛ⟨y,key⟩ := pc_triple_exists_l k p f e
   have yx := cl .triple p f e px fx (kx _ ek) y (rd_triple_value_l Z.1 key)
-  haveₛ⟨T,tX,low⟩ := full y yx
+  haveₛ⟨T,tX,low⟩ := full y e yx ek key
   haveₛ⟨o,transport,_⟩ := tab.transport_l Z hw ot tx h tr cl px yx low
   haveₛ⟨φ,spec⟩ := sbc_reader_l Z tr hs o
   haveₛ⟨C,cx,sheet⟩ := ja_src_table_l via [φ]
@@ -139,5 +143,17 @@ theoremₛ Rth_table_d.recoded_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
     haveₛ⟨z',zt,move⟩ := (sat z).mp yes
     exact (read z z' move).mpr zt
   exact eq.symm ▸ wx'
+
+/-- 低界处处有整表时的单射编码。 -/
+theoremₛ Rth_table_d.recoded_l (on' : M.IsOrdinal ν) (lx : Ja_value_d A ν X)
+    (hs : Spred_d I c X B R)
+    (ol : M.IsOrdinal η) (lu : Ja_value_d V η U) (uX : M.mem U X)
+    (wx : M.mem ω X) (wu : M.MemberSubset ω U)
+    (aU : M.mem α U) (kU : M.mem κ U)
+    (ab : M.SuccessorOf β α) (fx : M.mem f X)
+    (fn : M.IsSetInjectionFromTo I f β κ) (px) (full : Rth_full_d X D κ) :
+    M.mem t X := by
+  exact tab.recoded_at_l Z hw ot tx h on' lx hs ol lu uX wx wu aU kU ab fx fn px
+    (fun _ _ yx _ _ => full _ yx)
 
 end YesMetaZFC.SetTheory.InnerModel

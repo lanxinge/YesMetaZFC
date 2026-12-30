@@ -50,7 +50,8 @@ private theoremₛ rnm_job_formula_l (o) :
       Formula.satisfies η φ ↔ Rnm_job_d k ω c X B (η.bound 1).val o
         (η.bound 2).val (η.bound 3).val (η.bound 0).val := by
   have tr := ja_value_trans_l K lx
-  obtain ⟨φ,hφ,cφ,val⟩ := rnm_value_formula_l Z hs tr
+  obtain ⟨φ,hφ,cφ,law₀⟩ := rnm_value_formula_l Z
+  have val := law₀ hs tr
   obtain ⟨ψ,hψ,cψ,uniform⟩ := ra_mc_formula_l Z hw
   have row := uniform oa lx hs cl
   let f : Fin 3 → Term 12 := fun i => .bound (([3,7,9] : List (Fin 12)).get i)

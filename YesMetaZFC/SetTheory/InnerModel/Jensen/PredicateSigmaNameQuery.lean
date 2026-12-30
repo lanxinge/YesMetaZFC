@@ -35,13 +35,12 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-variable (hs : Spred_d I c X B R) (tr : M.TransitiveSet X)
 local_alias "N₀" => smdl_structure_l I (R := R) hs.1.2.1
-include hs tr
 
-/-- 自由槽依次为名字、取值及固定参数。 -/
+/-- 在所有传递的解释结构上使用同一条式子，三个槽依次为名字、取值及固定参数。 -/
 theoremₛ rnm_value_formula_l :
     ∃ φ : Formula 1 3, Pr_sigma1_d φ ∧ φ.FreeClosed ∧
+      ∀ {c X B R} (hs : Spred_d I c X B R), M.TransitiveSet X →
       ∀ η : Env N₀ 3, Formula.satisfies η φ ↔
         Rnm_value_d k X B (η.bound 2).val (η.bound 0).val (η.bound 1).val := by
   let a : Formula 1 12 := .conj (num0_m 0 (.bound 0)) (kpair0_m (.bound 9) (.bound 0) (.bound 10))
@@ -57,7 +56,7 @@ theoremₛ rnm_value_formula_l :
   have dψ : Pr_delta_d ψ := .disj (.pure da) (.conj (.pure db) (pr_swc_delta_l ..))
   have cψ : ψ.FreeClosed := ⟨pr_base_closed_l _ ca,pr_base_closed_l _ cb,cv⟩
   refine ⟨rt_exists_m 9 ψ,(Pr_sigma1_d.bounded dψ).rt_exists_l (n := 9),(rt_exists_closed_l _).mpr cψ,?_⟩
-  intro η
+  intro c X B R hs tr η
   have row (u : Fin 9 → N₀.Domain) : Formula.satisfies (rt_push_d η 9 u) ψ ↔
       (Num_d 0 (u 0).val ∧ KPair_d M (η.bound 0).val (u 0).val (η.bound 1).val) ∨
       (Num_d 1 (u 0).val ∧ KPair_d M (η.bound 0).val (u 0).val (u 1).val ∧

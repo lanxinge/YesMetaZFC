@@ -45,7 +45,8 @@ theoremₛ rnm_compose_l {d} {φ} (hf : Pr_sigma1_d φ) (cf : φ.FreeClosed) :
         (∀ i, Rnm_name_d k X B (η.bound (Fin.last (d+1))).val
           (η.bound i.castSucc.succ).val (ξ.bound i).val) →
         (Formula.satisfies η ψ ↔ Formula.satisfies (ξ.push (η.bound 0)) φ) := by
-  obtain ⟨v,hv,cv,eval⟩ := rnm_value_formula_l Z hs tr
+  obtain ⟨v,hv,cv,law₀⟩ := rnm_value_formula_l Z
+  have eval := law₀ hs tr
   let slot (i : Fin d) : Term (d+2+d) := .bound ⟨i.val,by omega⟩
   let old (i : Fin (d+2)) : Term (d+2+d) := .bound ⟨d+i.val,by omega⟩
   let arg : Fin (d+1) → Term (d+2+d) := Fin.cases (old 0) slot
