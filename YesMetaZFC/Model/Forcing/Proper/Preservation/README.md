@@ -6,12 +6,10 @@
 
 ## 模块
 
-按导入依赖先后排列；原平铺文件名供历史审查记录定位。
+按主题列出现有模块。原平铺文件名用于查阅合并前的记录。
 
 | 当前文件 | 原平铺文件 | 内容 |
 | --- | --- | --- |
 | [Cover.lean](Cover.lean) | `InternalProperCover.lean` | proper 力迫的实际旧可数覆盖名称 |
-| [Injection.lean](Injection.lean) | `InternalProperInjection.lean` | proper 力迫中的旧集合单射反射 |
+| [Countable.lean](Countable.lean) | `InternalProperInjection.lean`、`InternalProperCofinality.lean`、`InternalProperCountable.lean` | proper 力迫中的旧集合单射反射。proper 泛型扩张的可数共尾性保持。proper 泛型扩张的可数性反射与 ω₁ 保持 |
 | [CoverValue.lean](CoverValue.lean) | `InternalProperCoverValue.lean` | proper 泛型扩张中新可数集合的地模型覆盖 |
-| [Cofinality.lean](Cofinality.lean) | `InternalProperCofinality.lean` | proper 泛型扩张的可数共尾性保持 |
-| [Countable.lean](Countable.lean) | `InternalProperCountable.lean` | proper 泛型扩张的可数性反射与 ω₁ 保持 |

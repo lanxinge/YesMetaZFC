@@ -45,16 +45,13 @@
 
 | 模块位置 | 核心接口与已证明性质 |
 | --- | --- |
-| [Order/Basic & Density](Order/Tree.lean) | 相容性 `Cmp_l`（存在公共加强）、不相容 `Inc_l`、向下集 `Lower_l`、反链、无原子性、稠密集与预稠密集；保序映射 `PO_hom`、保相容映射 `PO_compat` 与稠密映射 `PO_dense` 的复合及稠密开集回拉。 |
-| [Order/Separative](Order/Tree.lean) | 分离序 $p \le^* q \iff \forall r\,(r \parallel p \Rightarrow r \parallel q)$ 及等价关系商 `Sep_l`；构造分离商偏序 `sep_order_l` 与保持/反射相容性的规范稠密映射 `sep_map_l`。 |
-| [Order/Tree](Order/Tree.lean) | 有限序列 `List A` 按前缀延拓排序的树偏序；相容当且仅当前缀可比，任意有限长度层稠密，二元树 `List Bool` 无原子。 |
+| [Order/Tree](Order/Tree.lean) | 相容性 `Cmp_l`（存在公共加强）、不相容 `Inc_l`、向下集 `Lower_l`、反链、无原子性、稠密集与预稠密集；保序映射 `PO_hom`、保相容映射 `PO_compat` 与稠密映射 `PO_dense` 的复合及稠密开集回拉。分离序 $p \le^* q \iff \forall r\,(r \parallel p \Rightarrow r \parallel q)$ 及等价关系商 `Sep_l`；构造分离商偏序 `sep_order_l` 与保持/反射相容性的规范稠密映射 `sep_map_l`。有限序列 `List A` 按前缀延拓排序的树偏序；相容当且仅当前缀可比，任意有限长度层稠密，二元树 `List Bool` 无原子。 |
 | [Boolean/Conditions](Boolean/Conditions.lean) | 任意布尔代数 `BA_alg B` 的非零元偏序 `positive_order_l`；相容等价于交非零，$p \land \neg q$ 给出分离见证。 |
-| [Boolean/RegularOpen](Boolean/RegularOpen.lean) | 正则开集谓词 `RO_l`（向下封闭且双重伪补稳定 $j(U) = \neg_R \neg_R U = U$）；`ro_algebra_l` 显式装配交、伪补、蕴含与任意上确界，构成完备布尔代数 `CB_alg`。 |
-| [Boolean/Completion](Boolean/Completion.lean) | 主向下集的正则化 `ro_principal_l p` 与规范稠密嵌入 `ro_dense_l`；布尔序恢复分离序 `Sep_le_l`，非零交恢复相容性 `Cmp_l`。 |
+| [Boolean/Completion](Boolean/Completion.lean) | 正则开集谓词 `RO_l`（向下封闭且双重伪补稳定 $j(U) = \neg_R \neg_R U = U$）；`ro_algebra_l` 显式装配交、伪补、蕴含与任意上确界，构成完备布尔代数 `CB_alg`。主向下集的正则化 `ro_principal_l p` 与规范稠密嵌入 `ro_dense_l`；布尔序恢复分离序 `Sep_le_l`，非零交恢复相容性 `Cmp_l`。 |
 | [Boolean/Generic](Boolean/Generic.lean) & [External/Generic](External/Generic.lean) | 条件滤子与布尔真滤子转换、上确界见证稠密集 `sup_dense_l`；`generic_countable_l` 由 Rasiowa–Sikorski 引理构造命中指定可数稠密族的泛型滤子。 |
-| [External/Valuation & Truth](External/Truth.lean) | 宿主小图名称滤子求值 `val_l`、规范名称 `check_graph_l`、原子真值对应（`val_eq_iff_l`、`val_mem_iff_l`）及可数名称族泛型滤子 `name_family_generic_l`。 |
-| [External/Domain & Formula](External/Formula.lean) | 相对名称域结构 `ext_model_l`、公式量词稠密族 `fm_dense_l`、一阶公式真值对应 `val_formula_iff_l` 及外延性/空集/基础/无穷四条基础公理核验 `ZFCBase`。 |
-| [Applications/Cohen/Algebra & Theory](Applications/Cohen/Theory.lean) | 二元树正则开代数 `cohen_algebra_l`；`cohen_full_extension_l` 一次生成满足相对名称域公式真值且避开给定可数旧实数族的 Cohen 滤子。 |
+| [External/Truth](External/Truth.lean) | 宿主小图名称滤子求值 `val_l`、规范名称 `check_graph_l`、原子真值对应（`val_eq_iff_l`、`val_mem_iff_l`）及可数名称族泛型滤子 `name_family_generic_l`。 |
+| [External/FormulaGeneric](External/FormulaGeneric.lean) | 相对名称域结构 `ext_model_l`、公式量词稠密族 `fm_dense_l`、一阶公式真值对应 `val_formula_iff_l` 及外延性/空集/基础/无穷四条基础公理核验 `ZFCBase`。 |
+| [Applications/Cohen/Theory](Applications/Cohen/Theory.lean) | 二元树正则开代数 `cohen_algebra_l`；`cohen_full_extension_l` 一次生成满足相对名称域公式真值且避开给定可数旧实数族的 Cohen 滤子。 |
 
 ### 3.2 地模型内部名称、泛型商与 CH 独立性
 
@@ -64,13 +61,13 @@
 | [Names/Realization](Names/Realization.lean) | 模型内部名称谓词 `Internal.Name_d` 及其对象公式 `name_m`；传递支撑分离与收集展开 `name_unfold_l`；小呈现解码与小图模型中的内部名称往返编码。 |
 | [Boolean/Internal](Boolean/Internal.lean) & [Cohen/Internal](Applications/Cohen/Internal.lean) | 模型内部集合编码的布尔代数与上确界构造；Cohen 正则开条件的单射集合编码 `cohen_boolean_l` 与内部 Cohen 实数名称。 |
 | [Check/SupportBound](Check/SupportBound.lean) | 内部规范名称递归 `Check_d M b x τ`（$\check{x}_b = \{\langle \check{y}_b, b \rangle : y \in^M x\}$）的存在性、唯一性、单射性及求值还原。 |
-| [Atomic/Recursion & Equivalence](Atomic/Equivalence.lean) | 模型内部带条件双模拟与最大双模拟关系；等号力迫 `Eq_force_d` 与隶属力迫 `Mem_force_d` 的支撑无关性、等价关系性质、隶属替换及一阶可定义性。 |
+| [Atomic/Equivalence](Atomic/Equivalence.lean) | 模型内部带条件双模拟与最大双模拟关系；等号力迫 `Eq_force_d` 与隶属力迫 `Mem_force_d` 的支撑无关性、等价关系性质、隶属替换及一阶可定义性。 |
 | [Extension/Isomorphism](Extension/Isomorphism.lean) | 同 universe 层级的内部名称泛型商模型 `extension_l`；原子真值定理、外延性，以及通过名称条目归纳证明的**商模型基础公理** `internal_foundation_l`（无需地模型外部良基）。 |
 | [Truth/Truth](Truth/Truth.lean) | 对象语言公式的内部力迫翻译 `force_code_m`、力迫单调性/正则性，以及遍历全部内部名称的**完整一阶力迫真值定理** `forcing_truth_l`。 |
 | [Extension/Choice](Extension/Choice.lean) | 有界加权名称构造、全分离模式、全收集模式、幂集名称与序数枚举选择；**`preserves_zf_l`** 与 **`preserves_zfc_l`** 证明泛型商扩张完整保持 $\mathrm{ZF}$ 与 $\mathrm{ZFC}$。 |
 | [Closed/Basic](Closed/Basic.lean) & [Distributive](Distributive/README.md) | 内部可数闭偏序、$\mathrm{ZF} + \mathrm{DC}$ 下可数闭推出可数分配性；可数分配扩张不增加新实数、旧集合上的 $\omega$-序列或可数子集，反射可数性并保持 $\omega_1$。 |
 | [Collapse/Iteration](Collapse/Iteration.lean) & [Continuum/CH](Applications/Continuum/CH.lean) | 可数部分函数坍缩偏序的可数闭性与泛型满射名称；构造满足 $\mathrm{ZFC} + \mathrm{CH}$ 的扩张 `ch_extension_l` 与无前提模型存在定理 `ch_model_l`。 |
-| [CCC/Basic & Bounds](CCC/Bounds.lean) | 有限部分函数偏序的内部可数链条件（CCC）、可定义碰撞控制、可能原像基数上界反射与所有旧无限基数保持。 |
+| [CCC/Bounds](CCC/Bounds.lean) | 有限部分函数偏序的内部可数链条件（CCC）、可定义碰撞控制、可能原像基数上界反射与所有旧无限基数保持。 |
 | [Cohen/Add](Applications/Cohen/Add.lean) & [Continuum/NotCH](Applications/Continuum/NotCH.lean) | 参数化 Cohen 力迫 $\mathrm{Add}(\omega,\kappa)$ 添加 $\kappa$ 个互异新实数并保持无限基数；默认取 $\kappa = \omega_2$ 构造 $\mathrm{ZFC} + \neg\mathrm{CH}$ 模型 `not_ch_model_l`。 |
 | [Continuum/Independence](Applications/Continuum/Independence.lean) | 将 $\mathrm{ZFC} + \mathrm{CH}$ 与 $\mathrm{ZFC} + \neg\mathrm{CH}$ 两侧模型接入一阶推导核 `Derives`，证明 **`ch_independent_l`**（CH 双侧不可证）与 **`ch_consistency_l`**。 |
 

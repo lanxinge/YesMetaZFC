@@ -6,18 +6,12 @@
 
 ## 模块
 
-按导入依赖先后排列；原平铺文件名供历史审查记录定位。
+按主题列出现有模块。原平铺文件名用于查阅合并前的记录。
 
 | 当前文件 | 原平铺文件 | 内容 |
 | --- | --- | --- |
-| [Image.lean](Image.lean) | `TwoStepMasterImage.lean` | 二步稠密集在 N[G] 中的真实见证 |
-| [Witness.lean](Witness.lean) | `TwoStepMasterWitness.lean` | 二步主条件的稠密见证提升 |
-| [Composition.lean](Composition.lean) | `TwoStepMaster.lean` | 二步主条件的合成 |
-| [Decision.lean](Decision.lean) | `TwoStepMasterDecision.lean` | 二步成员判定集的内部初等闭包 |
-| [Pull.lean](Pull.lean) | `TwoStepMasterPull.lean` | 二步主条件在固定首阶段泛型中的稠密见证 |
-| [SecondValue.lean](SecondValue.lean) | `TwoStepMasterSecondValue.lean` | 二步主条件的第二坐标在 N[G] 中为主条件 |
-| [Second.lean](Second.lean) | `TwoStepMasterSecond.lean` | 二步主条件的第二坐标力迫证书 |
-| [Projection.lean](Projection.lean) | `TwoStepMasterProjection.lean` | 二步主条件的首阶段投影 |
-| [Decomposition.lean](Decomposition.lean) | `TwoStepMasterDecomposition.lean` | 二步主条件的完整双向分解 |
-| [Selection.lean](Selection.lean) | `TwoStepMasterSelection.lean` | 二步主加强的实际名称选择 |
-| [Extension.lean](Extension.lean) | `TwoStepMasterExtension.lean` | 任意地模型中的二步主加强装配 |
+| [Composition.lean](Composition.lean) | `TwoStepMasterImage.lean`、`TwoStepMasterWitness.lean`、`TwoStepMaster.lean` | 二步稠密集在 N[G] 中的真实见证。二步主条件的稠密见证提升。二步主条件的合成 |
+| [Pull.lean](Pull.lean) | `TwoStepMasterDecision.lean`、`TwoStepMasterPull.lean` | 二步成员判定集的内部初等闭包。二步主条件在固定首阶段泛型中的稠密见证 |
+| [Second.lean](Second.lean) | `TwoStepMasterSecondValue.lean`、`TwoStepMasterSecond.lean` | 二步主条件的第二坐标在 N[G] 中为主条件。二步主条件的第二坐标力迫证书 |
+| [Decomposition.lean](Decomposition.lean) | `TwoStepMasterProjection.lean`、`TwoStepMasterDecomposition.lean` | 二步主条件的首阶段投影。二步主条件的完整双向分解 |
+| [Extension.lean](Extension.lean) | `TwoStepMasterSelection.lean`、`TwoStepMasterExtension.lean` | 二步主加强的实际名称选择。任意地模型中的二步主加强装配 |

@@ -6,7 +6,7 @@
 
 ## 模块
 
-按导入依赖先后排列；原平铺文件名供历史审查记录定位。
+按主题列出现有模块。原平铺文件名用于查阅合并前的记录。
 
 | 当前文件 | 原平铺文件 | 内容 |
 | --- | --- | --- |
@@ -17,7 +17,6 @@
 | [RealName.lean](RealName.lean) | `RealName.lean` | 自然数子集的实际名称 |
 | [NameGeneric.lean](NameGeneric.lean) | `NameGeneric.lean` | 可数名称族的同时泛型化 |
 | [Domain.lean](Domain.lean) | `Domain.lean` | 相对名称域与原一阶语义 |
-| [Formula.lean](Formula.lean) | `Formula.lean` | 完整一阶公式的名称真值 |
-| [FormulaGeneric.lean](FormulaGeneric.lean) | `FormulaGeneric.lean` | 由公式自动生成量词稠密要求 |
+| [FormulaGeneric.lean](FormulaGeneric.lean) | `Formula.lean`、`FormulaGeneric.lean` | 完整一阶公式的名称真值。由公式自动生成量词稠密要求 |
 | [FormulaEnumeration.lean](FormulaEnumeration.lean) | `FormulaEnumeration.lean` | 原公式及有限赋值的可数性 |
 | [ZFCBase.lean](ZFCBase.lean) | `ZFCBase.lean` | 扩张中 ZFC 的基础公理 |

@@ -19,8 +19,8 @@
 | 链条件 | [TwoStepCCC](TwoStep/CCC/Preservation.lean)、[IterationRecursionCCC](Iteration/FiniteSupport/RecursionCCC.lean)、[CohenIterationCCC](Applications/Cohen/FiniteSupport.lean) | 任意名称二步 CCC、有限支撑极限及完整内部迭代 CCC；参数化 Cohen 规则已有一键实例 |
 | 可数闭性 | [InternalClosed](Closed/Basic.lean)、[IterationClosedInduction](Iteration/Closed/Induction.lean)、[CollapseIteration](Collapse/Iteration.lean) | 实际内部下降链、精确前缀下界、任意内部长度可数支撑闭性保持及不新增实数；参数化塌缩规则自动装配 |
 | 内部模型编码 | [SetTheory/Internal](../SetTheory/Internal.lean) | 实际集合结构码、全部内部有限指令码、赋值空间、唯一真值表及满足关系集合；原 Project AST 编译与参数语义对应、全部内部公式码的自然数编号已完成；只需 ZF |
-| 内部司寇伦闭包 | [SetTheory/Internal/Skolem](../SetTheory/Reflection/RankSkolem.lean)：`ssk_hull_l` | 在 ZFC 中自动构造实际见证选择图与任意内部可数种子的最小可数闭包；覆盖非标准有限参数，空种子也返回非空闭包；通用闭包存在性、最小性与单步可数性保留 ZF 强度 |
-| 内部可数初等子模型 | [SetTheory/Internal/ElementaryHull](../SetTheory/Embedding/ElementaryTrace.lean)：`selem_hull_l` | 一次返回实际内部可数载体、诱导结构码和完整内部初等性；全部内部公式及 ω→N 赋值均被覆盖。有限支撑、完整见证回拉及 Tarski–Vaught 双向等价只需 ZF |
+| 内部司寇伦闭包 | [SetTheory/Reflection/RankSkolem](../SetTheory/Reflection/RankSkolem.lean)：`ssk_hull_l` | 在 ZFC 中自动构造实际见证选择图与任意内部可数种子的最小可数闭包；覆盖非标准有限参数，空种子也返回非空闭包；通用闭包存在性、最小性与单步可数性保留 ZF 强度 |
+| 内部可数初等子模型 | [SetTheory/Embedding/ElementaryTrace](../SetTheory/Embedding/ElementaryTrace.lean)：`selem_hull_l` | 一次返回实际内部可数载体、诱导结构码和完整内部初等性；全部内部公式及 ω→N 赋值均被覆盖。有限支撑、完整见证回拉及 Tarski–Vaught 双向等价只需 ZF |
 | 初等子模型 | [SetTheory/Countable](../SetTheory/Countable.lean)、[SetTheory/ProjectReflection](../SetTheory/ProjectReflection.lean)、[InternalGenericTrace](Proper/Family/Trace.lean) | 外部可数反射、内部初等 `H(χ)` 子模型、全内部泛型提升及指定子集上的实际交集 club |
 | 内部主条件与 properness | [InternalProper](Proper/Basic.lean)、[CohenProper](Applications/Cohen/Proper.lean)、[IterationProper](Iteration/Proper/Preservation.lean) | 模型内主条件与实际 club，CCC 的 properness 及完整可数支撑保持；参数化 Cohen 实例自动装配 |
 | 可数支撑融合 | [IterationFusion](Iteration/Fusion/Basic.lean)、[IterationFusionRestriction](Iteration/Fusion/Restriction.lean) | 内部可数共尾前缀族的唯一融合、精确限制及实际条件的共尾前缀重构 |
@@ -49,7 +49,7 @@ $$
 | [TwoStepGeneric](TwoStep/Generic/Projection.lean)：`two_step_lift_l` | 任意第一坐标加强均可提升为二步加强，保留第二坐标名称 |
 | `two_step_generic_l` | 二步泛型的第一坐标向上闭包为原偏序上的地模型泛型 |
 | `two_step_fiber_l` | 泛型纤维的成员恰好解释为第二阶段条件集的成员 |
-| [TwoStepSecond](TwoStep/Generic/Second.lean)：`two_step_factors_l` | 自动提取两阶段泛型、名称解释及第二阶段合法条件序；第二阶段满足全部扩张内稠密要求 |
+| [TwoStep/Generic/Recovery](TwoStep/Generic/Recovery.lean)：`two_step_factors_l` | 自动提取两阶段泛型、名称解释及第二阶段合法条件序；第二阶段满足全部扩张内稠密要求 |
 | [TwoStepComposition](TwoStep/Generic/Composition.lean)：`two_step_compose_l` | 组合原地模型泛型与扩张上的泛型，并精确恢复输入的两阶段滤子 |
 | [TwoStepRecovery](TwoStep/Generic/Recovery.lean)：`two_step_recover_l` | 原二步泛型分解后再组合，逐条件恢复原滤子 |
 | `two_step_local_l` | 从扩张内任意实际非空预序取得名称、泛型中的首阶段条件及非空二步序 |
@@ -66,7 +66,7 @@ $$
 | [StageComposition](Stage/Composition.lean)：`reg_embed_id_l`、`reg_embed_comp_l` | 模型内恒等嵌入及复合图；复合保留序反射、相容性和约减 |
 | [InternalNameMapConstruction](Stage/NameMap/Construction.lean)：`nmap_exists_l`、`nmap_name_l` | 原 ZF 内构造任意标签关系的名称搬运图；范围约束自动给出目标名称闭支撑 |
 | [StageNames](Stage/Names.lean)：`stage_nmap_l`、`stage_nmap_comp_l`、`stage_nmap_id_l` | 阶段图自动搬运名称并给出唯一性；两次搬运等于复合图搬运，恒等图删除零标签后仍与原名称被迫相等 |
-| [StageAtomic](Stage/Atomic/Basic.lean)：`nmap_eq_l`、`nmap_mem_force_l`、`nmap_neg_eq_l`、`nmap_neg_mem_l` | 阶段像上的等号、隶属及其否定精确对应；反射由目标条件的源约减证明 |
+| [`nmap_eq_l`](Stage/Atomic/Pull.lean) 和 [Stage/Atomic/Basic](Stage/Atomic/Basic.lean) 中的 `nmap_mem_force_l`、`nmap_neg_eq_l`、`nmap_neg_mem_l` | 阶段像上的等号、隶属及其否定精确对应；反射由目标条件的源约减证明 |
 | [StageGeneric](Stage/Generic.lean)：`reg_generic_l` | 目标泛型沿实际完全嵌入图回拉后，满足全部源模型内稠密要求 |
 | [StageExtension](Stage/Extension.lean)：`stage_extension_l` | 源回拉泛型扩张到目标扩张的成员满覆盖单射，逐名称解释交换；保持原 universe 与任意外部非良基适用范围 |
 | [InternalNamePair](Names/PairConstruction.lean)：`npair_l`、`nkpair_l` | 对全部泛型统一、在原模型中唯一的无序对与 Kuratowski 有序对名称；原 ZF 配对保持已迁移到此构造 |
@@ -74,7 +74,7 @@ $$
 | [InternalNamePairForcing](Names/PairForcing.lean)、[TwoStepNameForcing](TwoStep/Names/Forcing.lean) | 规范配对、有序对及转换后的第二阶段名称性均有对全部正条件有效的首阶段力迫证书，只需原 ZF |
 | [TwoStepValuation](TwoStep/Names/Valuation.lean)：`two_step_valuation_l`、`curry_value_mem_l` | 一次装配原二步名称在双重扩张中的求值；总性、唯一性和组合滤子下的精确成员递归均已证明 |
 | [TwoStepAtomicWitness](TwoStep/Atomic/Witness.lean)：`two_step_eq_pick_l`；[TwoStepGeneric](TwoStep/Generic/Projection.lean)：`two_step_common_l` | 二步等号的匹配见证及第二阶段共同加强均可保留被首阶段泛型接受的坐标；组合泛型的有向性已复用共同加强构造 |
-| [TwoStepAtomicPush](TwoStep/Atomic/Push.lean)：`curry_forces_eq_l`、`curry_eq_push_l` | 原模型实际公式的条目归纳证明二步等号向嵌套第二阶段等号传输；只需 ZF，对全部首阶段泛型有效 |
+| [TwoStep/Atomic/Pull](TwoStep/Atomic/Pull.lean)：`curry_forces_eq_l`、`curry_eq_push_l` | 原模型实际公式的条目归纳证明二步等号向嵌套第二阶段等号传输；只需 ZF，对全部首阶段泛型有效 |
 | [TwoStepAtomicPull](TwoStep/Atomic/Pull.lean)：`curry_forces_eq_iff_l`、`curry_eq_pull_l` | 在原模型闭支撑上构造实际双模拟，反射嵌套等号；每个真实二步条件上的等号与嵌套等号精确等价 |
 | [InternalNameDepth](Names/Depth.lean)：`entry_path_ind_l`、`qval_entry_path_l` | 任意固定正深度的内部公式归纳，以及第二阶段条目左坐标的三层原名称代表 |
 | [TwoStepFlatConstruction](TwoStep/Flatten/Construction.lean)：`flat_exists_l`、`flat_name_l` | 原 ZF 内任意输入对象的实际摊平递归图；唯一性及目标名称闭支撑均已证明 |
@@ -425,11 +425,11 @@ $$
 | 接口 | 结论与强度 |
 | --- | --- |
 | [IterationDirectUnion](Iteration/FiniteSupport/DirectUnion.lean)：`row_limit_union_l` | 非空阶段系统的有限支撑极限，条件与序关系精确等于早期阶段直接并；ZF |
-| [IterationAmalgamation](Iteration/FiniteSupport/Amalgamation.lean)：`row_amalgam_l` | 指定前缀相容且其外支撑不交时，两个有限支撑条件相容；ZF |
+| [Iteration/FiniteSupport/Tail](Iteration/FiniteSupport/Tail.lean)：`row_amalgam_l` | 指定前缀相容且其外支撑不交时，两个有限支撑条件相容；ZF |
 | [InternalCCCPredense](CCC/Predense.lean)：`ccc_predense_l`、`ccc_family_l` | CCC 偏序中任意实际条件族有可数预稠密子族，实际投影图可取可数原始代表；ZFC |
 | [TwoStepCCC](TwoStep/CCC/Preservation.lean)：`two_step_ccc_l` | 首阶段 CCC、第二阶段名称被迫 CCC，则真实二步偏序 CCC；ZFC |
 | [IterationCCC](Iteration/FiniteSupport/CCC.lean)：`row_limit_ccc_l` | 非零极限前的全部阶段 CCC，则实际有限支撑极限 CCC；ZFC |
-| [IterationSystemCCC](Iteration/FiniteSupport/SystemCCC.lean)：`row_system_ccc_l` | 每个后继来自实际被迫 CCC 的名称时，有限支撑系统的全部内部阶段 CCC；ZFC |
+| [Iteration/FiniteSupport/RecursionCCC](Iteration/FiniteSupport/RecursionCCC.lean)：`row_system_ccc_l` | 每个后继来自实际被迫 CCC 的名称时，有限支撑系统的全部内部阶段 CCC；ZFC |
 | [IterationRecursionCCC](Iteration/FiniteSupport/RecursionCCC.lean)：`row_iteration_ccc_exists_l` | 从原公式后继规则一次构造整个有限支撑迭代及全部阶段 CCC；ZFC |
 | [CohenIterationCCC](Applications/Cohen/FiniteSupport.lean)：`cohen_iteration_ccc_l` | 只输入内部序数长度与地模型添加量，自动返回实际 Cohen 迭代及全部阶段 CCC；ZFC |
 
@@ -698,7 +698,7 @@ obtain ⟨χ, X, c, J, N, d, K, hχ, hωχ, hH, hModel, hSub, hElem,
 `row_quot_value_l` 精确证明其泛型值就是前缀被接受的旧条件；`row_quot_check_l`
 给出每个实际旧条件的规范名称实例。对象模型无需外部良基。
 
-[IterationSelection](Iteration/Names/Selection.lean) 的 `row_select_l` 把随前段泛型变化的
+[Iteration/Names/NameOrder](Iteration/Names/NameOrder.lean) 的 `row_select_l` 把随前段泛型变化的
 后继条件名称解码成一个坐标名称。决定分支相交时，规范名称忠实性保证旧条件
 相同，故混合仍处于已装配的名称库内。混合名称本身可以不属于 N；主条件下
 它被迫属于同一个 N[G]，这正是 `hlift_master_exists_l` 现在消费的成员力迫。
@@ -723,7 +723,7 @@ N 主条件 q，并在每个决定分支上加强 τ 的后继坐标。仍需 N 
 只需成员满单射，不要求两边满足 ZF 或外延性；力迫消费者使用原 ZF。
 
 [InternalGenericName](Iteration/Names/Generic.lean) 实际构造泛型滤子的名称，
-`gname_value_l` 给出精确泛型值。[IterationGenericName](Iteration/Names/GenericName.lean)
+`gname_value_l` 给出精确泛型值。[Iteration/Names/QuotientOrder](Iteration/Names/QuotientOrder.lean)
 证明早期滤子中的名称在任意后期加强下仍被接受。
 [IterationSuccessorGeneric](Iteration/Proper/SuccessorGeneric.lean) 的 `row_step_pil_l`
 现返回原公式可表达的 `Row_pil_d`，统一量化全部输入商名称和主前缀。
@@ -784,9 +784,9 @@ obtain ⟨q, γ, ν, hq, hpre, hm, hlower, hγ, hν, hτγ, hτν⟩ :=
 
 ## proper 后继的统一辅助图与共同 N
 
-[IterationProperWitness](Iteration/Proper/Model/Witness.lean) 从每个实际被迫 proper 的后继
+[Iteration/Proper/Model/Basic](Iteration/Proper/Model/Basic.lean) 从每个实际被迫 proper 的后继
 构造辅助码，保存顶名称、二步条件集、内部 ω 名称与 proper club 名称。
-[IterationProperFamily](Iteration/Proper/Model/Family.lean) 的 `row_pr_family_l` 将它们收集为
+[Iteration/Proper/Model/Basic](Iteration/Proper/Model/Basic.lean) 的 `row_pr_family_l` 将它们收集为
 一张模型内函数图；定义域恰为后继仍在系统内的索引，值同时保存后继索引。
 通用收集后选择位于 [SetTheory/CollectionChoice](../../SetTheory/CollectionChoice.lean)，
 无需预给所有见证的秩界，也不使用外部序数枚举。
@@ -827,11 +827,11 @@ N 对实际函数求值及有序对坐标封闭，因而每个成员索引的后
 [ClassChoice](../SetTheory/ClassChoice.lean) 的 `class_indexed_choice_l` 先用 Lévy
 见证闭包找到实际累积层，再作集合上的带指标依赖选择，最后以原公式的内部 ω
 归纳保持有效性。它不要求调用者预给名称的秩界，不使用全局选择或外部标准性。
-[IterationThreadStep](Iteration/Proper/Thread/Step.lean) 的 `row_pr_move_l` 实际构造每一转移：
+[Iteration/Proper/Thread/Coherence](Iteration/Proper/Thread/Coherence.lean) 的 `row_pr_move_l` 实际构造每一转移：
 在原主前缀选择指定稠密集中的加强名称，投影到下一阶段，再应用已证明区间的
 迭代引理。新状态保留主性、商成员力迫、精确前缀及对旧条件的阶段比较。
 
-[IterationThread](Iteration/Proper/Thread/Basic.lean) 的 `row_pr_thread_l` 消费这些真实转移，返回
+[Iteration/Proper/Thread/Coherence](Iteration/Proper/Thread/Coherence.lean) 的 `row_pr_thread_l` 消费这些真实转移，返回
 模型内的 ω 函数图。较短区间已有实际实例时可跨任意共尾阶段使用。
 [IterationThreadCoherence](Iteration/Proper/Thread/Coherence.lean) 的 `row_pr_coherent_l`
 通过原公式内部归纳证明任意两指标的精确限制关系；相同阶段的条件相等。
@@ -843,7 +843,7 @@ N 对实际函数求值及有序对坐标封闭，因而每个成员索引的后
 ## 整列名称比较、主融合与首个内部极限
 
 [InternalCheckOrder](Check/Order.lean) 的 `check_preord_force_l` 只用 ZF 证明
-旧预序的规范名称被迫满足预序公理。[TwoStepClass](TwoStep/Class.lean) 在全部实际
+旧预序的规范名称被迫满足预序公理。[TwoStep/Order](TwoStep/Order.lean) 在全部实际
 条件名称上证明二步序的自反性与传递性，原 `two_step_order_l` 已迁移为其闭库限制。
 通用 [RelationChain](../../SetTheory/RelationChain.lean) 以原公式内部归纳将相邻的
 可定义传递关系推广到任意内部指标；原包含链定理也直接使用此接口。
@@ -853,11 +853,11 @@ N 对实际函数求值及有序对坐标封闭，因而每个成员索引的后
 推出所有后期阶段的比较。初值可以是原始名称，也可以是某步刚选出的稠密名称。
 `row_pr_bounds_l` 已统一装配全部这些稠密名称的不变量。
 
-[IterationThreadTail](Iteration/Proper/Thread/Tail.lean) 构造任意内部起始指标之后的实际共尾
+[Iteration/Proper/Thread/Fusion](Iteration/Proper/Thread/Fusion.lean) 构造任意内部起始指标之后的实际共尾
 前缀族；最小原像编号证明其可数性，只需 ZF。
 [IterationThreadFusion](Iteration/Proper/Thread/Fusion.lean) 的 `row_pr_fuse_l` 在实际支撑
 极限中构造融合条件，精确保留原递归图的全部前缀。
-[IterationThreadRealization](Iteration/Proper/Thread/Realization.lean) 的 `row_pr_total_l`
+[Iteration/Proper/Thread/Master](Iteration/Proper/Thread/Master.lean) 的 `row_pr_total_l`
 将相应尾段的比较恢复为旧偏序的完整 `Row_quot_lower_d`。
 [IterationThreadMaster](Iteration/Proper/Thread/Master.lean) 的 `row_pr_master_l` 再由实际
 稠密枚举证明融合主性：决定所选名称，反射真实旧成员，用拼接最大下界构造共同加强。
@@ -874,7 +874,7 @@ N 对实际函数求值及有序对坐标封闭，因而每个成员索引的后
 [IterationThreadLimit](Iteration/Proper/Thread/Limit.lean) 的 `row_pr_limit_thread_l` 已推广到
 任意 N 中的非零极限 β。构造保留 γ=sup(N∩β)，不要求 γ=β 或 γ∈N；旧 N 条件
 的支撑落在 γ 以下也由实际模型序列证明。原 ω 序列入口直接调用这一通用层。
-[IterationProperLimit](Iteration/Proper/Limit.lean) 读取原迭代在 γ 处的真实支撑极限，
+[Iteration/Proper/Induction](Iteration/Proper/Induction.lean) 读取原迭代在 γ 处的真实支撑极限，
 得到 β 处保留原主前缀、主性及完整尾部比较的区间步骤。
 
 [IterationProperInduction](Iteration/Proper/Induction.lean) 的 `row_pr_induction_l`
@@ -899,7 +899,7 @@ N 对实际函数求值及有序对坐标封闭，因而每个成员索引的后
 [InternalGenericTrace](Proper/Family/Trace.lean) 同时合并司寇伦、泛型判定和
 泛型选择三张图。`ng_trace_forcing_l` 返回实际交集 club，其每个成员都有同一个
 `Hsub_d` 与 `Hlift_d` 见证；指定 N 的内部提升由
-[InternalGenericClosedForcing](Proper/Family/ClosedForcing.lean) 反射实际闭包公式证明。
+[Proper/Family/Trace](Proper/Family/Trace.lean) 反射实际闭包公式证明。
 
 [IterationProper](Iteration/Proper/Preservation.lean) 的 `row_iteration_proper_l` 对全部阶段证明
 原 `Proper_d`：在任意包含条件域的 X 上取上述 club，调用完整区间迭代引理，
@@ -916,12 +916,12 @@ q 迫使 t 是 N[G] 主条件。`two_step_master_decompose_l` 同时构造规范
 环境是实际的 `N≺H(χ)`，两步条件集、序关系及地偏序参数属于 N；不要求地模型
 外部可数、良基或标准，也不把后阶段主性当作反向证明的调用前提。
 
-[TwoStepMasterDecision](TwoStep/Proper/Decision.lean) 对每个 N 内名称 F 构造二步
+[TwoStep/Proper/Pull](TwoStep/Proper/Pull.lean) 对每个 N 内名称 F 构造二步
 判定集：条件或者迫使第二坐标属于 F，或者以下永远不能命中 F。原子力迫的
 H(χ) 绝对性与实际内部初等性使该判定集属于 N。
 [TwoStepMasterPull](TwoStep/Proper/Pull.lean) 用二步主性构造首坐标上的真实稠密
 原像，使共同加强仍被指定的首阶段泛型接受；该层只需 ZF。
-[TwoStepMasterSecondValue](TwoStep/Proper/SecondValue.lean) 用后阶段稠密性排除
+[TwoStep/Proper/Second](TwoStep/Proper/Second.lean) 用后阶段稠密性排除
 不命中的分支，得到 N[G] 中的实际相容见证。
 [TwoStepMasterSecond](TwoStep/Proper/Second.lean) 最后反射完整有限参数公式，得到
 `two_step_master_second_l` 的全局力迫证书。反向及完整分解使用 ZFC 中已有的
@@ -941,7 +941,7 @@ H(χ) 绝对性与实际内部初等性使该判定集属于 N。
 [InternalProperCoverValue](Proper/Preservation/CoverValue.lean) 的 `proper_set_cover_l`
 因此对旧集合的每个新可数子集返回真实旧可数覆盖；`proper_countable_cover_l`
 还处理任意新可数集合与旧集合的交。全部内部自然数均被覆盖。
-[InternalProperInjection](Proper/Preservation/Injection.lean) 的 `proper_injection_reflect_l`
+[Proper/Preservation/Countable](Proper/Preservation/Countable.lean) 的 `proper_injection_reflect_l`
 现直接消费上述通用构造：规范名称的覆盖反射为旧集合的真实包含，取得旧可数性。
 
 [InternalProperCountable](Proper/Preservation/Countable.lean) 的 `proper_countable_l`
@@ -957,7 +957,7 @@ ZF 内完成带指标的确定 ω 递归；原 `ZFC.indexed_choice_l` 先单值�
 构造严格递增的实际 ω 共尾列。`ZF.cf_omega_countable_l` 因而在 ZF 内给出
 `cf(α)=ω` 与存在内部可数共尾子集的等价，不要求一般共尾度存在性作为前提。
 
-[InternalProperCofinality](Proper/Preservation/Cofinality.lean) 的 `proper_cf_omega_l`
+[Proper/Preservation/Countable](Proper/Preservation/Countable.lean) 的 `proper_cf_omega_l`
 证明同一规范嵌入下 `cf(eα)=eω ↔ cf(α)=ω`。反向将新共尾集包含于实际旧可数
 覆盖，并核验该旧集合仍共尾；正向搬运旧共尾集及其单射。若旧 `cf(α)>ω`，
 `proper_countable_bounded_l` 直接返回 β∈α，使每个给定新可数 Y⊆eα 满足
@@ -974,7 +974,7 @@ proper 迭代的各阶段、各泛型自动装配上述保持结果。
 ## 可数闭后继与精确保留前缀的链下界
 
 [InternalClosedSyntax](Closed/Syntax.lean) 为原 `Chain_d`、下界及 `Closed_d`
-提供实际原公式。[InternalClosedSequence](Closed/Sequence.lean) 把同一个条件
+提供实际原公式。[Closed/Name](Closed/Name.lean) 把同一个条件
 下逐项被迫递降的实际函数图装配为完整名称链；泛型求值及有限参数反射覆盖全部
 内部自然数。[InternalClosedName](Closed/Name.lean) 的 `nchain_bound_name_l`
 在原条件上消去被迫闭性，最大值原理返回同时低于全部坐标的下界名称。
@@ -1011,10 +1011,10 @@ proper 迭代的各阶段、各泛型自动装配上述保持结果。
 该前缀的整链下界。投影由实际集合函数图完成，恒等和区间复合不使用对象选择。
 `Row_cl_stage_d` 及其原公式同时量化全部较早前缀。
 
-[IterationClosedLimit](Iteration/Closed/Limit.lean) 先构造原链的可数支撑并 C。
+[Iteration/Closed/Induction](Iteration/Closed/Induction.lean) 先构造原链的可数支撑并 C。
 有界分支把整条链原样视为一个较早阶段中的链。共尾分支分离出旧前缀以上的
 支撑，用 ZF 的严格 ω 共尾列构造实际阶段指标；
-[IterationClosedThread](Iteration/Closed/Thread.lean) 的类上依赖选择产生每个阶段
+[Iteration/Closed/Fusion](Iteration/Closed/Fusion.lean) 的类上依赖选择产生每个阶段
 压住原链全部投影的真实条件图，相邻限制精确相等。
 [IterationClosedFusion](Iteration/Closed/Fusion.lean) 以原公式 ω 归纳传播一致性，
 按严格阶段指标重编号，再调用实际并条件融合；原极限序关系给出整链下界。
@@ -1046,13 +1046,13 @@ ZFC 模型、两个集合参数与内部序数长度，一次构造整个可数�
 函数和单射共用 `fn_env_l`；`fn_name_index_l` 只要求函数性，并分别保留力迫条件和
 规范名称的基点。原单射消费者已迁移到该函数接口。
 
-[Distributive/Function](Distributive/Function.lean) 的 `distributive_fn_dense_l` 在 ZF 中从实际
+[Distributive/NoNewCountable](Distributive/NoNewCountable.lean) 的 `distributive_fn_dense_l` 在 ZF 中从实际
 可数分配性证明：存在一张地模型内部函数图、且条件决定其全部旧坐标的谓词是稠密的。
 `distributive_intersection_l` 只要求各成员在指定条件以下稠密；逐坐标旧值由
 [InternalFunctionDecision](Functions/Surjection.lean) 取得，函数唯一性与规范名称
 忠实性使原替换模式可收集整个图。
 
-[NoNewFunctions](Distributive/NoNewFunctions.lean) 的 `no_new_functions_l` 让给定原泛型遇到这个
+[Distributive/NoNewCountable](Distributive/NoNewCountable.lean) 的 `no_new_functions_l` 让给定原泛型遇到这个
 实际原公式稠密集，返回 `G : ω → X` 及 `e G = F`。目标 `X` 可以是任意旧集合。
 [NoNewCountable](Distributive/NoNewCountable.lean) 的 `no_new_countable_l` 对任意扩张内部可数
 `Y ⊆ e X` 返回 `A ⊆ X`、地模型内部 `|A| ≤ ω` 及 `e A = Y`。

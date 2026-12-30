@@ -6,11 +6,9 @@
 
 ## 模块
 
-按导入依赖先后排列；原平铺文件名供历史审查记录定位。
+按主题列出现有模块。原平铺文件名用于查阅合并前的记录。
 
 | 当前文件 | 原平铺文件 | 内容 |
 | --- | --- | --- |
-| [Syntax.lean](Syntax.lean) | `StageAtomicSyntax.lean` | 阶段原子力迫传输的双模拟公式 |
-| [Push.lean](Push.lean) | `StageAtomicPush.lean` | 阶段名称搬运保持等号力迫 |
-| [Pull.lean](Pull.lean) | `StageAtomicPull.lean` | 完全嵌入下等号力迫的反射 |
+| [Pull.lean](Pull.lean) | `StageAtomicSyntax.lean`、`StageAtomicPush.lean`、`StageAtomicPull.lean` | 阶段原子力迫传输的双模拟公式。阶段名称搬运保持等号力迫。完全嵌入下等号力迫的反射 |
 | [Basic.lean](Basic.lean) | `StageAtomic.lean` | 阶段名称搬运的完整原子对应 |

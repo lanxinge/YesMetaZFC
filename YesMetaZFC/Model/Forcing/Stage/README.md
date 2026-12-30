@@ -6,14 +6,14 @@
 
 ## 子目录
 
-| 目录 | 模块数 | 职责 |
-| --- | ---: | --- |
-| [Atomic](Atomic/README.md) | 4 | 完全嵌入下等号力迫的正向保持与反射。 |
-| [NameMap](NameMap/README.md) | 5 | 真实内部搬运图的规格、存在、唯一性、复合和恒等。 |
+| 目录 | 职责 |
+| --- | --- |
+| [Atomic](Atomic/README.md) | 完全嵌入下等号力迫的正向保持与反射。 |
+| [NameMap](NameMap/README.md) | 真实内部搬运图的规格、存在、唯一性、复合和恒等。 |
 
 ## 模块
 
-按导入依赖先后排列；原平铺文件名供历史审查记录定位。
+按主题列出现有模块。原平铺文件名用于查阅合并前的记录。
 
 | 当前文件 | 原平铺文件 | 内容 |
 | --- | --- | --- |
@@ -25,3 +25,6 @@
 | [Reduction.lean](Reduction.lean) | `StageReduction.lean` | 完全嵌入的约减公式与受限加强 |
 | [Generic.lean](Generic.lean) | `StageGeneric.lean` | 完全嵌入下泛型滤子的回拉 |
 | [Extension.lean](Extension.lean) | `StageExtension.lean` | 阶段泛型扩张之间的实际嵌入 |
+| [AntichainChoice.lean](AntichainChoice.lean) | — | 模型内部的极大反链选择 |
+| [AntichainDense.lean](AntichainDense.lean) | — | 正锥内稠密集的实际极大反链 |
+| [AntichainRefine.lean](AntichainRefine.lean) | — | 稠密细化保留原反链的大小 |

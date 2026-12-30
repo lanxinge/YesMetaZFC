@@ -1,6 +1,6 @@
 # Extension
 
-本目录按依赖次序组织相关定义、构造与证明。公开声明保留原命名空间，调用时直接导入下列模块。
+[上级导览](../README.md)
 
 | 模块 | 数学内容 |
 | --- | --- |
@@ -11,3 +11,6 @@
 | [Generic](Generic.lean) | 可数地模型上的实际泛型滤子 |
 | [GenericSet](GenericSet.lean) | 商扩张中原泛型的实际集合 |
 | [Isomorphism](Isomorphism.lean) | 内部名称的泛型商；泛型商中的基础公理；泛型扩张在地模型参数上的同构及合成 |
+| [WeakCollection](WeakCollection.lean) | 弱泛型扩张中的实际有界收集 |
+| [WeakOperations](WeakOperations.lean) | 弱地模型的实际解释扩张中的分离与并集 |
+| [WeakZFC](WeakZFC.lean) | 在 ZFC 地面识别实际解释扩张的原理论 |
