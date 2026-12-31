@@ -1,0 +1,227 @@
+\RequirePackage{fix-cm}
+\documentclass[12pt]{article}
+\usepackage[paperwidth=183mm,paperheight=254mm,left=19mm,right=19mm,top=22mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{deep}{HTML}{152E44}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ruleline}{HTML}{BACFCD}
+\definecolor{muted}{HTML}{475D70}
+\hypersetup{pdftitle={A singleton sum range for convergence-preserving permutations},pdfsubject={Research note on Velleman and rearrangements of real series},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\ifdefined\withfolio\pagestyle{empty}\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 0.8pt minus 0.6pt}
+\renewcommand{\baselinestretch}{1.11}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\w}{\omega}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\II}{\mathcal I}
+\newcommand{\ps}{\mathcal P}
+\newcommand{\bit}{2^\omega}
+\newcommand{\fin}{\mathrm{Fin}}
+\newcommand{\cof}{\operatorname{cof}}
+\newcommand{\lo}{\underline{\rho}}
+\newcommand{\io}{\exists^\infty}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\dd}{\mathfrak d}
+\newcommand{\cut}{\mathbin{\upharpoonright}}
+\newcommand{\lab}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\flag}[1]{\textbf{\color{teal}#1}}
+\newcommand{\tit}[2]{\pdfbookmark[0]{#1}{start}{\sffamily\bfseries\color{deep}\fontsize{23}{26}\selectfont\raggedright #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{{\large\color{muted}#1\par}\vspace{4pt}\textcolor{ruleline}{\rule{\linewidth}{0.7pt}}\par}
+\newcommand{\partpage}[2]{\clearpage\pdfbookmark[0]{#2}{note#1}{\sffamily\bfseries\color{deep}\fontsize{17}{21}\selectfont\textcolor{teal}{#1}\enspace #2\par}\vspace{3pt}}
+\newcommand{\code}[1]{\textcolor{muted}{\texttt{\small\detokenize{#1}}}}
+\newcommand{\done}{\hfill\(\square\)}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\color{deep}
+\newcommand{\Osc}{\operatorname{osc}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\del}{\Delta U}
+\tit{A singleton sum range}{A singleton sum range for\\convergence-preserving\\permutations}
+\lead{A divergent real series can be rearranged to converge by a permutation that preserves convergence universally. For the series constructed here, every such repair has the same sum.}
+Put \(\N=\{0,1,\ldots\}\). A permutation \(f\) of \(\N\) \emph{preserves convergence} if \(\sum_i b_{f(i)}\) converges whenever the real series \(\sum_i b_i\) converges. Let \(\Lambda\) consist of these permutations that also bring at least one divergent real series to convergence. Write
+\[
+ S_\Lambda(a)=\Big\{L\in\R:\exists f\in\Lambda,\quad
+       \lim_{t\to\infty}\sum_{j<t}a_{f(j)}=L\Big\}.
+\]
+Velleman asked whether this set must be empty or all of \(\R\) for a divergent series that admits a convergent rearrangement [1--3].
+
+\lab{Theorem}
+There is a divergent series of rational terms \(a_i\), viewed in \(\R\), with \(S_\Lambda(a)=\{0\}\). In fact, every singleton occurs.
+
+The original partial sums have subsequences constantly \(0\) and constantly \(1\). The rearrangement giving zero uses at most two intervals in every initial image. To prove uniqueness we allow each competitor its own finite bound, of arbitrary size.
+
+\lab{Why the distinction matters}
+At a finite time one may accumulate a unit of uncancelled mass. Maintaining even a small nonzero balance at \emph{all} sufficiently late times is much harder. Our key estimate controls the oscillations of all spatial prefixes from the oscillation of the total on a finite time window. It holds uniformly over the reading order.
+
+\partpage{1}{Which permutations can compete?}
+Put \(P_t=f[0,t)\), \(b_t=\ind_{P_t}\), and let \(B_t\) count the positions \(j\ge0\) where \(b_t(j)\ne b_t(j+1)\). All index intervals in this note are half-open unless indicated otherwise.
+
+\lab{Lemma 1. The interval criterion}
+A permutation preserves convergence exactly when \(\sup_t B_t<\infty\). The necessity already follows by testing rational terms. This is the usual bounded-block criterion [2,3]. We give the argument for completeness.
+
+For \(z_0=0\) set \(c_j=z_{j+1}-z_j\). Finite summation by parts gives
+\[
+ \sum_{j\in P_t}c_j=\sum_{j\ge0}
+       \big(b_t(j)-b_t(j+1)\big)z_{j+1}.
+\]
+If \(z_j\to L\), substitute \(z_{j+1}=L+(z_{j+1}-L)\). The constant part is \(Lb_t(0)\), eventually \(L\). All switches escape each fixed finite set since \(f\) is onto. A uniform bound on their number gives convergence to \(L\).
+
+\lab{When the switch counts are unbounded}
+Construct a rational null sequence \(z\) in stages \(k=0,1,\ldots\). Suppose values through \(z_b\) are fixed. Take \(t\ge k\) so late that \(P_t\) contains \([0,b]\) and \(B_t\ge 2^k\). This is possible since the counts are unbounded on every tail. Take \(m>b\) strictly beyond every member of \(P_t\). Assign
+\[
+ z_{j+1}=2^{-k}(2b_t(j)-1)\qquad (b\le j<m).
+\]
+Every switch contributes \(2^{-k}\), so the sum is at least \(1\). Next take \(u>t\) with \([0,m]\subseteq P_u\), and \(r>m\) strictly beyond \(P_u\). Fill \(z_{m+1},\ldots,z_r\) with zeros. The sum at \(u\) is zero. Continue with \(b=r\). Later choices leave both readings fixed. Thus \(z\to0\) but the rearranged partial sums fail to be Cauchy.\done
+
+\partpage{2}{A word with two copies of each step}
+Start with a rational path \(U\) and cuts \(0=g_0<g_1<\cdots\) with
+\[
+ U(g_{k+1})-U(g_k)=1,\qquad
+ \del(i)=U(i+1)-U(i)\longrightarrow 0.
+\]
+The path will have an additional oscillation property specified on the next page. In each block \(S=g_k,\ T=g_{k+1}\), write the steps in order and then their negatives in the \emph{same} order. More precisely, for \(S\le i<T\) put
+\[
+ p_i=S+i,\qquad q_i=T+i,\qquad
+ a_{p_i}=\del(i),\quad a_{q_i}=-\del(i).
+\]
+Both sequences of positions are increasing. Their ranges partition \(\N\). Original partial sums at lengths \(2S\) and \(S+T\) are \(0\) and \(1\), respectively.
+
+\lab{One successful rearrangement}
+Read \(p_0,q_0,p_1,q_1,\ldots\). Its even partial sums vanish, and its partial sum at length \(2i+1\) is \(\del(i)\). For \(t=2i+\eta\), \(\eta\in\{0,1\}\), the image of the initial segment is exactly
+\[
+ [0,S+i+\eta)\ \cup\ [S+T,T+i).
+\]
+By Lemma 1 this permutation belongs to \(\Lambda\).
+
+\lab{An arbitrary competitor}
+For a permutation \(f\), let \(u_i=f^{-1}(p_i)\) and \(v_i=f^{-1}(q_i)\). The state at time \(t\) records the pair of bits
+\[
+ d_t(i)=(\ind_{u_i<t},\ind_{v_i<t}).
+\]
+For a spatial interval \(I\) define its width \(w_I(t)\) by counting adjacent pairs in \(I\) with unequal records. Each bit sequence is a subsequence of \(b_t\) along increasing positions. Hence \(w_I(t)\le 2B_t\) for every \(I\). The width is uniformly bounded for each competitor in \(\Lambda\).
+
+\partpage{3}{The finite estimate}
+For a finite spatial interval \(I\) and a closed interval \(W=[s,t]\) of integer states, write
+\[
+ F_I(n)=\sum_{i\in I}(\ind_{u_i<n}-\ind_{v_i<n})\del(i),\qquad
+ \Osc_W F=\max_{i,j\in W}|F(i)-F(j)|.
+\]
+The transition \(n\to n+1\) reads the item with time stamp \(n\). Only one item is read at a time. The proof below uses no assumption on the order of either sign.
+
+\lab{A hypothesis on the path}
+Let \(M(x,K)=2x(K+1)+1\). We require that for every \(K\in\N\) and \(\eta>0\) there be \(r>0\) and \(N\) with this property. For any \(N\le x<y\) such that \(|U(y)-U(x)|>\eta\), the interval \([x,y)\) contains \(M(x,K)\) pairwise disjoint intervals \([l,h)\) satisfying
+\[
+                  |U(h)-U(l)|>r.                     \tag{R}
+\]
+The lower bound \(r\) is independent of \(x,y\). The required number of intervals grows with \(x\).
+
+\lab{Lemma 2. Uniform control of prefixes}
+Suppose \(U\) satisfies (R). For every \(K\in\N\) and \(\varepsilon>0\) there exist \(\delta>0\) and \(N\) such that the following holds for every permutation, interval \(I=[a,b)\) with \(N\le a\), and window \(W\).
+\[
+ \left.
+ \begin{array}{ll}
+   w_I(n)\le K & (n\in W),\\
+   \Osc_W F_I\le\delta
+ \end{array}
+ \right\}
+ \quad\Longrightarrow\quad
+ \Osc_W F_{[a,m)}\le\varepsilon
+ \quad(a\le m\le b).
+\]
+The quantifiers allow the spatial cut \(m\), the right endpoint \(b\) and the time window to be chosen after the error tolerance. The proof is an induction on \(K\).
+
+\partpage{4}{From local to global oscillation}
+Fix a cut \(m\) and set \(P=[a,m)\), \(Q=[m,b)\). A state is \emph{flat} on \(P\) if \(w_P=0\), so all its records there agree. The empty prefix has value zero.
+
+\lab{An auxiliary estimate}
+Suppose \(\Osc_W F_I\le h\) and \(\Osc_J F_Q\le h\) on every subwindow \(J\subseteq W\) consisting entirely of states with \(w_P>0\). Then
+\[
+                         \Osc_W F_P\le 24h.
+\]
+Indeed, each single step of \(F_P\) has size at most \(h\). Its change is either zero or the whole change of \(F_I\). On any such \(J\) the identity \(F_P=F_I-F_Q\) bounds the oscillation by \(2h\). Between two states having no flat state strictly between them, the change of \(F_P\) is at most \(6h\), by allowing one extra step at each end. This bound includes adjacent states.
+
+Write \(z=U(m)-U(a)\). At flat states \(F_P\) takes values in \(\{0,z,-z\}\). If \(|z|>6h\), consecutive flat states have equal values. If \(|z|\le6h\), all flat values lie in an interval of length \(12h\).
+
+Between any two states, use the first and last flat states in the intervening closed window. The changes at the two ends cost at most \(6h\) each. If there is no flat state, the direct bound \(6h\) applies. This proves the estimate.\done
+
+\lab{Starting the induction}
+For \(K=0\), every state is flat on every prefix. Use the estimate with \(h=\varepsilon/24\) and \(\delta=h\). For the induction step assume Lemma 2 at width \(K\) and consider width \(K+1\). Again put \(h=\varepsilon/24\). We must control the suffix on windows where the prefix uses at least one of the available changes of record.
+
+\partpage{5}{One fewer change of record}
+Apply (R) at \(K\) and \(\eta=h/2^{2K}\), obtaining \(r,N_0\). Apply the induction hypothesis with error \(r/2\), obtaining \(\delta_0,N_1\). Take
+\[
+ \delta=\min(h,\delta_0),\qquad N=\max(N_0,N_1).
+\]
+If \(w_P>0\) throughout a subwindow, then \(w_Q\le K\) there because the two sets of internal edges are disjoint. Suppose \(F_Q\) changes by more than \(h\) between states \(i<j\) of this subwindow.
+
+\lab{Extracting a whole interval}
+There are at most \(2K\) internal edges of \(Q\) where records differ at \(i\) or at \(j\). Split at one of these edges and retain a side carrying at least half the absolute change. Repeat until both endpoint records are constant on the remaining interval \([x,y)\). The change there exceeds \(\eta\).
+
+Each bit only increases. Thus one copy of every step in \([x,y)\) was read during transitions \([i,j)\), and no item of the other copy in that interval was read. Reading both or neither would give zero change. In particular \(|U(y)-U(x)|>\eta\).
+
+\lab{Counting interruptions}
+For each of the \(M(x,K)\) disjoint intervals supplied by (R), take the shortest window covering all its new readings. A transition in \(P\) inside this window lies strictly between the first and last of these readings. Just before that transition the interval contains both read and unread bits of the changing copy. It uses an internal change of record in \(Q\).
+
+Thus the same transition in \(P\) interrupts at most \(K\) windows. There are at most \(2m\) such transitions in all, while \(M(x,K)>2mK\). One window has \(F_P\) constant. There \(F_Q\) has oscillation at most \(\delta_0\). By induction its prefixes have oscillation at most \(r/2\), so their difference changes by at most \(r\). The chosen interval changes by more than \(r\), a contradiction. The auxiliary estimate completes Lemma 2.\done
+
+\partpage{6}{Building the path}
+Let \(H_d=2^{-d}\). A node at level \(d\) starts at a path index \(a\), joins heights \(X,Y\) at distance \(H_d\), and has a prescribed finite remaining depth. At depth zero use a single step.
+
+At positive remaining depth put \(Z=(X+Y)/2\). Repeat the excursion
+\[
+                    X\longrightarrow Z\longrightarrow X
+\]
+exactly \(M(a,a)\) times and finish with \(X\to Z\to Y\). Implement every arrow by a node one level deeper with one less remaining depth. Each child begins at the index reached by the preceding arrows. The parent's repetition count was fixed when it began.
+
+Induction on remaining depth proves finiteness and containment between \(X,Y\). Each nonterminal node contains \(M(a,a)\) disjoint intervals of displacement \(H_d/2\), by taking the first arrow of each excursion.
+
+\lab{Concatenation}
+Begin at \(U(0)=0\). For \(k=0,1,\ldots\) join \(k\) to \(k+1\) by a level-zero node of depth \(k+1\), recording its starting index as \(g_k\). For fixed \(d\), all steps from \(g_d\) on lie in nonterminal level-\(d\) nodes. Hence the steps tend to zero.
+
+\lab{Verification of (R)}
+Fix \(K,\eta\), take \(H_d<\eta/4\), and let \(x\ge\max(g_d,K)\) with \(|U(y)-U(x)|>\eta\). Take the first \(i\in[x,y]\) with \(|U(i)-U(x)|>H_d\). The last step gives \(|U(i)-U(x)|\le2H_d\). Thus \(|U(i)-U(y)|>H_d\) and \(i<y\).
+
+The level-\(d\) node containing step \(i\) has diameter at most \(H_d\). Its closed set of vertex indices excludes both \(x\) and \(y\), so it lies wholly between them. Its starting index \(a\) satisfies \(M(a,a)\ge M(x,K)\). Taking \(r=H_d/4\) proves (R).\done
+
+\partpage{7}{Passing from a window to a limit}
+Suppose that a convergence-preserving permutation \(f\) gives Cauchy partial sums \(Y(n)\) on the word of Section 2. By Lemma 1 all widths have a common finite bound \(K\). Given \(\varepsilon>0\), take \(\delta,N\) from Lemma 2.
+
+Wait until both copies of every step of index below \(N\) have been read and the oscillation of \(Y\) on the remaining tail is at most \(\delta\). Now fix \emph{any} state \(s\) in this tail.
+\begin{enumerate}
+\item Take \(m\ge N\) so large that every reading before \(s\) has spatial index below \(m\).
+\item Take \(t\ge s\) so late that every step of index below \(m\) has been read in both copies.
+\item Take \(b\ge m\) so large that every reading before \(t\) has index below \(b\).
+\end{enumerate}
+Throughout \([s,t]\) we have \(Y=F_{[N,b)}\). At \(s\) the prefix \(F_{[N,m)}\) equals \(Y(s)\), and at \(t\) it is zero. Lemma 2 gives \(|Y(s)|\le\varepsilon\). Thus \(Y\to0\), proving uniqueness. Adding a real constant \(c\) to the first term translates the sum of every convergent rearrangement by \(c\) and preserves divergence of the original series.\done
+
+\lab{A comparison with freely chosen times}
+In the original order every partial sum lies in \([0,1]\), since each node stays between its endpoint heights. Every block rises from \(0\) to \(1\) and returns to \(0\), with maximum step size tending to zero. Taking first crossings in successive blocks shows that the set of subsequential limits is exactly \([0,1]\).
+
+So a value can occur to any desired precision arbitrarily late, even in the original order, while being impossible as a sustained limit under every convergence-preserving order.
+
+\partpage{8}{Verification and sources}
+\lab{Proof map}
+\raggedright
+The Lean development uses ordinary natural numbers and real limits. The main declarations below are in the \code{Velleman} modules of \code{YesMetaZFC.Model.SetTheory.Supertasks}.
+\begin{itemize}
+\item \code{preservation_l} proves the interval criterion using rational tests and Cauchy partial sums.
+\item \code{Rough_l.controls_l} is Lemma 2. The induction uses \code{extract_l}, \code{Windows_l.free_l} and \code{restrict_l}.
+\item \code{rough_path_l} constructs the path. The conclusions on arbitrary bounded-width readings and the paired permutation appear in \code{zero_l} and \code{singleton_l}.
+\item \code{Layout_l.preserves_l} proves that the particular rearrangement preserves sums directly in an ordered additive setting.
+\end{itemize}
+The downstream file \code{MathlibBridge/Velleman.lean} imports these results. Its \code{velleman_real_l} quantifies over all real series in the preservation clause and uses limits of finite ordered sums. Rational tests suffice to constrain a competitor. The positive witness preserves all convergent real series. See the accompanying Chinese note for reproduction steps.
+
+\lab{References}
+[1] D. J. Velleman, \href{https://www.jstor.org/stable/27641871}{A Note on \(\lambda\)-Permutations}, \emph{American Mathematical Monthly} \textbf{113} (2006), 173--178.
+
+[2] M. Gulian, \href{https://artsci.tamu.edu/mathematics/_files/_docs/reu/results/2011/mamikon.pdf}{\(\lambda\)-Permutations of Conditionally Divergent Series II}, Larson REU slides (2011), pp. 2--5, 14. The question is stated on p. 3.
+
+[3] Polymath Jr. 2020 Collaboration, \href{https://arxiv.org/abs/2507.20062}{Type R \(\lambda\)-Permutation Approach to Velleman's Open Problem}, arXiv:2507.20062v2 (2025). Our competitors may reorder terms of either sign.
+\end{document}

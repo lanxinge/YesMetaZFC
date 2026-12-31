@@ -1,0 +1,243 @@
+\RequirePackage{fix-cm}
+\documentclass[12pt]{article}
+\usepackage[paperwidth=183mm,paperheight=254mm,left=19mm,right=19mm,top=22mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{deep}{HTML}{152E44}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ruleline}{HTML}{BACFCD}
+\definecolor{muted}{HTML}{475D70}
+\hypersetup{pdftitle={Simultaneous limits with interval constraints},pdfsubject={Research note on Common limits and cardinal characteristics},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\ifdefined\withfolio\pagestyle{empty}\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 0.8pt minus 0.6pt}
+\renewcommand{\baselinestretch}{1.11}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\w}{\omega}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\II}{\mathcal I}
+\newcommand{\ps}{\mathcal P}
+\newcommand{\bit}{2^\omega}
+\newcommand{\fin}{\mathrm{Fin}}
+\newcommand{\cof}{\operatorname{cof}}
+\newcommand{\lo}{\underline{\rho}}
+\newcommand{\io}{\exists^\infty}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\dd}{\mathfrak d}
+\newcommand{\cut}{\mathbin{\upharpoonright}}
+\newcommand{\lab}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\flag}[1]{\textbf{\color{teal}#1}}
+\newcommand{\tit}[2]{\pdfbookmark[0]{#1}{start}{\sffamily\bfseries\color{deep}\fontsize{23}{26}\selectfont\raggedright #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{{\large\color{muted}#1\par}\vspace{4pt}\textcolor{ruleline}{\rule{\linewidth}{0.7pt}}\par}
+\newcommand{\partpage}[2]{\clearpage\pdfbookmark[0]{#2}{note#1}{\sffamily\bfseries\color{deep}\fontsize{17}{21}\selectfont\textcolor{teal}{#1}\enspace #2\par}\vspace{3pt}}
+\newcommand{\code}[1]{\textcolor{muted}{\texttt{\small\detokenize{#1}}}}
+\newcommand{\done}{\hfill\(\square\)}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\color{deep}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rr}{\mathfrak{rr}}
+\newcommand{\Y}{Y}
+\tit{Simultaneous limits with interval constraints}{Simultaneous limits with\\interval constraints}
+\lead{How many series can share one rearrangement? Allowing separate successful times for finite groups changes the critical cardinal from the bounding number to the dominating number.}
+
+Write \(P_f(t)=f[0,t)\) for a permutation of \(\N=\{0,1,\ldots\}\). Let \(c_f(t)\) count the maximal intervals of consecutive integers in \(P_f(t)\). Given \(b:\N\to\N\) with \(b(t)\ge1\) for \(t\ge1\), call \(f\) admissible when \(c_f(t)\le b(t)\) for all \(t\). We focus on
+\[
+       b(t)\to\infty,\qquad \sup_t\big(t-b(t)\big)=\infty.       \tag{1}
+\]
+Fix a reference permutation \(\sigma\). Suppose a family of real series \(x^\alpha\), \(\alpha\in I\), has prescribed sums \(L_\alpha\) in this order. Use
+\[
+      Y_f(t)_\alpha=\sum_{i<t}x^\alpha_{f(i)} .
+\]
+We ask whether one admissible \(f\) can realize this vector of targets. The original series may diverge. All convergence is in the ordinary order of finite partial sums.
+
+\lab{Theorem A. The first possible failure}
+For each requirement below, minimize \(|I|\) over all choices of \(\sigma,x^\alpha,L_\alpha\) for which every admissible \(f\) fails.
+\[
+\begin{array}{lc}
+\text{Requirement on one admissible order}&\text{Minimum}\\[2pt]
+\hline
+ Y_f(t)\to L\text{ coordinatewise}&\bb\\
+ \text{One subsequence converges to }L\text{ coordinatewise}&\bb\\
+ L\text{ lies in the product closure of every tail}&\dd\\
+ \text{Each coordinate separately returns to its target}&\dd
+\end{array}
+\]
+A return means arbitrarily close approximation at arbitrarily late times. All four minima are attained even with the zero target.
+
+\partpage{1}{Quantifiers and the reverse problem}
+Write \(h\le^*g\) for eventual pointwise domination on \(\N^\N\). The least size of an unbounded family is \(\bb\), and the least size of a cofinal family is \(\dd\). We work in ZFC.
+
+A product return means that for every finite \(J\subseteq I\), every \(\varepsilon>0\), and every \(s\), some \(t\ge s\) has
+\[
+          |Y_f(t)_\alpha-L_\alpha|<\varepsilon
+                  \qquad(\alpha\in J).
+\]
+The order \(f\) is chosen once, before \(J,\varepsilon,s\). A common subsequence fixes a single increasing sequence of times for the entire family.
+
+\lab{Theorem B. Choosing the orders first}
+For each \(b\) satisfying (1) there exists a single \(\sigma\) with the following property. Prepare a family of admissible orders. For each real series convergent in order \(\sigma\), we may choose one member of the family to use for that series.
+\begin{itemize}
+\item The least family size sufficient to preserve the limit is \(\dd\).
+\item The least family size sufficient to have that limit as a subsequential limit is \(\bb\).
+\end{itemize}
+Both upper bounds hold for every reference order. Both lower bounds use the same reference order.
+
+\lab{A consequence}
+If \(\bb<\dd\), there is a family of size \(\bb\) whose prescribed zero vector is in the closure of every tail for some admissible order, yet for every admissible order and every subsequence, some coordinate is unbounded above on that subsequence.
+
+The equality or strictness of the two cardinals is separate from the computation. The conditional example distinguishes the two ways of testing infinitely many coordinates.
+
+\partpage{2}{Tracking through long intervals}
+Assume only \(b(t)\to\infty\). Select a clock \(\rho(0)=0\). At step \(t\) advance one unit if
+\[
+      b(s)\ge2(\rho(t)+1)+1\qquad\text{for all }s>t .
+\]
+Otherwise stay put. A step with an advance is a \emph{slot}. Then \(\rho\) tends to infinity and \(2\rho(t)+1\le b(t)\) at every \(t>0\). This uses the given table, without any online requirement.
+
+\lab{Lemma 1. A uniform construction}
+For each \(g\in\N^\N\) there is an admissible \(f_g\) such that every real sequence \(x\) satisfying
+\[
+  \forall^\infty t\quad \forall i\ge g(t)\quad |x_i|\le 2^{-t} \tag{2}
+\]
+has
+\[
+      \sum_{i<t} x_{f_g(i)}-\sum_{i<\rho(t)}x_{\sigma(i)}\to0.
+\]
+Here \(\forall^\infty\) means all sufficiently large indices.
+
+Choose integers \(h(t)=t+C_{\rho(t+1)}\) with \(C_k\) nondecreasing. Require \(h(t)\ge g(t)\) and \(h(t)>\sigma(i)\) for every \(i<\rho(t+1)\). Each clock value has only finitely many preimages, so this is possible.
+
+At a slot, read \(\sigma(\rho(t))\) if unused. In every other case read \(h(t)\). Each auxiliary index exceeds all previous indices. No target is missed, and no index is read twice. Each failure of successive indices to be consecutive has at least one slot as an endpoint. Hence the number of intervals is at most \(2\rho(t)+1\) for \(t>0\).
+
+Set the terms actually read as auxiliary terms equal to zero in both orders. Now the two displayed sums are exactly equal at every time. The removed subseries is absolutely convergent by (2) and has the same sum in both orders. This proves the lemma.\done
+
+\partpage{3}{Choosing a modulus or a sequence of gaps}
+If \(x\) converges in order \(\sigma\), its terms tend to zero. Put
+\[
+ m_x(t)=\min\{n:\text{for all }i\ge n,\ |x_i|\le2^{-t}\}.
+\]
+Thus \(m_x\le^*g\) implies (2). One \(g\) suffices for any family of fewer than \(\bb\) series. A dominating family of \(\dd\) functions provides a list of admissible orders that works for individual series. This gives the positive results for convergence in both theorems.
+
+The same estimate works for null sequences in any complete normed abelian group, with absolute value replaced by the norm. In particular the set of sums attainable by a single series is unchanged when the only constraint is \(b(t)\to\infty\) and positivity of the table.
+
+\lab{Lemma 2. Gaps that work infinitely often}
+Fix a compulsory lower bound \(D:\N\to\N\). For each function \(g\) choose a strictly increasing \(G\) with \(G(n)>\max(n,g(n),D(n))\). Set \(r_0=0\), \(r_{j+1}=G(r_j)\). For a nondecreasing function \(H\), if \(g\not\le^* H\circ H\), then
+\[
+                       r_{j+1}>H(r_j)
+                   \quad\text{infinitely often}.       \tag{3}
+\]
+Indeed, if eventually \(r_{j+1}\le H(r_j)\), for every sufficiently late \(r_j\le n<r_{j+1}\) we get
+\[
+ g(n)\le G(r_{j+1})=r_{j+2}\le H(r_{j+1})\le H(H(n)).
+\]
+This is a contradiction.\done
+
+For fewer than \(\dd\) prescribed functions \(H\), one sequence \(r\) satisfies (3) separately for every \(H\). In the reverse direction, an unbounded family of \(\bb\) functions \(g\) supplies a list of sequences \(r\), one of which satisfies (3) for any specified \(H\).
+
+\partpage{4}{Realizing the gaps in one permutation}
+At the start of stage \(j\), let \(m=r_j\), \(u=r_{j+1}\). The set \(P\) already read is a subset of \([0,m)\). We have room to add one interval at every future time. Initially \(P\) is empty.
+
+Prepare the following choices in advance for every \(m\).
+\begin{enumerate}
+\item Choose \(k=k(m)\ge m\) so \(C=\sigma[0,k)\) contains \([0,m)\).
+\item Take \(s=s(m)\) with \(b(t)\ge k+2\) for every \(t\ge s\).
+\item Pick \(T=T(m)>s+k+m\). We may require \(T\) to belong to any prescribed infinite set of times. Put \(\ell=T-k\).
+\end{enumerate}
+Choose \(D(m)\) so large that for \(u>D(m)\), the interval \([u-\ell,u)\) lies strictly beyond \(C\) and \([0,m)\). Read this interval consecutively. Now read \(C\setminus P\) in any order. The final set of readings is exactly
+\[
+                   C\ \cup\ [u-\ell,u),
+                   \qquad |C|+\ell=T.
+\]
+During the first part the new indices need at most one more interval. The second part begins after time \(s\), and uses at most \(k+1\) intervals including the added one. This leaves room for another interval in the next stage. The new set lies in \([0,u)\) and contains \([0,m)\), so the stages give a bijection.
+
+\lab{The return estimate}
+For each finite \(J\subseteq I\) take a nondecreasing threshold \(H_J(m)\ge D(m)\) so that when \(u>H_J(m)\), every term of the added interval has absolute value at most \(1/((m+1)T)\) in every coordinate of \(J\). This is possible by nullity. At the end of the stage we have
+\[
+  \left| Y_f(T)_\alpha-Y_\sigma(k)_\alpha\right|\le\frac1{m+1}
+                 \qquad(\alpha\in J).
+\]
+
+\partpage{5}{Positive returns and a persistent restriction}
+If \(|I|<\dd\), there are fewer than \(\dd\) finite subsets of \(I\). Apply Lemma 2 to the thresholds \(H_J\). For each fixed \(J\) there are infinitely many successful stages. Since \(k(m)\ge m\) tends to infinity, the reference partial sums in this finite group approach their targets. The return estimate gives the required product return.
+
+For a list chosen before the series, use the second part of Lemma 2 for single-coordinate thresholds. Every choice at a stage, including the order of reading the remaining elements, can be made from \(\sigma,b,r\) alone. This proves the upper bound \(\bb\) for returns in Theorem B.
+
+\lab{What every admissible order must obey}
+We now use the second half of (1). Adding one point creates at most one new component. Therefore \(t-c_f(t)\) is nondecreasing and
+\[
+             t-c_f(t)\ge \max_{s\le t}\big(s-b(s)\big).
+                                                        \tag{4}
+\]
+Even a temporary reduction in the allowed number of intervals has an effect on all subsequent states. In particular the left side tends to infinity uniformly over admissible orders.
+
+Choose strictly increasing positive integers \(T_n\) such that every admissible \(f\) satisfies
+\[
+       t-c_f(t)\ge(n+1)^4+n\quad(t\ge T_n).
+\]
+From here on, these times serve all orders and all series in the test family.
+
+\lab{Sparse positions}
+Choose \(p_0<p_1<\cdots\) with \(p_{j+1}-p_j>T_{j+1}\), and enumerate the complementary positions increasingly as \(q_0,q_1,\ldots\). For \(T_n\le t<T_{n+1}\), each component in \(P_f(t)\) has length at most \(t\), so meets at most one \(p_j\) with \(j\ge n\). Thus at least \((n+1)^4\) of the chosen indices at time \(t\) are \(q\)-positions.
+
+\partpage{6}{One reference order tests every competitor}
+For every \(F\in\N^\N\) take a positive null sequence \(w^F\) bounded by \(1\) with
+\[
+          k\le F(n)\quad\Longrightarrow\quad
+               w^F_k\ge 1/(n+1).                        \tag{5}
+\]
+For example, put \(w^F_k=1/(e(k)+1)\), where \(e(k)\) is the least \(n\) such that \(k\le n+\max_{i\le n} F(i)\). Every finite collection of these bounds is finite, so \(e(k)\to\infty\).
+
+Partition the sparse positions, in their enumeration order, into successive batches of sizes \(m_k=T_{k+1}+1\). Define \(x^F\) by putting \(w^F_k\) at \(q_k\) and \(-w^F_k/m_k\) at each position in the \(k\)-th batch.
+
+Choose the reference permutation \(\sigma\) to read \(q_k\) followed by the whole \(k\)-th batch, for successive \(k\). The sum returns to zero after each batch and remains in \([0,w^F_k]\) during that batch. All series have reference limit zero.
+
+\lab{Lemma 3. A uniform lower estimate}
+For an admissible \(f\) put \(G_f(n)=\max P_f(T_{n+1})\). Whenever \(F(n)\ge G_f(n)\), every \(t\in[T_n,T_{n+1})\) satisfies
+\[
+                 Y_f(t)_F\ge (n+1)^3-n-1 .              \tag{6}
+\]
+Each chosen positive term has \(k\le q_k\le G_f(n)\), so contributes at least \(1/(n+1)\) by (5). Section 5 gave at least \((n+1)^4\) such terms. The first \(n\) negative batches have total absolute mass at most \(n\). Each later negative term has size at most \(1/(T_{n+1}+1)\), so all chosen later negatives cost less than \(1\).\done
+
+The same estimate holds if \(F(i)\ge G_f(n)\) for some \(i\le n\). The lower bound from (5) then only increases.
+
+\partpage{7}{The four obstructions}
+\lab{Theorem A, separate returns}
+Take a dominating family of functions \(F\) of size \(\dd\) and form their series. For each admissible \(f\) there is one \(F\) with \(G_f\le^*F\). By (6), \(Y_f(t)_F\to+\infty\) along the entire time axis. Even separate coordinate returns fail.
+
+\lab{Theorem A, a common subsequence}
+Use an unbounded family of size \(\bb\). Given \(f\) and any increasing sequence of times, let \(D\) be the infinite set of indices \(n\) whose interval \([T_n,T_{n+1})\) is visited. Let \(j(i)=\min(D\cap[i,\infty))\).
+
+Choose one \(F\) with \(F(i)>G_f(j(i))\) for infinitely many \(i\). Apply the last sentence of Lemma 3 at \(n=j(i)\). The visited times in these intervals give an unbounded set of readings in coordinate \(F\). Thus no common subsequence can converge to the zero vector.
+
+\lab{Theorem B, a preselected family of orders}
+Use the same \(\sigma\) as in Section 6. For each candidate \(f\) we already have \(G_f\).
+
+If there are fewer than \(\dd\) candidates, choose \(F\) that is not eventually dominated by any \(G_f\). By (6) the series \(x^F\) has unbounded partial sums under each candidate, so none preserves its limit.
+
+If there are fewer than \(\bb\) candidates, take an eventual common bound \(F\) for all \(G_f\). Every candidate sends \(x^F\) to \(+\infty\). None preserves zero as a subsequential limit.
+
+These arguments complete both theorems. The same tests prove the stated conditional separation by applying the positive product-return result to the unbounded family when \(\bb<\dd\).\done
+
+\partpage{8}{Scope and verification}
+\lab{The other positive tables}
+If \(b(t)\) returns infinitely often below a fixed bound, even a single target can fail. Take a conditionally convergent real series and a reference rearrangement with a different sum. Along the bounded visits, each admissible initial image is a long prefix plus boundedly many intervals far out in the series. The first part tends to the original sum and the others contribute vanishing errors.
+
+If \(t-b(t)\le d\) always, begin with the original prefix of length \(d+1\). Then read \(\sigma\), skipping these indices. At every later length \(t\) this uses at most \(t-d\) intervals. Eventually every initial image equals the corresponding initial image of \(\sigma\). This works for an arbitrary family.
+
+\lab{Related questions}
+Larson [1] treats pointwise sum ranges for countable systems, extending the finite-dimensional viewpoint. The rearrangement number of Blass et al. [2] measures families of orders that disrupt convergence to the original value. Our problem prescribes one common reference order and a time-dependent bound on the number of intervals in each competitor.
+
+\lab{Lean proof map}
+\raggedright
+The accompanying \code{MathlibBridge} files use real ordered partial sums. The key declarations are \code{full_range_l}, \code{common_trichotomy_l}, \code{four_levels_l}, \code{product_gap_l} and \code{dual_l}. The formal tests use a different batch schedule with lower bound \(n+2\). The general tracking theorem is also proved for complete normed abelian groups. See \code{check_velleman.py} for the checking procedure.
+
+\lab{References}
+[1] P. B. Larson, \href{https://arxiv.org/abs/1802.03509}{Levy--Steinitz for countable sets of series}, arXiv:1802.03509v2 (2018).
+
+[2] A. Blass, J. Brendle, W. Brian, J. D. Hamkins, M. Hardy and P. B. Larson, \href{https://arxiv.org/abs/1612.07830}{The Rearrangement Number}, arXiv:1612.07830v3 (2019).
+\end{document}

@@ -1,0 +1,224 @@
+\RequirePackage{fix-cm}
+\documentclass[12pt]{article}
+\usepackage[paperwidth=183mm,paperheight=254mm,left=19mm,right=19mm,top=22mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{deep}{HTML}{152E44}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ruleline}{HTML}{BACFCD}
+\definecolor{muted}{HTML}{475D70}
+\hypersetup{pdftitle={Lower agreement at the zero endpoint},pdfsubject={Research note on binary agreement and cardinal characteristics},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\ifdefined\withfolio\pagestyle{empty}\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 0.8pt minus 0.6pt}
+\renewcommand{\baselinestretch}{1.11}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\w}{\omega}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\II}{\mathcal I}
+\newcommand{\ps}{\mathcal P}
+\newcommand{\bit}{2^\omega}
+\newcommand{\fin}{\mathrm{Fin}}
+\newcommand{\cof}{\operatorname{cof}}
+\newcommand{\lo}{\underline{\rho}}
+\newcommand{\io}{\exists^\infty}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\dd}{\mathfrak d}
+\newcommand{\cut}{\mathbin{\upharpoonright}}
+\newcommand{\lab}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\flag}[1]{\textbf{\color{teal}#1}}
+\newcommand{\tit}[2]{\pdfbookmark[0]{#1}{start}{\sffamily\bfseries\color{deep}\fontsize{23}{26}\selectfont\raggedright #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{{\large\color{muted}#1\par}\vspace{4pt}\textcolor{ruleline}{\rule{\linewidth}{0.7pt}}\par}
+\newcommand{\partpage}[2]{\clearpage\pdfbookmark[0]{#2}{note#1}{\sffamily\bfseries\color{deep}\fontsize{17}{21}\selectfont\textcolor{teal}{#1}\enspace #2\par}\vspace{3pt}}
+\newcommand{\code}[1]{\textcolor{muted}{\texttt{\small\detokenize{#1}}}}
+\newcommand{\done}{\hfill\(\square\)}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\color{deep}
+\tit{Lower agreement at the zero endpoint}{Lower agreement at\\the zero endpoint}
+\lead{The two density characteristics of Monin and Nies are constant on \([0,1/2)\). On the covering side the same family size suffices for simultaneous approximation of every countable list.}
+
+For \(x,y\in2^\w\) and \(n>0\) put
+\[
+ A_n(x,y)=n^{-1}|\{j<n:x(j)=y(j)\}|,\qquad
+ \lo(x,y)=\liminf_n A_n(x,y).
+\]
+Write \(\dd(p)\) for the least size of \(G\subseteq2^\w\) such that
+\(\forall x\,\exists y\in G\ \lo(x,y)>p\), and \(\bb(p)\) for the least size of \(F\subseteq2^\w\) such that \(\forall y\,\exists x\in F\ \lo(x,y)\le p\). The strict inequality in the definition of \(\dd\) is essential.
+
+\lab{Theorem}
+In ZFC, with \(h(n)=2^{2^n}\), for every \(0\le p<1/2\),
+\[
+ \boxed{\ \dd(p)=\dd(0)=\dd_h,\qquad \bb(p)=\bb(0)=\bb_h.\ }
+\]
+Here \(\dd_h\) is the least size of a family in \(\prod h\) containing, for every \(f\in\w^\w\), a member eventually different from \(f\). Dually, \(\bb_h\) is the least size of \(F\subseteq\w^\w\) such that each \(z\in\prod h\) is hit by some \(f\in F\), meaning \(f(n)=z(n)\) infinitely often. Elements of \(F\) may be clipped to the alphabet. Both characteristics are uncountable. One common hitter handles a countable family by assigning each member an infinite set of positions, all disjoint. Conversely, coordinate \(n\) has enough options to avoid the first \(n\) proposed hitters.
+
+Monin and Nies proved the equalities with \(\dd_h,\bb_h\) for \(0<p<1/2\) [MN, Theorem 4.5]. We rule out both strict separations asked about in [N, slide 9]. Sections 1 and 2 give the short argument. Section 3 treats countable lists. Sections 4 and 5 supply a finite counting proof of the positive-threshold inequalities needed here.
+
+These are cardinal assertions. The choices made in the proof do not give the degree-theoretic uniformity in [MN, Question 6.1].
+
+\partpage{1}{A partition accommodating every precision}
+
+We will use a single partition into disjoint finite intervals. For each precision \(t\), infinitely many intervals have their left endpoint equal to \(2^{-t-1}\) times their right endpoint. For fixed \(t\) the corresponding exponents grow only linearly.
+
+Put \(L(0)=0\), \(L(k)=k+L(\lfloor k/2\rfloor)\) for \(k\ge1\), and \(N_k=2^{L(k)}\). For \(k\ge1\) let \(I_k=[N_{k-1},N_k)\). The recurrence gives
+\[
+  k\le L(k)\le 2k,\qquad L(k)-L(k-1)=1+v_2(k).
+\]
+Indeed, the increment is one at odd \(k\) and is one plus the increment at \(k/2\) at even \(k\). Write \(k=2^t(2j+1)\) uniquely. We obtain
+\[
+ \frac{N_{k-1}}{N_k}=2^{-t-1},\qquad
+ L(k)\le 2^{t+3}j\quad(j\ge1).
+\]
+
+\begin{center}
+\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\hline
+\(k\) & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\(L(k)\) & 1 & 3 & 4 & 7 & 8 & 10 & 11 & 15\\
+\(t\) & 0 & 1 & 0 & 2 & 0 & 1 & 0 & 3\\
+Earlier fraction & \(1/2\)&\(1/4\)&\(1/2\)&\(1/8\)&\(1/2\)&\(1/4\)&\(1/2\)&\(1/16\)\\
+\hline
+\end{tabular}
+\end{center}
+
+\lab{A fixed map on pairs of functions}
+For \(f,g\in\w^\w\), define \(S(f,g)\in2^\w\) on \(I_k\), \(j\ge1\), as follows. Use the address
+\[
+       u=t+3,\qquad n=2^u j+g(u).
+\]
+Read \(f(n)\) as a binary word of length \(2^n\) with leading zeros, taking a default word for values outside the alphabet. Complement it and copy its restriction to \(I_k\). This is possible since \(N_k\le 2^n\). Assign zero on unused coordinates.
+
+The output is specified before a target is given. To test against \(y\in2^\w\), let \(z_y(n)<h(n)\) code \(y\cut 2^n\). Whenever \(f(n)=z_y(n)\) at the indicated address, every bit of \(S(f,g)\) on \(I_k\) disagrees with \(y\). Thus \(A_{N_k}(S(f,g),y)\le2^{-t-1}\).
+
+\partpage{2}{A second hit chooses the residues}
+
+\flag{Lemma.} Suppose \(f\) hits \(z_y\). There is a target \(r_{y,f}\in\prod h\) such that every \(g\) hitting \(r_{y,f}\) satisfies
+\[
+                        \lo(S(f,g),y)=0 .
+\]
+
+\flag{Proof.} Write \(A=\{n:f(n)=z_y(n)\}\). For each \(u\) choose the least \(r(u)<2^u\) such that
+\[
+                     \io j\quad 2^u j+r(u)\in A .
+\]
+Such a residue exists by finite pigeonhole. As \(2^u\le h(u)\), this defines an admissible target. Each correct guess by \(g\) at \(u\ge3\) gives infinitely many valid addresses in row \(t=u-3\). For every such row the agreement fraction falls to at most \(2^{-t-1}\) infinitely often. The successful rows are unbounded, which proves the lemma.\done
+
+\lab{One approximant for a small family}
+Let \(|G|<\dd_h\). By definition of \(\dd_h\), one \(f\) hits every \(z_y\) for \(y\in G\). The family \(\{r_{y,f}:y\in G\}\) again has size less than \(\dd_h\), so one \(g\) hits all of it. The lemma gives
+\[
+           \forall y\in G\quad \lo(S(f,g),y)=0 .
+\]
+Hence \(\dd_h\le\dd(0)\). For \(0<p<1/2\), monotonicity and [MN] give
+\(\dd(0)\le\dd(p)=\dd_h\).
+
+\lab{One family of approximants for all targets}
+Fix a witnessing family \(F\) for \(\bb_h\). For any \(y\) choose \(f\in F\) hitting \(z_y\), then \(g\in F\) hitting \(r_{y,f}\). Consequently
+\[
+       \{S(f,g): f,g\in F\}
+\]
+witnesses \(\bb(0)\), and has size at most \(|F|^2=|F|\). This gives
+\(\bb_h\ge\bb(0)\ge\bb(p)=\bb_h\) by [MN].
+
+The second target can depend on the first success. There is no need to list all countable sequences of functions from \(F\). The choice of a recurrent residue need not be computable from the hit set. The two steps use the same alphabet, which suffices even though the required block lengths are unbounded relative to their starting points.
+
+\partpage{3}{One member for a countable list}
+
+\flag{Strengthening.} There is a family of size \(\bb(0)\) such that for every sequence \((y_m)_{m\in\w}\) a single \(x\) in the family satisfies \(\lo(x,y_m)=0\) for all \(m\). Each target can use its own comparison times.
+
+\flag{Encoding.} Put \(b_n=2^{\lfloor n/2\rfloor}\). In coordinate \(n\) encode the first \(b_n\) bits of each of \(y_0,\ldots,y_{b_n-1}\). The costs satisfy \(b_n^2\le 2^n\). Choose \(f\in F\) hitting this target on an infinite set \(A\), for \(F\) as in Section 2. For each \(u\) choose a residue \(r(u)<h(u)\) modulo \(h(u)\) that contains infinitely many elements of \(A\). Choose \(g\in F\) hitting \(r\).
+
+\flag{Reading a batch.} Given just \(f,g\), use \(u=t+6\) and
+\[
+   n=h(u)j+g(u),\qquad
+   k=2^t\bigl(2(2^t j+m)+1\bigr),\quad j\ge1,\quad 0\le m<2^t .
+\]
+On \(I_k\) use the complement of row \(m\) of the square decoded from \(f(n)\), restricted to the coordinates of \(I_k\). Use a default square on decoding failure. These positions are disjoint, since \(t\) is determined by \(k\) and Euclidean division recovers \(j,m\).
+
+For the size check, \(2^t j+m\le 2^{t+1}j\). Hence
+\[
+   L(k)\le 2^{2t+4}j\le \lfloor n/2\rfloor .
+\]
+Here \(h(t+6)\ge 2^{2t+5}\). Thus \(m<k<N_k\le b_n\), as required.
+
+Each correct \(u\ge6\) gives infinitely many \(j\) such that all first \(2^t\) targets have a full interval of disagreement in their assigned positions. Unboundedly many correct \(u\)'s suffice. The family still uses only pairs from \(F\).\done
+
+\lab{A cofinality consequence}
+In particular \(\operatorname{cf}(\bb(0))>\aleph_0\). Otherwise split this family into countably many smaller pieces. Choose a target defeating each piece. The resulting list defeats the entire family, a contradiction.
+
+Also \(\operatorname{cf}(\dd_h)>\aleph_0\). For countably many families of size below \(\dd_h\), assign family \(i\) the coordinates \(2^i(2j+1)\). Their alphabets are bounded by \(h(2^{i+2}j)\) for \(j\ge1\). The doubling argument in Section 6 gives a common hitter on each assigned set. Their union hits every member.
+
+\partpage{4}{An integer estimate for short lists}
+
+For completeness we prove the two positive-threshold inequalities used in Section 2. The constants need only be finite.
+
+\flag{Lemma.} Fix \(t\in\w\). There is \(c\ge1\) such that for every \(a\ge1\) one can choose \(M=2^a\) indexed words of length \(n=ca\) with the following property. For each comparison word \(X\) of length \(n\), fewer than \(c+2\) indices agree with \(X\) on at most a fraction \(t/(2t+2)\) of the positions.
+
+\flag{Proof.} Assign weight \(t+1\) to an agreeing bit and \(t+3\) to a differing bit. The weight of a word is their product. For fixed \(X\) the mean over all words is \((t+2)^n\). Put
+\[
+  B=(t+1)^t(t+3)^{t+2},\qquad A=(t+2)^{2(t+1)} .
+\]
+Then \(B>A\). Indeed, for \(w=(t+2)^2\), Bernoulli's inequality gives
+\[
+  B=(w-1)^t(t+3)^2\ge w^t(1-t/w)(t+3)^2>w^{t+1}
+\]
+since \((w-t)(t+3)^2>w^2\). Choose \(K\ge1\) with \(B^K\ge8 A^K\) and take \(c=2(t+1)K\). Each word below or at the stated agreement threshold has weight at least \(B^{Ka}\). Thus for every \(X\) the fraction of such words is at most \(8^{-a}\le 1/(2M^2)\). This estimate applies to each fixed input separately. The next step gives simultaneous control for all \(2^n\) inputs.
+
+After selecting \(k\) words, let \(u_k(X)\) count the low-agreement indices for \(X\), and put \(\Phi_k=\sum_X M^{u_k(X)}\). Averaging over the next word gives a choice for which the sum of the old weights \(M^{u_k(X)}\) on affected inputs is at most \(\Phi_k/(2M^2)\). When an input is affected its weight is multiplied by \(M\). The total increment is consequently at most \((M-1)\Phi_k/(2M^2)\). Hence
+\[
+  \Phi_{k+1}\le (1+1/(2M))\Phi_k,\qquad
+  (2M-k-1)\Phi_{k+1}\le(2M-k)\Phi_k\quad (k<M).
+\]
+The second inequality telescopes to \(\Phi_M\le2\Phi_0=2\cdot 2^n<M^{c+2}\), so no input can have \(c+2\) low-agreement indices.\done
+
+The estimate allows the same word to be selected more than once. It bounds indices with multiplicity, as required for decoding.
+
+\partpage{5}{Recovering individual hits}
+
+Choose \(t\ge1\) with \(p<t/(2t+4)\). Use Section 4 with parameter \(t+1\), hence local threshold \((t+1)/(2t+4)\). Put \(s=4(t+1)\) and \(d=s(c+2)\). For \(f(m)<h(m)^d\), encode \(f\) as a binary sequence \(E(f)\). In group \(m\), repeat \(s\) times the word indexed by \(f(m)\), using \(a=d\,2^m\), so \(2^a=h(m)^d\). Decode a comparison sequence \(X\) by collecting the short lists from the \(s\) blocks of each group into one list \(D_X(m)\) of length \(d\), padding if necessary.
+
+\flag{The partial block.} If \(\lo(X,E(f))\le p\), infinitely many whole blocks must have agreement at most the local threshold. Otherwise take a fixed block boundary \(A\) beyond the exceptions. For large \(N\), let \(U\) be the start of its current block, of length \(w\). The preceding \(s\) blocks have length at least \(w/2\), so \(sw\le 2U\). With \(J_N\) the agreement count up to \(N\),
+\[
+ (2t+4)J_N\ge(t+1)(U-A)>(t+1)(N-w-A)>tN .
+\]
+The last step uses \((t+1)w\le N/2\) and \(N>2(t+1)A\). This contradicts the strict margin in the choice of \(t\). Each successful block contributes the true index to its group. There are just \(s\) blocks per group, so \(f(m)\in D_X(m)\) infinitely often.
+
+\flag{The two bounds.} If \(F\) witnesses \(\bb(p)\), the \(d\) coordinate functions of \(D_X\), for all \(X\in F\), hit every \(f<h\) by finite pigeonhole. This gives \(\bb_h\le\bb(p)\). Here any countable \(F\) would yield a countable hitting family, an impossibility.
+
+Let \(G\subseteq\prod h\) have infinite size less than \(\dd(p)\). Form all \(d\)-tuples from \(G\), coding their digits at each \(m\) as a single numeral below \(h(m)^d\). The family of resulting binary encodings still has size at most \(|G|\), so one \(X\) gives lower agreement at most \(p\) with all of them. For position \(j<d\) read digit \(j\) of candidate \(j\) in each \(D_X(m)\). If this function misses some \(g_j\in G\) eventually for every \(j\), the tuple \((g_j)_{j<d}\) is eventually absent from the lists, a contradiction. Thus \(\dd(p)\le\dd_h\).\done
+
+\partpage{6}{Verification and scope}
+
+The Lean 4 development in \code{YesMetaZFC/Model/SetTheory/Supertasks/} uses only finite counts and indexed families. In the namespace ending in \code{Supertasks.Gamma}, the following declarations provide entry points.
+
+\begin{tabular}{@{}ll@{}}
+\code{GammaScale} & interval sizes and positions\\
+\code{GammaEndpoint} & \code{rational_endpoint_l}, \code{decoder_l}\\
+\code{GammaResidues} & \code{HitsAll_l.pair_l}, \code{dual_endpoint_l}\\
+\code{GammaBatch} & \code{Hit_l.copies_l}, \code{HitsAll_l.copies_l}\\
+\code{GammaCountable} & \code{list_endpoint_l}\\
+\code{GammaCofinality} & \code{lists_sigma_l}, \code{hit_sigma_l}
+\end{tabular}
+
+For \(\dd\), the formal proof also gives an alternative in which \emph{each} row succeeds infinitely often for each target. Replacing the alphabet \(h(j)\) by \(h(2j)\) preserves common hitting below \(\dd_h\). Interleave every pair of targets. A common hitter's even and odd subsequences cannot both fail on some target, since the interleaved pair of failures would be missed. Iterate this argument \(t+3\) times in row \(t\), apply the size bound of Section 1 and splice the separate words. See \code{Hit_l.blocks_l} in \code{GammaHit}.
+
+For \(0\le a/b<1/2\), lower agreement at most \(a/b\) is expressed by
+\[
+    \forall k\ge1\quad \io n\qquad kb\,n A_n(x,y)\le (ka+1)n .
+\]
+The cardinal reading uses the ZFC identities \(\kappa^2=\kappa\cdot\aleph_0=\kappa\) for infinite cardinals. Monotonicity extends the rational conclusion to all real thresholds below \(1/2\). These last translations are mathematical arguments outside the formal statements.
+
+\lab{References}
+[MN] B. Monin and A. Nies. \emph{Muchnik degrees and cardinal characteristics}. Journal of Symbolic Logic \textbf{86} (2021), 471--498. See
+\href{https://arxiv.org/pdf/1712.00864\#page=15}{Theorem 4.5} and
+\href{https://arxiv.org/pdf/1712.00864\#page=27}{Question 6.1}.
+
+[N] A. Nies. \emph{Muchnik degrees and cardinal characteristics (short version)}. 2019 workshop slides, \href{https://www.birs.ca/cmo-workshops/2019/19w5064/files/Andre\%20Nies\%201.pdf\#page=9}{slide 9 of 11}.
+
+This draft makes no claim of bibliographic priority.
+\end{document}
