@@ -1,0 +1,190 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=183mm,paperheight=254mm,left=19mm,right=19mm,top=22mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{deep}{HTML}{152E44}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ruleline}{HTML}{BACFCD}
+\definecolor{muted}{HTML}{475D70}
+\hypersetup{pdftitle={Upper porosity and a single permutation},pdfsubject={Research note on hereditary families in Cantor space},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\ifdefined\withfolio\pagestyle{empty}\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 0.8pt minus 0.6pt}
+\renewcommand{\baselinestretch}{1.11}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\w}{\omega}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\II}{\mathcal I}
+\newcommand{\ps}{\mathcal P}
+\newcommand{\bit}{2^\omega}
+\newcommand{\fin}{\mathrm{Fin}}
+\newcommand{\cof}{\operatorname{cof}}
+\newcommand{\lo}{\underline{\rho}}
+\newcommand{\io}{\exists^\infty}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\dd}{\mathfrak d}
+\newcommand{\cut}{\mathbin{\upharpoonright}}
+\newcommand{\lab}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\flag}[1]{\textbf{\color{teal}#1}}
+\newcommand{\tit}[2]{\pdfbookmark[0]{#1}{start}{\sffamily\bfseries\color{deep}\fontsize{23}{26}\selectfont\raggedright #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{{\large\color{muted}#1\par}\vspace{4pt}\textcolor{ruleline}{\rule{\linewidth}{0.7pt}}\par}
+\newcommand{\partpage}[2]{\clearpage\pdfbookmark[0]{#2}{note#1}{\sffamily\bfseries\color{deep}\fontsize{17}{21}\selectfont\textcolor{teal}{#1}\enspace #2\par}\vspace{3pt}}
+\newcommand{\code}[1]{\textcolor{muted}{\texttt{\small\detokenize{#1}}}}
+\newcommand{\done}{\hfill\(\square\)}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\color{deep}
+\tit{Upper porosity and a single permutation}{Upper porosity and\\a single permutation}
+\lead{A characterization of hereditary families in Cantor space, with an application to Problem 4.5 of Klinga, Nowik and Wąsik.}
+
+Identify a set \(X\subseteq\w=\{0,1,\ldots\}\) with its characteristic function.
+Write \([s]\) for the cylinder of extensions of \(s\in 2^{<\w}\).
+A family is hereditary if it contains every subset of each of its members.
+A set is thick if it contains arbitrarily long intervals of consecutive integers.
+
+\lab{Theorem}
+For a hereditary family \(\HH\subseteq 2^\w\), the following are equivalent.
+\begin{enumerate}
+\setlength\itemsep{3pt}
+\item \(\HH\) is a countable union of upper porous sets.
+\item One permutation \(f\) of \(\w\) makes \(f^{-1}[X]\) nonthick for every \(X\in\HH\).
+\item There are finite sets \(D_{i,n}\subseteq[n,\infty)\), for \(i,n\in\w\), with
+\(\sup_n |D_{i,n}|<\infty\) for each \(i\), such that
+\[
+   \forall X\in\HH\ \exists i\ \forall^\infty n\quad D_{i,n}\not\subseteq X .
+\]
+\item \(\HH\) is a countable union of sets with one-bit upper holes.
+\end{enumerate}
+
+In (2) each \(X\) has its own bound on the lengths of runs. In (3) the bounds on set size can grow with the row index. The same equivalence in particular applies to every ideal, without any hypothesis of definability.
+
+\lab{The convention on holes}
+Following \href{https://arxiv.org/pdf/2512.07711\#page=10}{[KNW, Definition 4.3]}, \(C\) is upper porous if for every \(x\in C\) there is a \(k\ge1\) such that infinitely many \(n\) admit a word \(t\) of length \(n+k\) extending \(x\cut n\) with \([t]\cap C=\varnothing\). Shorter witnesses can be padded. One-bit holes mean \(k=1\). Covering suffices throughout, since intersecting the covering pieces with \(\HH\) preserves the holes.
+
+The proof of necessity will use heredity once, to keep a single infinite diagonal construction inside \(\HH\).
+
+\partpage{1}{The obstruction and its negation}
+
+\flag{Why (3) gives (4).}
+List each \(D_{i,n}\) in increasing order. Write \(P_{i,k}(X,n)\) if \(X\) contains its first \(k\) entries, using all entries when there are fewer. For \(i,k,b\in\w\) consider
+\[
+ C_{i,k,b}=\{X:\ \io n\ P_{i,k}(X,n),\
+                      \forall n\ge b\ \neg P_{i,k+1}(X,n)\}.
+\]
+They cover \(\HH\). Indeed, use the row in (3) and choose the largest \(k\) for which \(P_{i,k}\) holds infinitely often. The row bound makes this maximum finite.
+
+For \(X\in C_{i,k,b}\) take any successful \(n\ge b\). There is a next entry \(j\) of \(D_{i,n}\), and \(j\ge n\). The word \(X\cut j\) followed by a \(1\) forces all first \(k+1\) entries into the set. The resulting cylinder misses \(C_{i,k,b}\). Such \(j\)'s are unbounded, proving (4). The implication (4) to (1) is immediate.
+
+\lab{Preparing all responses before the construction}
+Suppose (3) fails. Fix any sequence \((C_i)\) of upper porous sets. Failure of (3) says that for every table satisfying its size and location conditions some \(A\in\HH\) contains infinitely many whole entries in every row.
+
+For a finite set \(s\subseteq\w\), think of \(s\) as an infinite binary sequence continued by zeros. Call \((s,i,r)\) eligible for escape if for every \(a\) some finite \(D\subseteq[a,\infty)\) satisfies
+\[
+               |D|\le r,\qquad s\cup D\notin\overline{C_i}.
+\]
+For each eligible triple choose one such \(D\) for each \(a=n\), making a row. Use empty sets for any remaining rows. There are only countably many triples, so fix a single \(A\in\HH\) as above for this table.
+
+\flag{Consequence.} Each eligible triple now admits an escape \(D\subseteq A\) beyond any requested cutoff. If a triple is ineligible, then beyond some cutoff \emph{every} addition of at most \(r\) points keeps \(s\) in \(\overline{C_i}\). These two alternatives will be used at the same step.
+
+\flag{Why the location condition matters.} No bound on the diameter of \(D\) is imposed. For instance, the pair \(\{n,2^n\}\) can be tested by a row of size two. Replacing a pair by its entire convex hull would lose the fixed size bound that lets us use a single table.
+
+\partpage{2}{Protecting every intermediate prefix}
+
+We prove (1) implies (3) by finishing the contrapositive. At stage \(k\) we have a finite set \(s_k\subseteq A\) below a boundary \(b_k\), starting with \(\varnothing\) and \(0\). An index \(i\) is live if \([s_k\cut b_k]\) meets \(C_i\).
+
+\flag{Select an index.} Among live \(j\le k\) admitting an eligible triple \((s_k,j,r)\), select the least \(j=j_k\) and fix a corresponding \(r\). If none exists, set \(j_k=k+1\) and \(r=0\). Every live \(i<j_k\) has an ineligible triple \((s_k,i,r+k)\). Choose a single \(a_k>b_k\) beyond the finitely many cutoffs for these triples. Thus
+\[
+ s_k\cup G\in\overline{C_i}
+ \quad(i<j_k\text{ live},\ G\subseteq[a_k,\infty),\ |G|\le r+k).
+\]
+
+\flag{Make the extension.} In the genuine case choose an escape \(D\subseteq A\) for the selected triple beyond \(a_k\), with \(|D|\le r\). Otherwise let \(D=\varnothing\). Put \(s_{k+1}=s_k\cup D\) and choose \(b_{k+1}\ge a_k\) above its support. In the genuine case take it large enough that \([s_{k+1}\cut b_{k+1}]\) misses \(C_{j_k}\). The corresponding cylinder is now disjoint from \(C_{j_k}\) at all later stages.
+
+\flag{Check all positions.} For every live \(i<j_k\), every \(n\ge a_k\) and every extension of \(s_{k+1}\cut n\) by \(k\) bits, the zero continuation has the form \(s_k\cup G\) above. At most \(r\) new ones were copied before \(n\), and the final word adds at most \(k\). Thus its cylinder meets \(C_i\). This covers positions inside the added set, between its points and after the last point.
+
+Let \(X=\bigcup_k s_k\). It belongs to \(\HH\) by heredity. If \(X\in C_i\), index \(i\) stays live. Eventually \(j_k>i\), since each genuine selection removes a distinct index and dummy indices tend to infinity. For \(a_k\le n<a_{k+1}\), the prefix \(X\cut n\) equals \(s_{k+1}\cut n\). The preceding check rules out holes of length \(k\) there. Every fixed length is therefore ruled out eventually. This contradicts upper porosity at \(X\), completing the contrapositive.\done
+
+\vspace{8pt}
+\begin{center}\setlength{\unitlength}{1pt}
+\begin{picture}(382,63)
+\put(2,25){\color{muted}\line(1,0){376}}
+\put(37,19){\line(0,1){12}}\put(94,16){\color{teal}\line(0,1){18}}
+\put(240,19){\line(0,1){12}}\put(343,16){\color{teal}\line(0,1){18}}
+{\color{teal}\linethickness{1.2pt}\put(94,37){\line(1,0){249}}}
+\put(122,25){\circle*{4}}\put(156,25){\circle*{4}}\put(209,25){\circle*{4}}
+\put(37,4){\makebox(0,9){\(b_k\)}}\put(94,4){\makebox(0,9){\(a_k\)}}
+\put(240,4){\makebox(0,9){\(b_{k+1}\)}}\put(343,4){\makebox(0,9){\(a_{k+1}\)}}
+\put(218,44){\makebox(0,12){\small\color{teal}All starting positions checked at stage \(k\)}}
+\end{picture}\end{center}
+{\small\color{muted}Dots show possible new ones in \(D\). Checking the entire highlighted range includes the wait for the next extension.}
+
+\partpage{3}{One arrangement for all members}
+
+\flag{From (3) to (2).} Thin every row so that all chosen sets are pairwise disjoint across the entire table, leaving infinitely many unused integers. To do this, enumerate the pairs \((i,m)\) and take a fresh entry \(D_{i,n(i,m)}\) with \(n(i,m)\ge m\) beyond all previous choices, skipping a fresh integer at each step. Call these sets \(B_{i,m}\). Eventual failure of containment in a row survives the thinning.
+
+Take positive integer bounds \(w_i\ge\sup_m |B_{i,m}|\). Reserve for row \(i\) the positions
+\[
+                   2^{i+1}(2j+1),\qquad j\in\w .
+\]
+The rows have disjoint reservations and all odd positions are free. Place the members of \(B_{i,m}\) in the reserved positions with
+\[
+                 w_i(m+1)\le j<w_i(m+2).
+\]
+Complete the partial assignment from positions to integers by matching the two infinite remainders in increasing order. This gives a bijection \(f\).
+
+For a fixed \(X\in\HH\), choose its failing row \(i\). Every sufficiently late group of \(w_i\) consecutive reserved positions contains a missing point, when grouped as above. In fact, the positions of group \(m\) lie between \(L_i(m+1)\) and \(L_i(m+2)-1\), where \(L_i=2^{i+2}w_i\). Thus every late interval of length \(2L_i\) contains a whole group. Consequently the missing points have bounded gaps, including a finite initial allowance. This proves (2).
+
+\lab{The reverse implication even allows finite fibers}
+Suppose \(f:\w\to\w\) has finite fibers and every \(f^{-1}[X]\) is nonthick. For each \(n\) choose \(u_n\) so large that \(f(t)\ge n\) for all \(t\ge u_n\). Set
+\[
+             D_{i,n}=f\bigl[[u_n,u_n+i)\bigr].
+\]
+This has size at most \(i\) and lies beyond the required lower bound. For each \(X\in\HH\), take a length \(i\) of which there is no full run in \(f^{-1}[X]\). No entry of this row is contained in \(X\). This gives (3), and completes the theorem.\done
+
+In particular the property passes down Katětov--Blass reductions by composing the finite-to-one maps. A permutation of coordinates in either direction preserves the property on hereditary families.
+
+\partpage{4}{What a common hole length changes}
+
+For \(k\ge1\), let \(SP_k\) consist of countable unions of sets having a hole of length \(k\) after every finite word. Let \(SP\) denote countable unions of porous sets as in [KNW, Definition 1.8]. Each piece then has its own hole length and its own minimum starting level.
+
+\flag{Proposition.} For hereditary \(\HH\), membership in \(SP_k\) is equivalent to every \(X\in\HH\) having just finitely many runs of length \(k\), counted by starting positions. Membership in \(SP\) is equivalent to every member being nonthick. The latter recovers [KNW, Theorems 3.3 and 3.6] for ideals.
+
+\flag{Proof.} If \(X\in\HH\) has infinitely many runs of length \(k\), diagonalize against the proposed \(SP_k\) cover. Start with an empty word. To avoid a piece, continue with zeros to a fresh run and use a hole of length \(k\) there. The resulting infinite support is contained in \(X\), a contradiction. For \(SP\), a thick \(X\) supplies a fresh run of the requested length beyond any prescribed threshold.
+
+Conversely, group the sets eventually lacking \(k\)-runs by a cutoff and the exact prefix up to it. Before the cutoff one bit can contradict that prefix. From the cutoff onward \(k\) ones force a forbidden run. This gives the \(SP_k\) cover. For \(SP\), group nonthick sets by a length they lack everywhere.\done
+
+The main theorem now says that a hereditary family is a countable union of upper porous sets precisely when a single permutation takes it into \(SP\).
+
+\lab{When can the length be fixed after a permutation?}
+An ideal is tall if every infinite set has an infinite subset in the ideal. In a tall ideal any fixed \(k\) can be realized by infinitely many runs in a single member, in any order. Start with infinitely many disjoint \(k\)-blocks. Use tallness on their first entries, retain infinitely many successful blocks, and repeat for the next entries. A finite union finishes the job. In a nontall ideal choose infinitely many points meeting every member finitely, and place an infinite subsequence on the even positions, leaving infinitely many points free. Every member then eventually lacks two consecutive positions. Thus \(SP_2\) after a permutation is equivalent to nontallness.
+
+\partpage{5}{Applications and verification}
+
+\flag{Corollary.} A \(P\)-ideal is a countable union of upper porous sets exactly when it is nontall.
+
+A \(P\)-ideal admits, for each sequence of members, another member containing each of them modulo a finite set. In the tall case take any table as in (3). In each row pass to a disjoint subsequence and use the finite argument on the previous page to include infinitely many whole entries in one member \(A_i\). Short entries can be padded, and an infinite supply of empty entries needs no work. Apply the \(P\)-property to \((A_i)\). Since entries move to infinity, the finitely many exceptions in each row do not affect eventual containment of the selected entries. This contradicts (3). The nontall case follows from the previous page.\done
+
+\flag{Uniform bounds.} For ideals, the negation of (3) restricted to tables with a common finite bound on all row sizes is equivalent to the usual \(\omega\)-hitting property. One member must meet each of countably many given infinite sets infinitely often. Singleton rows give necessity. For sufficiency use the finite argument simultaneously on all rows, applying \(\omega\)-hitting at each coordinate. With unbounded row sizes the finite union step no longer suffices.
+
+\lab{Formal scope}
+The proofs use ordinary natural numbers and the binary cylinder topology. The associated Lean 4 development is under \code{YesMetaZFC/Model/SetTheory/Supertasks/}, in the namespace ending in \code{Supertasks.Porosity}.
+
+\begin{tabular}{@{}ll@{}}
+\code{PorousFusion} & \code{criterion_l}, \code{one_bit_l}\\
+\code{PorousReorder} & \code{permutation_l}, \code{pullback_l}\\
+\code{PorousLower} & \code{strong_l}, \code{reorder_lower_l}\\
+\code{PorousTall} & \code{common_length_l}, \code{non_tall_two_l}\\
+\code{PorousIdeals} & \code{uniform_iff_l}, \code{p_ideal_l}
+\end{tabular}
+
+\lab{Reference}
+[KNW] P. Klinga, A. Nowik and A. Wąsik. \emph{\(\sigma\)-Porosity of Certain Ideals}.\par
+\href{https://arxiv.org/abs/2512.07711}{arXiv:2512.07711v1} (2025). See Definitions 1.8, 1.9 and 4.3, and \href{https://arxiv.org/pdf/2512.07711\#page=10}{Problem 4.5}.
+
+This draft makes no claim of bibliographic priority.
+\end{document}
