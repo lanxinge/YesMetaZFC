@@ -11,6 +11,8 @@
 
 ## 核心定理速查
 
+[从有限见证到全局读数](../../../../markdown/Clamps/FiniteToGlobal.zh.md) 说明 [WindowSchedule](WindowSchedule.lean) 的单条消息判据、[WindowPool](WindowPool.lean) 的内部收集障碍和 [WindowType](WindowType.lean) 的同型有限表。[可读范围分类](../../../../markdown/Clamps/Spectra.zh.md) 说明 [ReadSpectrum](ReadSpectrum.lean) 的同模型同型实现与 [PairIdeal](PairIdeal.lean) 的可数模型双列分类。
+
 | 结论 | 源码入口与核心声明 | 数学前提与范围说明 |
 | --- | --- | --- |
 | **脱殊复宇宙最小性与 $\mathrm{CH}$ 双侧分裂** | [Generic.lean](Generic.lean)：`Gm_reach_d`、`gm_least_l`、`gm_ch_split_l`、`gm_countable_ground_l`、`gm_uncountable_ground_l` | 定义地模型生成的脱殊复宇宙及复宇宙真值 `Gm_truth_d`；证明任意可数 $\mathrm{ZFC}$ 地模型一步分裂出满足 $\mathrm{CH}$ 与 $\neg\mathrm{CH}$ 的两个成员世界，并分别给出可数地模型与不可数小图地模型实例。 |
@@ -47,6 +49,8 @@ Gitman–Hamkins 构造的技术核心是将“外部可数可计算饱和性”
 | [TruthTable.lean](TruthTable.lean)、[TruthCorrect.lean](TruthCorrect.lean) | 在观察者内部沿标准自然数解码列构造外部 AST 公式的一阶满足谓词 `True_d`，证明有限赋值推入与全公式外部真值精确对应 `truth_read_l`。 |
 | [ObserverSaturation.lean](ObserverSaturation.lean) | 将原始递归函数图嵌入任意 $\mathrm{ZFC}$ 观察者（`primitive_graph_l`）；对递归型的有限前缀可满足性做非标准溢出，证明**非标准 $\mathrm{ZFC}$ 观察者内部的每个集合结构都在外部可计算饱和**（`observer_saturated_l`，Gitman–Hamkins 引理 4）。 |
 | [TypeSyntax.lean](TypeSyntax.lean)、[StandardSystem.lean](StandardSystem.lean)、[CodedStandardSystem.lean](CodedStandardSystem.lean)、[BackAndForth.lean](BackAndForth.lean) | 标准数码集合迹定义的标准系统 `Mv_ssy_d`；证明饱和模型的完备带参型属于其标准系统（`gh_type_ssy_l`），非标准观察者内的任意 $\mathrm{KP}$ 集合结构与观察者共享同一标准系统（`gh_coded_ssy_l`）；建立带有限初等匹配锚点的往返同构定理 **`gh_pointed_iso_l` / `gh_iso_l`**（Gitman–Hamkins 引理 6）。 |
+
+**用标准截面读取定义。** [FiniteTests](FiniteTests.lean) 以一张内部有限表命中固定参数下的全部非空可定义子集。[TestBinding](TestBinding.lean) 和 [IndexedTests](IndexedTests.lean) 用原公式编码构造内部索引，标准编号中的单元素行恰好列出全部可定义的候选。[ExtensionTrace](ExtensionTrace.lean) 从内部有限子集回拉得到标准系统保持判准。对旧预测器的应用见[无穷深处的新东西从哪里开始](../../../../markdown/LAVER_NOVELTY.md)。
 
 ### 3. 小图背景呈现与 Gitman–Hamkins 八条公理的逐项闭包
 
