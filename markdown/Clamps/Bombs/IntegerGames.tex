@@ -1,0 +1,159 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=180mm,paperheight=247mm,left=18mm,right=18mm,top=24mm,bottom=20mm,headheight=23pt,headsep=15pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{152B41}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{mist}{HTML}{DEEAE8}
+\definecolor{faint}{HTML}{546579}
+\hypersetup{pdftitle={Integer games for Hausdorff gaps},pdfsubject={A proof proposal for Question 3.6 of Y. Khomskii},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\newcommand{\AD}{\mathsf{AD}}
+\newcommand{\Det}{\operatorname{Det}}
+\newcommand{\od}{[\omega]^\omega}
+\newcommand{\seq}{[\omega]^{<\omega}}
+\newcommand{\bs}{\boldsymbol{\Sigma}}
+\newcommand{\bp}{\boldsymbol{\Pi}}
+\newcommand{\bd}{\boldsymbol{\Delta}}
+\newcommand{\low}{\subseteq^*}
+\newcommand{\tagline}[1]{\par\medskip{\sffamily\bfseries\color{teal}#1}\par\nobreak\smallskip}
+\newcommand{\sect}[2]{\pdfbookmark[0]{#2}{p#1}\noindent{\sffamily\bfseries\color{ink}\fontsize{17.5}{22}\selectfont #1\enspace #2\par}\vspace{2pt}}
+\newcommand{\iref}[2]{\hyperlink{ref#1}{\textcolor{teal}{[#1#2]}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.6pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}DESCRIPTIVE SET THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}Integer games for Hausdorff gaps}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint}Proof proposal\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\rule{10mm}{1.1pt}\color{mist}\rule{\dimexpr\headwidth-10mm\relax}{.55pt}\hss}}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.35}{15.55}\selectfont
+\pdfbookmark[0]{Integer games for Hausdorff gaps}{start}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Integer games for Hausdorff gaps\par}
+{\sffamily\large\color{teal}On Question 3.6 of Yurii Khomskii\par}
+\medskip
+
+Two players successively make offers and accept or pass. A run with only finitely many acceptances tests the offers made after the last acceptance. A run with infinitely many acceptances tests the accepted numbers. These two outcomes let us replace a move specifying an entire infinite set by a sequence of integer moves.
+
+\tagline{Statements}
+For $A,B\subseteq\od$ write $A\perp B$ if each $a\in A$ meets each $b\in B$ in a finite set. Write $B^\perp=\{c\subseteq\omega:\forall b\in B\ (|c\cap b|<\omega)\}$. A separator is a set $c\in B^\perp$ with $a\low c$ for all $a\in A$. Throughout, $\low$ means inclusion modulo finite sets. A family is $\sigma$-directed if every countable subfamily has an upper bound in it under $\low$.
+
+\textbf{Theorem A (ZF).} Assume $\AD$ for games on integers. Every orthogonal pair has either a countable separating family or an $(A,B)$-tree, in the sense of \iref{1}{, Def.\ 2.1}. In particular, if both families are $\sigma$-directed, there is a separator.
+
+\textbf{Theorem B (ZFC).} Let $\Gamma$ be any of $\bs^1_n,\bp^1_n,\bd^1_n$ for $n\ge1$, with real parameters. Assume $\Det(\Gamma)$ for integer games. If $A\in\Gamma$ is $\sigma$-directed, then $A^\perp$ has a countable cofinal family under $\low$. Thus $A$ is separated from every $\sigma$-directed $B\perp A$, with no definability assumption on $B$.
+
+These statements address the conclusions of \iref{1}{, Cor.\ 3.4--3.5} with their determinacy hypotheses replaced as above. Theorem A is elementary given $\AD$. For the non-selfdual levels in Theorem B we invoke the determinacy transfer results on page 5.
+
+\tagline{Scope}
+Here a Hausdorff gap means a nonseparated orthogonal pair with both sides $\sigma$-directed, as in \iref{1}{, Def.\ 1.2}. The existence of well-ordered gaps in ZFC is compatible with Theorem B, which puts a definability condition on one side. The arguments below are offered for verification without a priority claim.
+
+\clearpage
+\sect{1}{Offers and acceptances}
+A countable separating family is a sequence $(c_k)_{k<\omega}$ in $B^\perp$ with every $a\in A$ almost contained in some $c_k$. An $(A,B)$-tree is a nonempty tree of strictly increasing finite sequences of integers such that every set of immediate successor labels has infinite intersection with some $b\in B$, and the range of every branch is almost contained in some $a\in A$.
+
+\tagline{The game}
+At stage $n$, I offers an integer $m_n$ larger than all previous offers. II accepts it or passes. Write $X$ for the set of all offers and $Y$ for the set of accepted numbers. Player I wins exactly when
+\[
+ \begin{array}{ll}
+  Y\ \text{is finite} &\text{and } X\notin B^\perp,\quad\text{or}\\[2pt]
+  Y\ \text{is infinite} &\text{and }(\exists a\in A)\ Y\low a .
+ \end{array}
+\]
+Increasing offers can be coded by nonnegative increments, and the answer by the parity of an integer. This is an ordinary length $\omega$ game. A finite initial segment of offers makes no difference to $X\notin B^\perp$.
+
+\tagline{A winning strategy for I gives a tree}
+Fix such a strategy. Start with the empty history. At any history we have retained, simulate the strategy against perpetual passes from that point on. The resulting set of new offers meets some $b\in B$ infinitely often, since otherwise this continuation loses for I. Use \emph{all} the new offers as immediate successor labels.
+
+For a child labelled $m$, retain the finite history in which II first passes up to the offer $m$ on that simulation, then accepts $m$. The stage of $m$ is unique. Repeat at each node. This attaches a definite finite history to each node, without choosing any witnesses $b$.
+
+A branch gives nested histories of unbounded lengths. In their union II accepts precisely the branch labels. The second winning clause applies, as required. In the reverse direction, a given tree lets I offer each successor set in increasing order until an acceptance, then move to that child. Thus this outcome is exact.
+
+\clearpage
+\sect{2}{Extracting countably many separators}
+Fix a winning strategy $\tau$ for II. Consider the empty history and all finite histories $s$ consistent with $\tau$ that end in an acceptance. These histories form a countable set, since all moves are integers. Define
+\[
+ \begin{aligned}
+ R_s&=\{m:\text{some finite continuation from }s\text{ against }\tau\\
+    &\hspace{51pt}\text{has its first new acceptance at }m\},\\
+ C_s&=\omega\setminus R_s .
+ \end{aligned}
+\]
+\textbf{Each $C_s$ belongs to $B^\perp$.}
+Otherwise choose $b\in B$ meeting $C_s$ infinitely. From $s$, I offers the points of $b\cap C_s$ above the last offer in increasing order. A first new acceptance would put one of those points in $R_s$. Thus II passes forever. The first winning clause gives I the win, a contradiction.
+
+\textbf{Every $a\in A$ is almost contained in some $C_s$.}
+If this fails for $a$, then $a\cap R_s$ is infinite for every such $s$. Starting at the empty history, repeatedly take the least coded finite continuation whose first new acceptance belongs to $a$, stopping it at that acceptance. The result is a play against $\tau$ with infinitely many acceptances, all in $a$. This contradicts the second winning clause.
+
+Conversely, given separators $(c_k)$, II can accept precisely those offers outside $\bigcup_{k\le j}c_k$, where $j$ is the number of earlier acceptances. If II eventually passes forever, the remaining offers form a subset of a finite union in $B^\perp$. If II keeps accepting, the accepted set eventually avoids each $c_k$. Both cases give II the win.
+
+\tagline{Conclusion of Theorem A}
+Assume both sides are $\sigma$-directed. In a tree, choose a witnessing $b_s\in B$ for each node, then take one $b\in B$ almost containing them all. Successively taking the least successor in $b$ yields a branch contradicting orthogonality. The countable choice for reals used here follows from $\AD$. Indeed, let the first player name an index and the second write a real in its nonempty section, ignoring later first-player moves. Determinacy gives the second player a winning strategy and hence a choice sequence.
+
+Finally, if no $c_k$ alone separates $A$ from $B$, choose $a_k\in A$ with $a_k\not\low c_k$. An upper bound in $A$ contradicts countable separation. This proves Theorem A. \hfill$\square$
+
+\clearpage
+\sect{3}{A game with only one family as parameter}
+To obtain the one-sided pointclass bound, the rule for perpetual passes must not involve an arbitrary parameter $B$. Fix a $\sigma$-directed $A\subseteq\od$.
+
+At each stage I offers a strictly larger integer and one bit. II passes, or accepts and writes one bit. I starts a fresh bit string immediately after each acceptance. II keeps a single bit string, appending a bit only at acceptances. Code offers by increments and bits, and responses by three symbols. For a bit string of infinite length, identify its ones with a subset of $\omega$.
+
+\textbf{If there are finitely many acceptances,} let $p$ be I's last infinite string, starting after the last acceptance, or at the beginning if there was none. I wins exactly when $p\in A$ and \emph{all} the offers in that final block belong to $p$.
+
+\textbf{If there are infinitely many acceptances,} let $q$ be II's infinite string. II wins exactly when $q\in A$ and every accepted offer belongs to $q$.
+
+\tagline{I cannot have a winning strategy}
+Suppose $\sigma$ wins for I. At each compatible finite history $s$ ending with an acceptance, and at the empty history, simulate perpetual passes. This determines a real $p_s\in A$ containing every offer on that continuation. Choose $a_*\in A$ almost containing all the $p_s$. Only countably many histories are involved.
+
+Against $\sigma$, II accepts exactly the offers in $a_*$ and at the $k$th acceptance writes the $k$th bit of $a_*$. If acceptances ceased, all subsequent offers would lie in one $p_s$ and avoid $a_*$, which is impossible. With infinitely many acceptances II writes exactly $a_*$ and wins. The upper bound was taken over every compatible finite history, including all possible earlier bits of II. There is no circular choice of $a_*$.
+
+\tagline{A winning strategy for II generates the orthogonal}
+Use $R_s,C_s$ from page 3, now including both players' bits in the histories. If $C_s$ meets some $a\in A$ infinitely, I can start a fresh block coding $a$ and offer the remaining points of $a\cap C_s$. No acceptance is possible, so I wins. Hence $C_s\in A^\perp$. If $Y\in A^\perp$ escapes all the $C_s$ modulo finite, recursively force infinitely many acceptances, all in $Y$, just as on page 3. No $q\in A$ can contain them. Thus the $C_s$ are cofinal in $A^\perp$.
+
+\clearpage
+\sect{4}{The projective level of the game}
+Work in ZFC for Theorem B. Let $F$ be the Borel set of runs with finitely many acceptances. The two bit strings on their respective domains are Borel functions of the run. On $F$, the start of the final block is Borel. Use fixed defaults off each domain. The two tests of containment are also Borel. Thus I's payoff is
+\[
+                (F\cap P)\ \cup\ (F^{\complement}\setminus Q),
+\]
+where $P,Q$ belong to the pointclass of $A$. No predicate for $A^\perp$ is needed. For $\bd^1_n$ the payoff stays in that class. For either non-selfdual class, I's payoff or its complement is a difference of two $\bp^1_n$ sets. In the $\bp^1_n$ case, for instance, take
+\[
+          ((F\cap P)\cup F^{\complement})
+                       \setminus(F^{\complement}\cap Q).
+\]
+
+\tagline{Why the Borel switch costs no additional level of determinacy}
+Write $\partial R$ for the parameters at which I has a winning strategy in the integer game with payoff given by the corresponding section of $R$. Use the following determinacy transfer results, with real parameters.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{2pt}
+\item For $n=1$, $\Det(\bp^1_1)$ implies determinacy of finite differences over $\bp^1_1$ by Martin--Harrington transfer \iref{3}{, introduction}.
+\item For $n\ge2$, $\Det(\bp^1_n)$ implies
+$\Det(\partial^{n-1}({<}\omega^2\text{-}\bp^1_1))$
+by M\"uller, Schindler and Woodin \iref{4}{, Cor.\ 4.1}.
+\end{itemize}
+
+For clarity, the Borel switch belongs to $\partial^{n-1}(2\text{-}\bp^1_1)$, with either orientation. On each of its two pieces, write the relevant predicate in projective normal form with $n-1$ initial real quantifiers and an analytic or coanalytic matrix. Simulate each initial quantifier by an integer game. For an existential quantifier only I's moves form the quantified real. For a universal quantifier only II's moves do. Which player supplies it is decided by the Borel piece of the original parameter. The unused moves have no effect. These equivalences follow immediately from the meaning of a winning strategy.
+
+At the bottom, a Borel switch between analytic and coanalytic matrices is a difference of two coanalytic sets by the displayed identity. This proves the stated membership, without interchanging a game quantifier with complementation.
+
+\clearpage
+\sect{5}{Consequences and references}
+Determinacy is invariant under passing to the dual pointclass, by adding a dummy first move and exchanging roles. Thus the hypotheses of Theorem B give determinacy of the game on page 4. We have proved that $A^\perp$ is countably generated modulo finite sets.
+
+Now let $B\subseteq A^\perp$ be $\sigma$-directed. If no $C_s$ almost contains every member of $B$, choose $b_s\in B$ escaping $C_s$ for each $s$. An upper bound $b_*\in B$ escapes all of them, contrary to cofinality. For a successful $C_s$, the complement $\omega\setminus C_s$ separates $A$ from $B$. This proves Theorem B. \hfill$\square$
+
+\tagline{What the two arguments use}
+The unrestricted dichotomy on pages 2--3 tests both sides. It is valid in ZF with ordinary $\AD$, with no assumption of real determinacy. The restricted argument uses only $A$ in its payoff. It obtains countable generation of $A^\perp$ under $\sigma$-directedness of $A$. It makes no pointclass assertion about the original two-family game with an arbitrary second parameter.
+
+\tagline{References}
+\begingroup\fontsize{10.25}{13.7}\selectfont
+\hypertarget{ref1}{}[1] Y. Khomskii, \href{https://doi.org/10.1007/s00153-013-0355-6}{Projective Hausdorff gaps}, \emph{Arch. Math. Logic} 53 (2014), 57--64. See \href{https://www.math.uni-hamburg.de/en/personen/khomskii/papers/Projective_Hausdorff_Gaps_Revised.pdf\#page=8}{Corollaries 3.4 and 3.5 and Question 3.6} in the author's manuscript. The real-move game and the tree/separation formulations are the starting point.
+
+\hypertarget{ref2}{}[2] S. Todor\v{c}evi\'c, \href{https://matwbn.icm.edu.pl/ksiazki/fm/fm150/fm15016.pdf}{Analytic gaps}, \emph{Fund. Math.} 150 (1996), 55--66. See Theorems 1, 3 and 7 for earlier separation and generation results.
+
+\hypertarget{ref3}{}[3] J. P. Aguilera, \href{https://doi.org/10.1007/s11856-025-2886-z}{Determinacy from sharps}, \emph{Israel J. Math.}, introduction. We use the classical finite-difference consequence recalled there.
+
+\hypertarget{ref4}{}[4] S. M\"uller, R. Schindler and W. H. Woodin, \href{https://arxiv.org/pdf/1902.05890\#page=118}{Mice with finitely many Woodin cardinals from optimal determinacy hypotheses}, Corollary 4.1, arXiv:1902.05890. Only the forward direction of the boldface transfer is needed.
+\endgroup
+\end{document}
