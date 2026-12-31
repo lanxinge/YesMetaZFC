@@ -6,6 +6,8 @@
 
 ## 模块
 
+[从有限见证到全局读数](../../../../../markdown/Clamps/FiniteToGlobal.zh.md) 给出新实数、共存条件和改变自然数序后的完整读数表之间的联系。
+
 按主题列出现有模块。原平铺文件名用于查阅合并前的记录。
 
 | 当前文件 | 原平铺文件 | 内容 |
@@ -28,3 +30,5 @@
 | [NoChoice.lean](NoChoice.lean) | — | Cohen 扩张中选择公理的反模型 |
 | [RowNames.lean](RowNames.lean) | — | Cohen 行名及其对称性 |
 | [RowSwap.lean](RowSwap.lean) | — | Cohen 行交换 |
+| [SparseGeneric](SparseGeneric.lean)、[SparseFlip](SparseFlip.lean)、[SparseReal](SparseReal.lean) | — | 外部稀疏翻转、泛型保持和实际商扩张中的读数 |
+| [SparseWorlds](SparseWorlds.lean)、[SparseTheory](SparseTheory.lean)、[SparseTable](SparseTable.lean) | — | 保持自然数序的共存判据、完整一阶型和一次超幂中的统一实现 |
