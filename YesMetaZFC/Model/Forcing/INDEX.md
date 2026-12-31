@@ -23,7 +23,7 @@
 | [Closed](Closed/README.md) | 内部可数递降链与可数闭偏序；$\mathrm{ZF} + \mathrm{DC}$ 下可数闭推出可数分配性，以及 $\mathrm{ZFC}$ 下可数闭预序的 Properness 证明 |
 | [Distributive](Distributive/README.md) | $\mathrm{ZF}$ 下可数分配性扩张不新增实数、不新增旧集合上的 $\omega$-序列与可数子集，反射可数性并保持 $\omega_1$ |
 | [Iteration](Iteration/README.md) | 坐标部分函数条件表示、模型内部超限递归、有限/可数支撑极限，以及有限支撑 CCC 保持、可数支撑 Properness 保持（含极限主前缀融合）与可数闭保持 |
-| [Applications](Applications/README.md) | 参数化 Cohen 添加 $\mathrm{Add}(\omega,\kappa)$、弱齐性力迫与 $\mathrm{OD}/\mathrm{HOD}$ 比较、可数部分函数坍缩、$\mathrm{ZFC}+\mathrm{CH}$ 与 $\mathrm{ZFC}+\neg\mathrm{CH}$ 模型及 $\mathrm{CH}$ 在 ZFC 中的双侧不可证性 |
+| [Applications](Applications/README.md) | 参数化 Cohen 添加 $\mathrm{Add}(\omega,\kappa)$、[理想 Laver 力迫的新鲜函数谱与可数近似](Applications/Laver/Internal/README.md)、弱齐性力迫与 $\mathrm{OD}/\mathrm{HOD}$ 比较、可数部分函数坍缩、$\mathrm{ZFC}+\mathrm{CH}$ 与 $\mathrm{ZFC}+\neg\mathrm{CH}$ 模型及 $\mathrm{CH}$ 在 ZFC 中的双侧不可证性 |
 
 ### 内部力迫核心子目录（`YesMetaZFC.Model.Forcing.Internal`）
 

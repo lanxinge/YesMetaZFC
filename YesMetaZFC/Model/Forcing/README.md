@@ -70,6 +70,7 @@
 | [CCC/Bounds](CCC/Bounds.lean) | 有限部分函数偏序的内部可数链条件（CCC）、可定义碰撞控制、可能原像基数上界反射与所有旧无限基数保持。 |
 | [Cohen/Add](Applications/Cohen/Add.lean) & [Continuum/NotCH](Applications/Continuum/NotCH.lean) | 参数化 Cohen 力迫 $\mathrm{Add}(\omega,\kappa)$ 添加 $\kappa$ 个互异新实数并保持无限基数；默认取 $\kappa = \omega_2$ 构造 $\mathrm{ZFC} + \neg\mathrm{CH}$ 模型 `not_ch_model_l`。 |
 | [Continuum/Independence](Applications/Continuum/Independence.lean) | 将 $\mathrm{ZFC} + \mathrm{CH}$ 与 $\mathrm{ZFC} + \neg\mathrm{CH}$ 两侧模型接入一阶推导核 `Derives`，证明 **`ch_independent_l`**（CH 双侧不可证）与 **`ch_consistency_l`**。 |
+| [Laver/Internal](Applications/Laver/Internal/README.md) | 任意 ZFC 地模型中，理想 Laver 力迫满足可数近似，新鲜函数谱恰为 $\{\omega\}$。`Internal.Laver.general_l` 给出偏序和泛型商结论，`fresh_d` 与 `question_7_18_d` 给出[一般定理和密度零特例的原 ZFC 推导](../../../markdown/FRESH_FUNCTIONS.md)。 |
 
 ---
 
