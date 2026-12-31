@@ -1,0 +1,398 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\bs}{\mathrel{\sim_{\rm s}}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\D}{\Delta}
+\newcommand{\Prob}{\mathcal P}
+\newcommand{\Sp}{\mathfrak S_\infty}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\law}{\operatorname{law}}
+\newcommand{\sat}{\operatorname{Sat}}
+\newcommand{\FT}{\mathsf F}
+\newcommand{\WG}{\mathsf W}
+\newcommand{\carry}{\mathrel{\triangleleft}}
+\newcommand{\mass}[1]{\|#1\|}
+\newcommand{\botx}{\partial}
+\newcommand{\Eint}{\mathcal I}
+\begin{document}
+\color{body}
+\startpaper{Bisimilarity with diffuse transitions}{Countable choices, Polish group actions and a certificate by measures}
+
+\abshead
+Suppose a standard Borel process has a countable Borel list of possible transition measures at each state and label. There is no bound on their supports. We construct a Borel reduction of state bisimilarity to one fixed continuous Polish group action. In particular the relation is analytic and all its classes are Borel. Two states are bisimilar exactly when there is a Borel bisimulation relating them, and equivalently when there is a single law on pairs dominating the next-step laws for all challenges. Classification by countable structures can already fail at depth three. The obstruction is translation by $\ell^2$.
+
+\section{The problem and the results}
+
+Let $S$ be standard Borel and $\Delta(S)$ the space of subprobability measures with the evaluation $\sigma$-algebra. For each of countably many labels $a$ let $T_a(s)\subseteq\Delta(S)$ be countable and assume
+\[
+                    \{(s,\mu):\mu\in T_a(s)\}\quad\text{is Borel}.
+\]
+By Lusin--Novikov this is equivalent to having a Borel enabled domain $D_a=\{s:T_a(s)\ne\varnothing\}$ and a list of Borel functions $\mu_{an}$ on $D_a$, $n\in\N$, enumerating $T_a(s)$ with repetitions. These processes satisfy the hit measurability of \cite[Definition 3.2]{MS}. Assume the label set is $\N$, padding with disabled labels as needed.
+
+Write $\Eint(R)$ for all Borel sets on which related points have the same membership. A state bisimulation is a symmetric relation $R$ such that if $sRt$, each $\mu\in T_a(s)$ has a match $\nu\in T_a(t)$ satisfying
+\[
+                        \mu|_{\Eint(R)}=\nu|_{\Eint(R)}.
+\]
+Existence of such an $R$ containing $(s,t)$ is denoted by $s\bs t$. No definability assumption is imposed on $R$. This is the internal notion in \cite[Definition 3.3]{MS}.
+
+\begin{theorem}\label{main}
+There are a Polish group $G$, a Polish space $X$ and a continuous action $G\curvearrowright X$, independent of the process, such that for each process as above there exists a Borel map $b:S\to X$ with
+\[
+                s\bs t\quad\Longleftrightarrow\quad
+                (\exists g\in G)\ g b(s)=b(t).
+\]
+This relation is analytic with Borel classes. It is reached by stage $\om_1$ of the invariant-test approximations. It restricts across Borel substructures and on disjoint sums gives external state bisimilarity.
+\end{theorem}
+
+\begin{theorem}\label{cert}
+A pair belongs to $\bs$ if and only if it belongs to some Borel state bisimulation. Equivalently it admits the certificate of Proposition~\ref{stationary}, given by one probability measure on pairs and countably many joint laws of replies.
+\end{theorem}
+
+\begin{theorem}\label{lower}
+There is a compact metrizable example with paths of length at most three for which translation by $\ell^2$ on $\R^\N$ is Borel reducible to $\bs$. Only the first step uses diffuse measures. Hence $\bs$ need not be classifiable by countable structures.
+\end{theorem}
+
+Moroni and Sánchez Terraf \cite[Section 6]{MS} ask about classification by countable structures for uniform finitely supported processes and analyticity without restrictions. For discrete measures the finite-test expansion in \cite{Atomic} gives countable structures. The present argument uses a different code to handle arbitrary laws. The countability and joint Borel hypotheses concern the set of \emph{choices}. Dropping either can destroy analyticity even for Dirac measures, as in \cite{Atomic}.
+
+\paragraph{Idea of the proof.}
+To encode a law we draw from it on a standard probability space and leave one independent uniform variable unused. This allows any coupling to be implemented by an invertible change of sample coordinates. To encode the choices we make countably many copies and allow permutations. A finite truncation of this code uses only finitely many iterations of these two operations. At infinite depth the truncations must be matched by \emph{compatible} group elements. An analytic well-foundedness argument gives the compatibility, without a compactness assumption on the groups.
+
+\section{Invariant tests and analytic couplings}\label{analytic}
+
+For a finite measure $\gamma$ and an analytic set $A$ write $\gamma\carry A$ if $\gamma(A)=\mass\gamma$, using the completion. A coupling of finite laws has these laws as its marginals. They must have the same mass. The zero coupling is allowed.
+
+\begin{lemma}\label{lift}
+Let $E$ be an analytic equivalence relation on a standard Borel space $Z$. For subprobabilities $\mu,\nu$ the following are equivalent.
+\begin{enumerate}
+ \item They agree on $\Eint(E)$.
+ \item Some coupling $\gamma$ of them satisfies $\gamma\carry E$.
+\end{enumerate}
+For every fixed analytic $A$ the condition $\gamma\carry A$ is analytic in $\gamma$. Thus the relation in (1) on pairs of laws is analytic.
+\end{lemma}
+\begin{proof}
+We include the argument from \cite{Couplings} since the analytic case is essential here. The implication from (2) follows by integration. For the other direction let $\gamma$ be a maximal partial matching, meaning that it is carried by $E$, its marginals are bounded by $\mu,\nu$, and nothing nonzero can be added subject to these requirements. It exists by successively adding more than half the supremum of the remaining possible mass. The increments are summable and the increasing limit is carried by $E$, since a countable union of Borel supports inside $E$ suffices. The possible further mass tends to zero.
+
+The two residual marginals therefore have Borel sets $A,B$ of full respective measure with $(A\times B)\cap E=\varnothing$, by the marginal null-set fact below. Separate $A$ from the saturation of $B$ by a Borel set. Repeatedly separate the saturation of the last separator from the saturation of $B$ by Lusin separation \cite{K}. The increasing union is an invariant Borel separator. The residuals still agree on invariant sets since the marginals of $\gamma$ do. Separation forces both residuals to vanish.
+
+Finally write an analytic $A$ as the projection of a closed set with a Baire-space witness, using a compatible Polish topology. A measure is carried by $A$ exactly if it has a lift carried by the closed set. For the forward direction add a witness using a Jankov--von Neumann selector and the completion of the given law. The conditions on a proposed lift are Borel. This proves analyticity, including for zero mass.
+\end{proof}
+
+\begin{lemma}[Marginal null sets]\label{null}
+If an analytic $A\subseteq X\times Y$ admits no nonzero partial matching with marginal bounds $\alpha,\beta$, then $A$ is covered by two Borel strips of zero respective marginal measure.
+\end{lemma}
+
+\begin{proof}
+Here are details of the capacity argument for finite bounds. Put $c(D)=\inf\{\alpha(U)+\beta(V):D\subseteq(U\times Y)\cup(X\times V)\}$ over Borel strips. This is continuous from below. Indeed for $D_n\uparrow D$ take nearly optimal covers with errors tending to zero, pass to a weakly convergent subsequence of the indicator pairs in $L^2(\alpha)\oplus L^2(\beta)$, and take convex combinations of successive tails converging strongly. A subsequence converges pointwise off two fixed null strips. The limits $u,v\in[0,1]$, set to one on the exceptional sets, satisfy $u(x)+v(y)\ge 1$ throughout $D$. Average the covers $\{u\ge t\},\{v\ge1-t\}$ over $0<t<1$. Their average cost is $\lim_n c(D_n)$.
+
+On decreasing compact sets $c$ is continuous by open enlargement of a nearly optimal cover of the intersection. For analytic $A$ of positive capacity use tightness to retain positive capacity on a compact product. Represent this part as a closed projection. Bound witness coordinates in succession with summable losses smaller than half the retained capacity, using continuity from below. The intersection of the closures of the resulting projections is compact of positive capacity and contained in $A$. For the last assertion approximate any point of the intersection by points satisfying successively longer lists of bounds and pass diagonally to convergent witnesses.
+
+For such a compact $K\subseteq A$ partition its compact projections into finite Borel cells of mesh tending to zero. Join two cells when their product meets $K$ and use their marginal masses as vertex capacities. Finite max-flow/min-cut gives edge weights respecting the capacities with total at least $c(K)$, since each vertex cover is a strip cover. Replace each positive weight by that multiple of the product of the normalized cell restrictions. A weak cluster point on the compact product has positive mass, the required marginal bounds and is carried by $K$. This contradicts the hypothesis. Thus $c(A)=0$. Covers of summable costs give the two null strips by taking limsups.
+\end{proof}
+
+\subsection{The approximations}
+
+Adjoin a cemetery point $\botx$ with no transitions and write $Z=S\sqcup\{\botx\}$. The original laws give zero mass to $\botx$. This leaves bisimilarity on $S$ unchanged. A witness on $S$ extends by the isolated diagonal pair. Conversely a bisimulation on $Z$ can relate $\botx$ only to states with no moves. In making the restriction one can first relate all such terminal states to one another: their enabled set is empty, and enlarging the relation reduces the number of invariant tests. Every test on the restricted relation then extends by assigning $\botx$ the same value as the terminal states, or either value if there are none.
+
+Put $E_0=Z^2$ and define $E_{\alpha+1}$ by matching transitions in both directions using agreement on $\Eint(E_\alpha)$. At limits take intersections. These are decreasing equivalence relations: at a successor one compares the sets of possible restrictions of the laws to a fixed $\sigma$-algebra at each label. Every state bisimulation is contained in every stage since enlarging the relation can only weaken the tests.
+
+For every $\alpha<\om_1$, $E_\alpha$ is analytic. Indeed a matching law at a successor is selected from a countable Borel list. Lemma~\ref{lift} and closure under countable intersections and unions give the induction, including at limits. When using both directions one may choose a different reply to each challenge. No uniform choice on the entire state space has been made.
+
+\section{Random variables with an unused coordinate}\label{random}
+
+Let $U=[0,1]^2$ with product Lebesgue law $m$. Write $\Aut(U)$ for the group of invertible measure-preserving transformations modulo null sets with its weak topology. For a Polish space $Y$, let $L^0(U,Y)$ consist of measurable maps modulo a.e.\ equality with convergence in measure. This is Polish, for example by integrating a bounded complete compatible metric. The group $\Aut(U)$ is Polish and acts continuously by precomposition with the inverse. We use the measurable wreath product construction of \cite[Section 1.2]{I}.
+
+For standard Borel $Y$ choose a Borel sampling map $F:\Prob(Y)\times U\to Y$ such that $F(\rho,\cdot)$ has law $\rho$ and uses only the first coordinate. For nonempty $Y$ this follows by a Borel embedding into $[0,1]$ and quantiles, with a default on the exceptional set. The sampler in the following lemma can be any such map.
+
+\begin{lemma}[Realizing a coupling]\label{sample}
+Suppose $\lambda$ couples $\rho,\rho'$ on $Y$. There exists $T\in\Aut(U)$ such that
+\[
+                (F(\rho,u),F(\rho',Tu))_*m=\lambda,
+\]
+where the notation means the law of the displayed pair as $u$ varies.
+\end{lemma}
+\begin{proof}
+We use the elementary relative isomorphism for a Borel map $p$ between standard probability spaces with atomless conditional laws. Its domain is isomorphic modulo null sets, over $p$, to the base with one independent uniform coordinate. To see this, code the domain injectively in $[0,1]$ by a Borel map $j$. Disintegrate over $p$ and use the conditional distribution function $H_y$ of $j$. The coordinate $H_{p(x)}(j(x))$ is conditionally uniform and its conditional quantile recovers $j(x)$ a.s. Both maps are measurable using rational thresholds. Recovery holds for each atomless conditional law, hence a.s.\ after integration. The inverse uses the Borel inverse of $j$ on its image, with arbitrary defaults on exceptions.
+
+Apply this to the probability space $(Y^2\times[0,1],\lambda\otimes\mathrm{Leb})$ over the first projection and to $U$ over $F(\rho,\cdot)$. Both have an unused independent coordinate, so all relevant conditional laws are atomless almost everywhere. We get an isomorphism from $U$ to this common space identifying the first coordinates. Repeat for the second projection and $\rho'$. Composing the first isomorphism with the inverse of the second gives $T$.
+\end{proof}
+
+\begin{remark}
+For a fixed analytic relation $A\subseteq Y^2$ on a Polish $Y$, the set of pairs in $L^0(U,Y)^2$ related pointwise a.e.\ by $A$ is analytic. The joint-law map is Borel, in fact continuous into weak convergence, and Lemma~\ref{lift} applies to the concentration test. This avoids any evaluation of a null-equivalence class at a specified sample.
+\end{remark}
+
+\section{One step of the code}\label{functor}
+
+Here are the spaces and groups that will be iterated. Fix $D=\{-1\}\cup[0,1]$, where $-1$ records a disabled label and $0$ records a zero transition. For $Y$ Polish and a continuous Polish group action $H\curvearrowright Y$, define
+\begin{align*}
+ \FT Y&=\prod_{a\in\N}\bigl(D\times L^0(U,Y)\bigr)^\N,\\
+ \WG H&=\prod_{a\in\N}\left(
+     \bigl(L^0(U,H)\rtimes\Aut(U)\bigr)^\N\rtimes\Sp\right).
+\end{align*}
+Here $\Sp$ is the permutation group of $\N$ with its usual Polish topology. The two semidirect products use precomposition by the inverse and permutation of coordinates, respectively. The action $\WG H\curvearrowright\FT Y$ permutes each list, preserves the scalar attached to the item and acts on its function coordinate by
+\begin{equation}\label{action}
+                    f\longmapsto \bigl[u\mapsto k(u) f(T^{-1}u)\bigr].
+\end{equation}
+Use $(k,T)$ at the destination index. The action is continuous. For the pointwise operation use the subsequence criterion for convergence in measure and continuity of $H\curvearrowright Y$. The remaining operations are continuous by the weak topology on $\Aut(U)$ and coordinate permutation.
+
+Both constructions preserve identity maps and composition. A continuous map $Y\to Y'$ is applied pointwise inside $\FT$, and a continuous homomorphism $H\to H'$ is applied to $k$, leaving permutations and $T$ unchanged. Equivariance passes to these induced maps. For Borel maps the pointwise operation inside $\FT$ is Borel as well: the integrals testing a basic neighborhood of a simple function are Borel by the joint-law map and Borel integration. A jointly Borel parameterized sample likewise defines a Borel map into $L^0$.
+
+For any relation $A$ on $Y$ define $A^{[1]}$ on $\FT Y$ by requiring at every corresponding index equal scalar and $A$-related values a.e. There is no permutation in this definition. Put $A^{[0]}=A$ and iterate to get $A^{[n]}$ on $\FT^nY$. These relations are analytic for analytic $A$, by the preceding remark.
+
+\subsection{State data}
+
+Equip $Z$ with a compatible Polish topology. For each state $z$ form $c(z)\in\FT Z$. In each enabled list repeat each index infinitely often using a fixed bijection $\N\simeq\N^2$. A measure $\mu$ is represented by its mass $d$ and the function $F(\mu/d,\cdot)$ if $d>0$. At zero use the constant $\botx$. For a disabled label put $(-1,\botx)$ everywhere, using the constant function. All assignments are Borel.
+
+Write $1$ for the trivial group or the one-point space, as appropriate. For any analytic equivalence $A$ on $Z$, matching at one step by agreement on $\Eint(A)$ is equivalent to
+\begin{equation}\label{one}
+      (\exists g\in\WG 1)\qquad
+                 \bigl(g c(z),c(z')\bigr)\in A^{[1]} .
+\end{equation}
+Indeed Lemma~\ref{lift} gives a coupling at each matched pair of laws. Equality of masses is automatic. Each realized restriction type has infinitely many copies on each side, so choose a bijection within each type. Use Lemma~\ref{sample} for the normalized positive laws, the identity for zero and disabled items. The reverse follows by taking the joint law in each item and multiplying by its mass. In particular a label with no choices cannot be matched to a label offering only a zero measure.
+
+\section{Coherent infinite depth}\label{coherence}
+
+Set $G_n=\WG^n1$, $X_n=\FT^n1$. The truncation maps
+\[
+     p_n:G_{n+1}\to G_n,\qquad r_n:X_{n+1}\to X_n
+\]
+are obtained from the unique maps at $n=0$ by iterating $\WG,\FT$. Take their inverse limits $G,X$. They are Polish as closed subspaces of countable products. The level actions induce a continuous action $G\curvearrowright X$.
+
+We will use $G=\WG G$ and $X=\FT X$ in the sense of canonical identifications. Indeed, a compatible sequence of outer permutations and sample transformations has the same outer data at every positive level. The remaining functions into $G_n$ agree under truncation a.e. Choose representatives and discard one null set for all countably many equations. Their pointwise sequence then lies in $G$ a.e.\ and defines an element of $L^0(U,G)$. The argument for $X$ is identical. The identifications respect the action by \eqref{action} and are Borel in both directions by the Borel isomorphism theorem applied to the natural continuous coordinate maps.
+
+Put $c_0(z)=z$, $c_{n+1}(z)=(\FT c_n)(c(z))\in\FT^{n+1}Z$. Forget the leaf states by $b_n(z)=(\FT^n !)(c_n(z))$, where $!:Z\to1$. The sequence is compatible by construction, so $b(z)=(b_n(z))_n$ is Borel into $X$. Under $X=\FT X$ it is precisely $(\FT b)(c(z))$.
+
+\begin{lemma}\label{orbitpost}
+The orbit relation pulled back by $b$ is a state bisimulation.
+\end{lemma}
+\begin{proof}
+Write $O$ for this relation, which is analytic by projection. Suppose $g b(z)=b(z')$. Under the identifications above, the outer permutation matches the choices with equal mass and the same enabling status. For a positive pair the sample transformation couples the normalized laws. Equation~\eqref{action} says that for almost every sample the two successor codes are in the same $G$-orbit, witnessed by $k(u)$. Thus the coupling is carried by $O$. Consequently it gives agreement on every invariant Borel set after rescaling. The inverse permutation gives the reverse matches. Zero laws match each other.
+\end{proof}
+
+For the converse a separate group element at each level would not suffice. Fix $z,z'$ and form the tree of partial isomorphisms, with level $n$ given by
+\[
+                \mathcal T_n=\{g\in G_n:g b_n(z)=b_n(z')\}
+\]
+and predecessor $p_n$ from level $n+1$. The level-zero group supplies the root. This is a Borel tree on standard Borel levels, potentially with uncountably many children at a vertex.
+
+\begin{lemma}[Extension at the leaves]\label{extension}
+For $\alpha<\om_1$, suppose $g\in G_n$ satisfies
+\[
+              \bigl(g c_n(z),c_n(z')\bigr)\in E_{\alpha+1}^{[n]} .
+\]
+There is a $\widehat g\in G_{n+1}$ with $p_n\widehat g=g$ and
+\[
+             \bigl(\widehat g c_{n+1}(z),c_{n+1}(z')\bigr)
+                           \in E_\alpha^{[n+1]} .
+\]
+\end{lemma}
+\begin{proof}
+Induct on $n$. For $n=0$ this is \eqref{one}. At $n+1$ keep the outer permutation and each outer sample transformation $T$. At a destination index let $v,w$ be the two $Z$-valued samples in $c(z),c(z')$, using the corresponding source index for $v$. The hypothesis at this item gives for a.e.\ $u$
+\[
+ \bigl(k(u)c_n(v(T^{-1}u)),c_n(w(u))\bigr)\in E_{\alpha+1}^{[n]} .
+\]
+By induction $k(u)$ has an extension in $G_{n+1}$ giving the next leaf test for this pair of states. The set of successful extensions as a relation on $(s,t,k,\widehat k)$ is analytic: $p_n\widehat k=k$ is Borel and the required test with $E_\alpha^{[n+1]}$ is analytic. Select on its projection by Jankov--von Neumann. After choosing measurable representatives this gives a measurable function $\widehat k(u)$ in the completed probability space, and it has a Borel version. Use an arbitrary value on the exceptional null set. This is done separately at countably many items. The resulting group element extends the original one and satisfies the asserted relation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+A group element satisfying $(g c_n(z),c_n(z'))\in E_\alpha^{[n]}$ is a vertex of $\mathcal T_n$ by forgetting the leaves. If the tree is well founded, such a vertex has rank at least $\alpha$, for every countable $\alpha$. At a successor use Lemma~\ref{extension}. At a limit use inclusion in each earlier leaf test. This induction uses one implication at limits and does not interchange an uncountable intersection with an a.e.\ quantifier.
+
+Now assume $zE_{\om_1}z'$. The root would have rank at least every countable ordinal. This contradicts the Kunen--Martin boundedness theorem for well-founded analytic relations on standard Borel spaces \cite[Section 31]{K}, applied to the child relation on the countable disjoint union of the levels. Therefore a branch exists, exactly an element of $G$ carrying $b(z)$ to $b(z')$.
+
+Combining the inclusions gives
+\[
+                       O\ \subseteq\ \bs\ \subseteq\ E_{\om_1}\ \subseteq\ O .
+\]
+In particular $E_{\om_1}$ is fixed by the successor rule. Each orbit is Borel: the stabilizer of a point is closed, and the induced map from the standard Borel coset space to the orbit is Borel and injective. Pull back by $b$ and restrict to $S$.
+
+For Borel substructures $A,B$ all outgoing mass stays in the respective substructure. An $O$-matching at a pair in $A\times B$ gives an actual coupling carried by $O\cap(A\times B)$, hence equality on every relatively Borel closed pair. By a closed pair we mean $(C,D)$ with $\ind_C(x)=\ind_D(y)$ on the restricted relation. This proves external restriction and, for $A=B$, internal restriction. Any internal witness restricted to a single substructure in this way from the largest relation gives the desired direction. Conversely a bisimulation on a substructure is still a bisimulation in the ambient process when retained just on that substructure, since ambient invariant tests restrict.
+
+For the cross assertion take the disjoint sum of two processes. An external witness is contained in every cross approximation by induction: the traces of an invariant Borel set on the two spaces are a closed pair for the witness. The cross part of $O$ itself is external by the coupling argument. This proves the assertion for the external definition in \cite[Definition 3.6]{MS}.
+\end{proof}
+
+\begin{remark}
+The interval coordinate alone would not realize all couplings if the sampler were an isomorphism for a diffuse measure. For example, two identity samplers on the unit interval related by an invertible transformation give a joint law carried by a graph, and cannot give the independent coupling. The unused coordinate in Lemma~\ref{sample} is essential to this proof.
+\end{remark}
+
+\section{A measure certificate without group elements}\label{measure}
+
+The previous argument gives an alternative description purely in terms of distributions. Work now on $S$. A challenge $d$ specifies a direction, a label $a$ and one index in the challenger's list. Let $H_d\subseteq S^2$ be the Borel domain where the challenging label is enabled on that side. At $(x,y)\in H_d$ a valid reply is an index $j$ on the other side and a subprobability $\gamma$ on $S^2$ coupling the two transition measures, with the $x$-measure always first. In particular the other side must be enabled. Validity is a Borel condition on $(x,y,j,\gamma)$ using the given lists and equality of the marginals. At this stage validity places no support requirement on $\gamma$.
+
+\begin{proposition}\label{stationary}
+For $s,t\in S$ one has $s\bs t$ exactly when the following data exist.
+\begin{enumerate}
+ \item A probability $m_*$ on $S^2$ with $m_*(\{(s,t)\})>0$.
+ \item For each $d$ a finite law $\eta_d$ on $S^2\times\N\times\Delta(S^2)$, carried by valid replies and projecting to $m_*|_{H_d}$ in the first two coordinates, such that
+ \[
+                  \beta_d=\int\gamma\,d\eta_d(x,y,j,\gamma)\ \ll\ m_* .
+ \]
+\end{enumerate}
+The conditions on the full data and the tested pair are Borel.
+\end{proposition}
+\begin{proof}
+Let $O$ be the analytic bisimilarity relation of Theorem~\ref{main}. For a related pair and an enabled challenge, a valid reply carried by $O$ exists. The set of these replies is analytic by Lemma~\ref{lift}. For any law $\tau$ carried by $O$ we can thus choose such replies on $H_d$ almost everywhere for $\tau$, by Jankov--von Neumann, and obtain their joint law over $\tau|_{H_d}$. Its integrated next law is again carried by $O$. To see this for an analytic set, enclose $O$ in a Borel set of the same measure under the integrated next law. Each such enclosure carries all the selected measures.
+
+Starting at $\tau_\varnothing=\delta_{(s,t)}$, repeat for all finite strings $w$ of challenges, obtaining reply laws $\eta_{w,d}$ and next laws $\tau_{wd}$. All masses are at most one. Take strictly positive summable constants $a_w$ and set
+\[
+                 M=\sum_w a_w\tau_w,\qquad
+    m_*=\frac{M}{\mass M},\qquad \eta_d=\frac{\sum_w a_w\eta_{w,d}}{\mass M}.
+\]
+Every $\tau_{wd}$ is absolutely continuous with respect to $M$ because it occurs with positive coefficient. This gives the certificate.
+
+Conversely disintegrate each $\eta_d$ over its first two coordinates with Borel conditional probabilities $K_d(x,y)$ on replies. Take a Borel $m_*$-conull $C_0$ where, for every enabled challenge, the corresponding conditional probability gives full mass to valid replies. The simultaneous requirement uses countability. Having obtained a conull Borel $C_n$, put
+\[
+ C_{n+1}=\left\{p\in C_n:
+       \forall d\ \bigl(p\notin H_d\ \text{or}\
+       \int\gamma(S^2\ssm C_n)\,dK_d(p)(j,\gamma)=0\bigr)\right\}.
+\]
+This is Borel and conull by $\beta_d\ll m_*$. The intersection $C$ contains $(s,t)$ since the latter is an atom. For every $p\in C$ and each enabled challenge, almost every conditional reply is valid and gives its whole mass to $C$, by countability of the stages. Such a reply exists. Symmetrizing $C$ therefore gives a Borel bisimulation: for reversed pairs transpose the couplings. Agreement on invariant Borel tests follows by integration.
+
+For the Borel assertion, integration of a bounded Borel function is Borel in the law, also with a Borel parameter. Absolute continuity of finite measures can be tested by
+\[
+ \forall k\ge1\ \exists l\ge1\ \forall A\in\mathcal A,\qquad
+       m_*(A)<1/l\ \Longrightarrow\ \beta_d(A)\le 1/k
+\]
+on a countable generating algebra $\mathcal A$. Indeed every Borel set can be approximated in $(m_*+\beta_d)$-measure by members of this algebra. This verifies all requirements.
+\end{proof}
+
+Proposition~\ref{stationary} proves Theorem~\ref{cert}. The Borel witness is allowed to depend on the starting pair. Neither the measure nor the responses need be selected by a Borel map of all pairs.
+
+\begin{remark}[A shorter certificate]
+One may require a quantitative domination bound $\beta_d\le 2^{d+2}m_*$, numbering the challenges by $d\in\N$. In the forward construction take $a_\varnothing=1$ and $a_{wd}=2^{-d-2}a_w$. The weights sum to two, and reindexing shows the bound on each Borel set. Thus even the absolute continuity quantifiers can be replaced by fixed inequalities.
+\end{remark}
+
+\section{A depth-three obstruction to countable structures}\label{turbulence}
+
+Put $P=[1/4,3/4]^\N$, $K=2^\N$ and let $\rho_p$ be the product of Bernoulli laws of parameters $p_n$ on $K$. Use a finite disjoint union of compact spaces as the state space:
+\[
+        \{r_p:p\in P\},\quad \{v_x:x\in K\},\quad
+        \{w_x:x\in K\},\quad \{*\}.
+\]
+Use separate labels for the three levels. Give $r_p$ one transition with law $x\mapsto v_x$ applied to $\rho_p$. At $v_x$ allow all Dirac choices at $w_y$ for $y$ a finite modification of $x$. At $w_y$ enable a common marker and all one-bit labels of $y$, leading to $*$. There are no other moves. The enumerations are continuous on their enabled domains with the weak topology on laws: finite bit changes are homeomorphisms, and cylinder probabilities of $\rho_p$ are continuous in $p$.
+
+Write $E_{\rm tail}$ for equality eventually on $K$. In any state bisimulation each $w_y$ is distinguished by its enabled labels. Consequently related points of the $v$-level have the same set of finite modifications, exactly $E_{\rm tail}$ on indices. This relation is realized there by direct matching. Thus
+\begin{equation}\label{root}
+             r_p\bs r_q\quad\Longleftrightarrow\quad
+            \rho_p|_{\Eint(E_{\rm tail})}=\rho_q|_{\Eint(E_{\rm tail})}.
+\end{equation}
+For necessity each invariant Borel set on the $v$-level gives an invariant Borel test in the full process, since the levels have disjoint enabling signatures. For sufficiency relate the two roots, use $E_{\rm tail}$ on the middle level, and use equality at the remaining levels.
+
+\begin{lemma}\label{product}
+The right side of \eqref{root} holds exactly when $\sum_n(p_n-q_n)^2<\infty$.
+\end{lemma}
+\begin{proof}
+Here is a direct proof of the product-measure test. For a finite initial segment let $L_N$ be the likelihood ratio of $\rho_q$ to $\rho_p$ on the first $N$ bits. Then
+\[
+ \mathbb E_{\rho_p} L_N^2=
+          \prod_{n<N}\left(1+\frac{(q_n-p_n)^2}{p_n(1-p_n)}\right).
+\]
+For square-summable differences this is bounded. The martingale converges in $L^2$, and testing on cylinders gives a density of $\rho_q$ with respect to $\rho_p$. The reverse direction is identical. Invariant Borel sets lie in the tail $\sigma$-algebra: for each finite prefix length, replace that prefix by zero without affecting membership. They therefore have probability zero or one by independence. Equivalent laws must agree on them.
+
+For nonsummable squares the product
+\[
+               \prod_{n<N}
+                \left(\sqrt{p_nq_n}+\sqrt{(1-p_n)(1-q_n)}\right)
+\]
+tends to zero. Each deficit from one is at least $(p_n-q_n)^2/8$ by the squared difference of the square roots. This product is the affinity of the two finite laws and bounds the sum of their smaller point masses from above. Take the cylinder set $A_N$ where the first mass is at least the second on each length-$N$ string. Then $\rho_p(K\ssm A_N)+\rho_q(A_N)$ tends to zero. A subsequence with summable errors yields a Borel separator by liminf. Its saturation under finite bit changes is still $\rho_q$-null, since each finite change preserves the null sets of $\rho_q$. This gives an invariant separator.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{lower}]
+We give the reduction on all of $\R^\N$. Put
+\[
+ h_k(t)=\max(0,\min(1,t-k)),\quad
+                  p(x)_{n,k}=\tfrac14+\tfrac12 h_k(x_n)
+                \qquad(k\in\mathbb Z)
+\]
+and reindex $\N\times\mathbb Z$ by $\N$. The quantities $|h_k(t)-h_k(u)|$ are the lengths cut from the interval between $t,u$ by consecutive unit intervals. Their sum is $|t-u|$, and
+\[
+ \tfrac12\min(1,|t-u|^2)\le
+       \sum_k |h_k(t)-h_k(u)|^2\le |t-u|^2.
+\]
+For the lower bound apply the two-interval estimate to a subinterval of length $\min(1,|t-u|)$. Lemma~\ref{product} now gives a continuous reduction $x\mapsto r_{p(x)}$ of the orbit relation of $\ell^2$ acting on $\R^\N$ by translation.
+
+This action is turbulent. Its orbits are dense by finite changes and meager since each translate of a norm-bounded ball is closed with empty interior in the product topology. In any basic open box about a point, each finite-coordinate change staying in the box can be made along a straight line subdivided into steps in any prescribed norm neighborhood of zero. Hence every local orbit is dense in a neighborhood. Hjorth's turbulence theorem \cite{H} excludes classification by countable structures. This proves the claim.
+\end{proof}
+
+\paragraph{The role of the two kinds of branching.}
+The first choice between transition measures is trivial in this example. The law it selects is diffuse. At the next level every transition is deterministic, but the countably many alternatives give an equivalence relation whose invariant Borel sets need not be countably generated. Together they produce exactly the test in Lemma~\ref{product}. An argument that enumerates all possible sampled states would miss this distinction.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{H}
+G. Hjorth. \emph{Classification and Orbit Equivalence Relations}.
+Mathematical Surveys and Monographs 75, American Mathematical Society, 2000.
+See also \href{https://math.berkeley.edu/~marks/notes/turbulence.pdf}{Hjorth's turbulence theorem}, Theorem 2.3.
+
+\bibitem{I}
+T. Ibarlucía.
+\href{https://arxiv.org/abs/1605.00473}{Automorphism groups of randomized structures}.
+Section 1.2, measurable wreath products.
+
+\bibitem{K}
+A. S. Kechris.
+\href{https://doi.org/10.1007/978-1-4612-4190-4}{Classical Descriptive Set Theory}.
+Springer, 1995.
+
+\bibitem{MS}
+M. S. Moroni and P. Sánchez Terraf.
+\href{https://arxiv.org/abs/2604.06443v2}{The complexity of bisimilarity on pointmass processes}.
+arXiv:2604.06443v2, 2026.
+
+\bibitem{Couplings}
+\emph{Extending partial couplings}. Companion draft, Theorem 1.1.
+The part needed here is proved in Section~\ref{analytic}.
+
+\bibitem{Atomic}
+\emph{State bisimilarity and countable branching}. Companion draft, Theorem 1.1.
+The present proofs for countably many choices do not require its results.
+\end{thebibliography}
+\end{document}

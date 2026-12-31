@@ -1,0 +1,372 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\bs}{\mathrel{\sim_{\rm s}}}
+\newcommand{\IND}{\mathbf{IND}}
+\newcommand{\coIND}{\mathbf{coIND}}
+\newcommand{\kap}{\kappa_{\R}}
+\newcommand{\C}{2^\om}
+\newcommand{\Pow}{\mathcal P}
+\newcommand{\Inv}{\mathcal I}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\D}{\Delta}
+\newcommand{\lft}{\operatorname{lift}}
+\begin{document}
+\color{body}
+\startpaper{One discontinuity in a transition system}{Closed graphs, real games and the closure ordinal of state bisimilarity}
+
+\abshead
+For nondeterministic labelled Markov processes with Borel incidence, state bisimilarity belongs to the coinductive pointclass on the reals. The upper bound is attained by one class in a one-label Dirac process on Cantor space. The graph is closed, every successor set is compact, the hit test for every Borel set is Borel, and the successor map is Vietoris continuous except at a single point. Every approximation is separated by invariant Borel tests. The first fixed stage is the closure ordinal of positive analytical induction on the reals. We also give an open-graph example with the same degree. Everywhere continuous compact-valued maps stabilize by stage $\omega$, even with probabilistic transitions.
+
+\section{Statement of the boundary}
+
+Let $S$ be standard Borel, with countably many labels. An NLMP assigns Borel sets $T_a(s)$ of subprobabilities on $S$ to states $s$ and labels $a$. We use the hit condition of \cite[Definitions 3.1--3.3]{MS}: for each Borel $D\subseteq\Delta(S)$, the set
+\[
+                 \{s:T_a(s)\cap D\ne\varnothing\}
+\]
+is Borel. The incidence set $I_a=\{(s,\mu):\mu\in T_a(s)\}$ need not be Borel by this definition alone. An MLTS uses points as successors and the same hit condition on $S$. Its associated NLMP uses the corresponding Dirac measures. The Dirac embedding is a Borel isomorphism onto a Borel subset, and a homeomorphism onto a closed subset of the subprobability space when $S$ is compact metrizable.
+
+For a relation $E$ on $S$ let $\Inv(E)$ consist of the Borel sets whose indicators are constant along $E$. Write $F(E)$ for pairs $(s,t)$ satisfying, for every label $a$,
+\[
+ \forall\mu\in T_a(s)\ \exists\nu\in T_a(t)\quad
+           \mu|_{\Inv(E)}=\nu|_{\Inv(E)}
+\]
+and the reverse matching condition. A state bisimulation is a symmetric relation $R$ with $R\subseteq F(R)$. The largest one is state bisimilarity, denoted by $\bs$. We use no definability condition on a witnessing relation.
+
+The state approximations are
+\[
+ E_0=S^2,\qquad E_{\alpha+1}=F(E_\alpha),\qquad
+ E_\lambda=\bigcap_{\alpha<\lambda} E_\alpha\quad(\lambda\text{ limit}).
+\]
+The operator is monotone. Each stage is an equivalence relation, since a successor compares sets of restrictions of measures. Every state bisimulation is contained in every stage, and the eventual fixed point itself is one. For an MLTS, ordinary approximations instead require matching by actual $E$-related successor points. These two rules agree whenever invariant Borel sets separate the $E$-classes. We verify this property, including after uncountable intersections, in the constructions below.
+
+\begin{theorem}\label{main}
+In ZFC the following statements hold.
+\begin{enumerate}
+ \item With Borel incidence, state bisimilarity belongs to $\coIND$ and the first fixed stage is at most $\kap$. Projective joint incidence also suffices.
+ \item There is a one-label MLTS on Cantor space with closed graph and compact successor sets, including possibly the empty set, for which a single state bisimilarity class is $\coIND$-complete under continuous reductions. The relation is complete as well, and the first fixed stage is exactly $\kap$. Ordinary and state approximations agree at every ordinal. The successor map has exactly one point of discontinuity in the Vietoris topology. Every fixed hit test, even for an arbitrary subset, gives an $F_\sigma$ and $G_\delta$ set.
+ \item The same completeness and closure stage are possible for an open graph on Cantor space, with open hit sets for all fixed subsets.
+ \item On any compact metrizable space with compact-valued, Vietoris continuous transition maps into the subprobability space, $E_\om$ is fixed and closed. In particular state bisimilarity is smooth.
+\end{enumerate}
+\end{theorem}
+
+The notation in (4) means that a transition map takes values in the hyperspace of compact sets of subprobabilities with the weak topology on subprobabilities. The empty compact set is allowed and is isolated in the hyperspace. Smoothness is Borel reducibility to equality on a standard Borel space. The topological result needs no extra hit hypothesis beyond the indicated continuity for its proof.
+
+The constructions answer the general analyticity question in \cite[Section 6]{MS} under substantial extra regularity. The size of the successor sets matters. They are uncountable in the examples. The theorem concerns a fixed system and varying states. It does not quantify over codes for arbitrary measurable structures.
+
+\section{Positive induction and the upper bound}\label{positive}
+
+Use reals coded by subsets of $\N$, with real parameters allowed. A positive analytical operator on sets of reals is given by a finite second-order arithmetic formula with number and real quantifiers and only positive occurrences of the set being iterated, after negations have been pushed to atoms. Finite tupling and disjoint tags allow several predicates in parallel. Start at the empty set, apply the operator at successors and take unions at limits. The least stage equal to its successor is the closure ordinal.
+
+Write $\IND$ for the pointclass obtained from the least fixed points of these operators, allowing real parameters and sections, and $\coIND$ for its dual. Write $\kap$ for the supremum of their closure ordinals. We use the conventions of \cite[Section 2.3]{A} up to the harmless shift of the initial stage. Classically $L_{\kap}(\R)$ is the least admissible level containing the reals as a set and $\IND$ is its $\Sigma_1$ pointclass on reals with parameters \cite{A,M}. We will only use the operator definition in the proofs. A complete set here admits continuous reductions from sets of the given pointclass on $\C$.
+
+\begin{lemma}\label{upper}
+For projective joint incidence the complements $S^2\ssm E_\xi$ are exactly the stages of one positive analytical induction, with no change of index.
+\end{lemma}
+\begin{proof}
+Use standard Borel codes for the states and laws. For a variable $W$ of failed pairs, a one-way failure at $(s,t)$ is the following predicate:
+\begin{align*}
+ \exists a,\mu\quad & I_a(s,\mu)\ \land\\
+ &\forall\nu\ \Big(\neg I_a(t,\nu)\ \lor\ \exists c\ \big[
+       c\text{ codes a Borel }C\subseteq S\\
+ &\hspace{14mm}\land\ \mu(C)\ne\nu(C)\\
+ &\hspace{14mm}\land\ \forall x,y\in S\
+       \big(\ind_C(x)=\ind_C(y)\ \lor\ (x,y)\in W\big)\big]\Big).
+\end{align*}
+Take the disjunction with the reversed one-way failure. The last condition expresses exactly invariance for $S^2\ssm W$ and uses $W$ only positively. The reply is quantified before the separating test, which may depend on the proposed reply.
+
+For clarity, all the other tests can be made projective uniformly in the code. Use countable well-founded syntax trees with leaves from a countable generating algebra, complement nodes and disjoint countable unions. These suffice by the $\pi$-$\lambda$ theorem. Well-foundedness is a real-quantifier test. For any point a real can give a truth assignment at all nodes, checked by the local rules. Require disjointness for every point at every union node. Given a valid code, a real table of values for the measures uses the values on the leaves, subtraction from the total at complements and sums at disjoint unions. Well-founded recursion gives existence and uniqueness. Thus all tests outside $W$ use finite formulas with number and real quantification. The assertion now follows by induction, including at limits by complementation.
+\end{proof}
+
+This proves part (1) of Theorem~\ref{main}. For a merely hit-measurable family there need not be a real code for the incidence test, so the argument would lack its first predicate.
+
+\section{A fixed game on real positions}\label{game}
+
+We describe a particularly simple universal induction and record a bound on stage distortion. The game representation of inductive sets is classical \cite[Section 7C]{M}. We need one continuous transition operating on all the formulas at once.
+
+\begin{lemma}\label{universal}
+There exist a Cantor space $Q$, a clopen $B_0\subseteq Q$ and a continuous map
+\[
+          \delta:Q\times Y\times Z\longrightarrow Q,
+           \qquad Y=Z=\N\times 2^\om ,
+\]
+such that, writing $D(B)=\{q:\forall y\ \exists z\ \delta(q,y,z)\in B\}$, the recursion
+\[
+         B_{\xi+1}=D(B_\xi),\qquad B_\lambda=\bigcap_{\xi<\lambda}B_\xi
+\]
+is decreasing, first stabilizes at $\kap$ and has a $\coIND$-complete final set $B_\infty$. In fact for every positive analytical induction $A_\xi$ there is a continuous $x\mapsto q_x$ independent of the stage with
+\[
+                   x\in A_\lambda\quad\Longleftrightarrow\quad
+                  q_x\notin B_\lambda
+        \qquad\text{at every nonzero limit }\lambda.
+\]
+\end{lemma}
+\begin{proof}
+Write $W_\xi=Q\ssm B_\xi$. The initial $W_0$ is a clopen rejecting region, with all its positions staying there. Include also a permanently safe state. Then $W_{\xi+1}$ is given by $\exists y\,\forall z$ of membership of the next state in $W_\xi$.
+
+Use a clopen mode for a finite formula interpreter, storing a formula, a subformula address, a real parameter, and a finite assignment of natural numbers and reals. Formulas are in negation normal form. Direct tests are arithmetic atoms using only finitely many queried bits. Equality of reals is expanded. Applications of the induction predicate are positive and can be arranged to use a real variable as argument, by introducing a variable for any independently defined term. At a disjunction or existential quantifier the challenger $y$ chooses a branch or a value. At a conjunction or universal quantifier the respondent $z$ chooses. A true ordinary atom goes to rejection and a false one to safety. An induction atom returns in one step to the root of the formula with its new argument.
+
+Here are implementation details ensuring continuity even at malformed codes. Use finitely many mode bits, then separate tracks in Cantor space for finite self-delimiting integer fields and real slots, interleaved by a fixed pairing function. Encode a natural choice and a finite work bound in the natural coordinate of $y$. Parsing the active instruction, reading required integer fields and running the finite atomic test are cut off at this bound. Failure of the check leads to permanent safety. Unused modes do likewise. At a valid position the challenger can take a sufficient bound before seeing $z$. At a respondent move the instruction just inserts the chosen number or copies the chosen real into a slot, postponing all tests on it until the next step. The new number has a discrete input coordinate. Each finite output prefix therefore uses only finitely many input bits, even when the position has no complete parse. For each fixed formula the root assignment $x\mapsto q_x$ is continuous.
+
+Let $d\ge1$ bound the number of formula steps through an ordinary atom or through one return to the root, counting the last move. Then
+\[
+       q_x\in W_\xi\ \Longrightarrow\ x\in A_\xi,\qquad
+       x\in A_\xi\ \Longrightarrow\ q_x\in W_{d\cdot\xi}.
+\]
+For the first implication use induction on $\xi$. If a root is in $W_{\eta+1}$, follow moves witnessing its first entry and then successively smaller entry ranks through one evaluation. Every respondent choice is covered. Ordinary atoms encountered must be true, and each new root has made at least one step and lies in $W_\eta$. The induction hypothesis and induction up the finite syntax give truth in $A_\eta$. For the converse evaluate a true formula in $A_\eta$. All recursive calls lie in $W_{d\cdot\eta}$ by induction, with this same bound for every respondent choice. Going up the syntax costs at most $d$ more stages. Limits use unions and continuity of left multiplication in the right argument. For nonzero limits $d\cdot\lambda=\lambda$.
+
+The two implications give completeness and show that the closure of $W$ bounds the closure ordinals of all the simulated inductions. Conversely iteration from the empty set of the positive operator
+\[
+                 U\longmapsto W_0\cup
+                      \{q:\exists y\ \forall z\ \delta(q,y,z)\in U\}
+\]
+gives $W_\xi$ at step $1+\xi$. Hence the closure of $W$ is at most $\kap$, and its terminal set belongs to $\IND$. In particular the bounds are exact.
+\end{proof}
+
+We record two facts about this ordinal to clarify what is hidden by a finite change of stages. First $\kap>\om_1$. A positive rule on codes of countable well-orders admits a code once it is well-founded and all its strict initial segments have entered. A code of order type $\alpha$ then enters at $\alpha+1$. A separate marker requiring every real either to fail to code a well-order or to have entered comes in at $\om_1+1$. Second, include in the interpreter a mode storing any sequence of positions, with the respondent choosing its next position by a natural index. Its entry rank when all entries are ranked is the supremum of their ranks plus one. Thus $\kap$ is a limit of uncountable cofinality. The added mode uses only coordinate projections and leaves the preceding argument valid.
+
+In particular $1+\kap=2\cdot\kap=\om+\kap=\kap$. We shall use the common limit stages of the game to measure the closure of transition systems.
+
+\section{Encoding the game by open graphs}\label{open}
+
+Let $\overline Y=\overline Z=(\N\cup\{\infty\})\times 2^\om$ with the first factor the one-point compactification. The legal moves form open subspaces $Y,Z$. Take the following disjoint clopen components, with the indicated names for the points:
+\[
+\begin{array}{ll}
+  \text{roots} & r_*,\quad r_q\ (q\in Q),\\
+  \text{first kind of middle points} & d(q,y)\quad (q\in Q,\ y\in\overline Y),\\
+  \text{second kind of middle points} & h(q,y,z)\quad
+               (q\in Q,\ y\in\overline Y,\ z\in\overline Z),\\
+  \text{sink} & o .
+\end{array}
+\]
+A middle point is active when all its moves are legal. Inactive points and $o$ are terminal. The active core is the set of roots and active middle points. We start with countably many labels. All marker labels below lead to $o$. The two main labels are distinct from markers and from each other.
+
+\proofstep{From the roots}
+With label $a$, the root $r_*$ sees the entire active middle level. Each $r_q$ sees it except for
+\[
+                         \{d(q,y):y\in Y\}.
+\]
+If $q\notin B_0$, give $r_q$ a special rejection marker and one-bit markers for $q$. No such markers are used elsewhere.
+
+\proofstep{From the middle level}
+The tag of either kind of active middle point is $(q,y)$. Use a continuous injection of $Q\times\overline Y$ into $2^\om$ and distinct one-bit markers to display this tag. With label $b$ the successors are
+\[
+\begin{array}{ll}
+ d(q,y)    &\text{all roots},\\
+ h(q,y,z)  &\text{all roots except }r_{\delta(q,y,z)} .
+\end{array}
+\]
+These omissions make all graphs open. Equality of the excluded indices is closed relative to the legal product by continuity of $\delta$, and the legal product is open. The marker tests are clopen relative to their active components. For an open graph every hit set is open, even if the test set is arbitrary, by taking a union of open sections. Individual successor sets are open as well.
+
+\subsection{The two partitions}
+
+Given $A\subseteq Q$, put $\mathcal R(A)$ on the roots by merging $r_*$ and all $r_q$ with $q\in A$, leaving every other root alone. For $B\subseteq Q$ define $\mathcal T(B)$ within each tag $(q,y)$ by grouping
+\[
+                 d(q,y)\quad\text{with all }h(q,y,z)
+                                     \text{ such that }\delta(q,y,z)\in B.
+\]
+The remaining $h$-points of that tag are grouped by equality of $\delta(q,y,z)$. Distinct tags are separate. Write $P(A,B)$ for the union of the two partitions and a single terminal class.
+
+Every such partition is separated by its invariant Borel sets, even for arbitrary $A,B$. On roots outside the large class, singletons suffice. On the middle level tags are Borel, and for a fixed tag and a specified $p\notin B$ the fiber of $h$-points with $\delta(q,y,z)=p$ is Borel and is one class when nonempty. Distinct sorts are Borel. We never need to test the large class itself for Borelness.
+
+\begin{lemma}\label{two}
+The first stage is $E_1=P(B_0,Q)$. At every pair of subsets $A,B\subseteq Q$,
+\[
+                  F(P(A,B))=P(B_0\cap D(B),A).
+\]
+The same equation holds for the ordinary point-matching rule.
+\end{lemma}
+\begin{proof}
+The first stage tests enabled labels, giving the claimed partition. For later applications the invariant Borel separation just proved makes actual class matching necessary and sufficient.
+
+Among middle points with a fixed tag, deleting one root is invisible exactly when another point of its root class remains. This happens precisely for indices in $A$, because $r_*$ is always present. Two visible deletions give identical sets of classes precisely when they delete the same root. This yields $\mathcal T(A)$.
+
+For $r_q$, deleting the first-kind points in its own column is invisible precisely when, for each $y$, the class of $d(q,y)$ still contains an $h(q,y,z)$. This says $q\in D(B)$. If it fails, every other root still sees a particular class that $r_q$ misses. Such a root is therefore a singleton in the new partition. The initial rejection markers also force singleton classes for $q\notin B_0$. This yields the asserted root partition.
+\end{proof}
+
+Nonempty intersections of the partitions $P(A_i,B_i)$ are exactly $P(\bigcap_i A_i,\bigcap_i B_i)$. On two $h$-points with unequal target indices, for example, equivalence for every $i$ says both targets belong to every $B_i$. Equal target indices stay together unconditionally within the same tag.
+
+Put $t_\alpha=2\cdot(1+\alpha)$. Using Lemma~\ref{two} and $D(B_0)\subseteq B_0$ gives by induction
+\begin{align}
+                 E_{t_\alpha}&=P(B_\alpha,B_\alpha),\label{stage}\\
+                 E_{t_\alpha+1}&=P(B_{\alpha+1},B_\alpha).\nonumber
+\end{align}
+At the first step of this induction $t_0=2$ and $D(Q)=Q$. At limits use the cofinal checkpoints and the intersection computation. This description covers every stage from $2$ onwards. The ordinary approximations coincide throughout. Since $B_\alpha$ strictly decreases until $\kap$ and is fixed there, the first fixed stage is $\kap$. Moreover
+\begin{equation}\label{read}
+                  r_q\bs r_*\quad\Longleftrightarrow\quad q\in B_\infty.
+\end{equation}
+For every nonzero limit $\lambda$, $t_\lambda=\lambda$, so the same continuous coding reads the original game at that very stage.
+
+\section{Using one label}\label{one}
+
+Retain the main edges of the preceding example with a single label. The source sort determines which main label it used. Remove the marker edges and add the compact space of isolated points $c_0,c_1,\ldots$ converging to $c_\infty$. Give $c_{n+1}$ just the successor $c_n$ and make $c_\infty$ terminal. To every core point add successors $c_n$ for a specified list of indices. Reserve two distinct indices to mark the two sorts, including exactly the index of the source sort. Use a further distinct index for each former enabled marker label. No non-core point receives these extra successors. The single graph is open by isolation of the $c_n$ and the open enabling tests.
+
+Let $L_\alpha$ be the ordinary approximations of this one-label system and retain $E_\alpha$ for the original labelled approximations. Write $V$ for the active core.
+
+\begin{lemma}\label{sand}
+For every ordinal $\alpha$,
+\[
+ E_\alpha|_V\ \subseteq\ L_\alpha|_V,\qquad
+ L_{\om+\alpha}|_V\ \subseteq\ E_{1+\alpha}|_V .
+\]
+All $L_\alpha$ are separated by invariant Borel sets.
+\end{lemma}
+\begin{proof}
+For the first inclusion use induction. At each positive successor stage, related core points have identical sorts and markers, and the main edges can be matched by the preceding stage. The added chain points match themselves.
+
+Every core point has paths of every finite length through the core, as every main successor set is nonempty and contained in the core. Each non-core point has some finite height $k$. The test for a path of length $k+1$ separates it from the core at a finite stage. In particular the finite chains of different heights are distinguished by $L_\om$. If one core point has an added $c_k$ and another lacks it, the latter can offer only core successors or chains of other heights. At stage $k+1$ none of those can match $c_k$, by the length tests up to $k+1$. Thus $L_\om|_V\subseteq E_1|_V$.
+
+At all later stages the two core sorts are separated and a main successor cannot match a chain. Hence any match of main successors at stage $\om+\alpha$ gives a labelled match at stage $1+\alpha$ under the induction hypothesis. This proves the second inclusion by successor induction and intersection at limits.
+
+For separability by Borel tests at finite stages use the finitely many one-label types of each finite depth. Each further type records which previous types are hit. All fibers are Borel by hit measurability. At $\om$ use those same tests. At all stages from $\om$ onwards the partition of the non-core part is by finite height. On the core one may propagate the Borel separation as follows.
+
+At stage $\om$, inside each sort the marker identities are exact. To check separation at later stages, observe first that $L_\om$ need not equal the labelled partition of stage $\om$. We give the argument without such an assumption. If $J$ is any equivalence relation on the core separating the sorts and the tag values, the one-step update of $J$ has the following features.
+\begin{enumerate}
+ \item On the middle level of a fixed tag the full set of roots is compared with that set minus at most one root. A deletion is visible precisely at a singleton $J$-class of roots. Thus the new classes other than the one containing $d(q,y)$ are Borel fibers of single target indices, within a tag.
+ \item On the roots, whenever a deletion of a column is visible it distinguishes the deleting root from every other root. Indeed all points of a given middle class have the same tag. All other roots retain the deleted column. Additional marker distinctions only split off the rejected singletons.
+\end{enumerate}
+These descriptions yield separating invariant Borel sets for the new partition as in Section~\ref{open}, independently of the definability of $J$. At an intersection of decreasing partitions any two inequivalent points have already been distinguished by some earlier invariant Borel set, which remains invariant. This finishes the induction.
+\end{proof}
+
+By the last assertion the state approximations coincide with $L_\alpha$ at every stage, by induction from the universal relation. At $\kap$ the two bounds of Lemma~\ref{sand} coincide, and again so at $\kap+1$. Non-core points were already classified by finite height. The stable core partition is thus the labelled one. No earlier $\xi$ can have been fixed: $L_\xi$ still contains $E_\xi|_V$ on the core, which is strictly larger than the final core partition. Equation~\eqref{read} still holds, and the readout at limit stages remains exact whenever $\om+\lambda=\lambda$.
+
+\paragraph{Cantor space.}
+The constructed compact zero-dimensional space $P$ may have isolated points. Replace it by $P\times 2^\om$ and pull back edges along the projection in both coordinates. The result is a nonempty compact metrizable zero-dimensional space without isolated points, hence homeomorphic to Cantor space. The ordinary approximations are exactly the pullbacks since the projection is onto. The invariant Borel separators also pull back, giving the same assertion for state approximations. Fixing the extra coordinate makes all reductions continuous. This proves part (3) of Theorem~\ref{main}.
+
+\section{A closed graph with just one discontinuity}\label{closed}
+
+We give a general conversion for any one-label open graph $U\subseteq K^2$ on a Cantor space $K$. Write $U=\bigcup_{j<\om}U_j$ with each $U_j$ clopen, using a countable clopen base. Let
+\[
+             S'=(K\times\N)^*\ \sqcup\ D_0
+\]
+where the star means one-point compactification, the new point is $p$, and $D_0$ is a disjoint clopen Cantor space. A point $(x,i)$ is called active. This space is again a Cantor space: copies of $K$ are clopen and the complements of finitely many copies, inside the compactification, form a clopen base at $p$. No point is isolated.
+
+Define the new sets of point successors $T$ by
+\begin{align*}
+     T(x,i)&=\{p\}\cup\{(y,j):(x,y)\in U_j\},\\
+     T(p)&=S',\\
+     T(d)&=\varnothing\qquad(d\in D_0).
+\end{align*}
+The graph is closed. For a missing edge from an active point to another active point use the clopen complement of $U_j$ in the corresponding rectangle. A missing edge from an active point into $D_0$ has an open neighborhood of missing edges by the two sorts. Terminal points have an open neighborhood with no outgoing edges, and $p$ has no missing edge.
+
+For every subset $D\subseteq S'$ its hit set on the active part is open. If $p\in D$ this is immediate. Otherwise it is given by taking the union for all $(y,j)\in D$ of the clopen tests $(x,y)\in U_j$. Add $p$ to the hit set exactly when $D\ne\varnothing$. Thus the whole hit set is an open set possibly augmented by a singleton. It is both $F_\sigma$ and $G_\delta$ in $S'$.
+
+A closed graph on a compact space with compact target gives upper semicontinuity by projection of closed sets. The hit calculation gives lower semicontinuity at every active point. The map is constant on the open terminal part. At $p$ the open set $D_0$ is hit only by $p$, so lower semicontinuity fails. This is exactly one point of Vietoris discontinuity.
+
+\begin{lemma}\label{delay}
+At step $2+\alpha$ of the ordinary approximations on $S'$ the classes are $D_0$, the singleton $\{p\}$, and the lifts of the ordinary stage-$\alpha$ classes of $U$ to $K\times\N$. If the original partitions are separated by invariant Borel sets, so are the new ones.
+\end{lemma}
+
+\begin{proof}
+At the first stage only the terminal set is distinguished. At the second stage only $p$ among nonterminal points can see a terminal point. All active points have the common successor $p$ and no terminal successor, proving the base. At later stages $p$ matches only itself. With multiplicities ignored, the active successors of $(x,i)$ project onto exactly the original successors of $x$. This gives the successor assertion, and intersections give the limit assertion. Separating tests lift by the projection on the active part, and the other two classes are Borel.
+\end{proof}
+
+Apply this construction to Section~\ref{one}. State and ordinary approximations agree at every stage. Since $2+\kap=\kap$ the first fixed stage is still $\kap$. Lift the distinguished root and all the test inputs into copy zero. The class remains complete by the continuous reductions in \eqref{read}, and the relation is then complete by fixing its second coordinate. This proves Theorem~\ref{main}(2).
+
+\begin{remark}[A pointwise reading at limit ordinals]
+For any positive analytical induction $A_\xi$ on the reals the construction gives a single continuous map $x\mapsto s_x$ and a fixed state $t_*$ in this one system with
+\[
+                 x\in A_\lambda
+                   \quad\Longleftrightarrow\quad
+                  (s_x,t_*)\notin E_\lambda
+\]
+simultaneously for every limit $\lambda$ with $\om+\lambda=\lambda$. This follows by combining Lemma~\ref{universal}, \eqref{stage}, Lemma~\ref{sand} and Lemma~\ref{delay}. The inclusion of the extra finite-chain markers was the only step using an initial countable delay.
+\end{remark}
+
+\section{Why full continuity changes the answer}\label{continuous}
+
+Let $S$ be compact metrizable and each $T_a$ a continuous map into the Vietoris hyperspace of compact subsets of $\Delta(S)$. We prove Theorem~\ref{main}(4). For the nonprobabilistic setting compare the Vietoris treatment in \cite{GT}.
+
+Suppose $E$ is a closed equivalence on $S$. Its quotient $K=S/E$ is compact metrizable. Indeed it is compact Hausdorff by closedness and second countable by the images of finite unions of basic neighborhoods under the operation $V\mapsto K\ssm q[S\ssm V]$, for the quotient map $q$. A saturated Borel set in $S$ is the preimage of a Borel set in $K$: its image and that of its complement are disjoint analytic sets covering $K$, and Lusin separation applies. Hence agreement on $\Inv(E)$ is equality of pushforwards under $q$. It is also equivalent to having a coupling carried by $E$, by disintegrating over the common image law and taking conditional products. Zero mass requires no disintegration.
+
+The new state relation $F(E)$ is closed. At label $a$ it compares
+\[
+                  \{q_*\mu:\mu\in T_a(s)\}
+\]
+for equality as elements of the compact hyperspace over $\Delta(K)$. The displayed map is continuous by continuity of pushforward and of the induced hyperspace map. Intersect these closed equality tests over the labels. In particular each $E_n$ and $E_\om$ is closed.
+
+If $sE_\om t$, fix a challenge $\mu\in T_a(s)$. For every $n$ there is a reply $\nu\in T_a(t)$ and a coupling carried by $E_n$. The pairs $(\nu,\gamma)$ satisfying these requirements form a decreasing sequence of nonempty compact sets in $T_a(t)\times\Delta(S^2)$. Equality of marginals is closed, and concentration on a closed set is closed under weak convergence, including for subprobabilities with convergent masses. Their intersection therefore gives a reply with a coupling carried by $E_\om$. The reverse direction is identical. This proves $E_\om=F(E_\om)$. Its compact metrizable quotient is a complete smooth invariant.
+
+\paragraph{Sharpness of the countable bound.}
+On the convergent sequence $\N\cup\{\infty\}$ let zero be terminal, let $n+1$ see just $n$, and let $\infty$ see itself. The successor map is Vietoris continuous. For each finite stage some two different finite heights still agree, whereas by $\om$ every point has been separated. Thus the bound in part (4) cannot be lowered uniformly.
+
+\paragraph{Measurability and topology.}
+The open and closed universal models each meet the hit hypothesis on all Borel sets without an appeal to a projection theorem for arbitrary Borel relations. In particular, compactness of individual successor sets and a closed joint graph do not imply the lower semicontinuity used by the continuous case. In Section~\ref{closed} all failures of that latter condition occur at the same point.
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{A}
+J. P. Aguilera.
+\href{https://biblio.ugent.be/publication/8670501/file/01JD20YCZ7TJZ1CY9MFRPCMZZM.pdf}{\emph{F$_\sigma$ Games and Reflection in $L(\R)$}}.
+Sections 2.2--2.3, especially Definitions 2.9--2.10, the discussion following them, and Theorem 2.11.
+
+\bibitem{GT}
+H.-P. Gumm and M. Taheri.
+\href{https://arxiv.org/abs/2202.07786}{Saturated Kripke structures as Vietoris coalgebras}.
+arXiv:2202.07786.
+
+\bibitem{K}
+A. S. Kechris.
+\href{https://doi.org/10.1007/978-1-4612-4190-4}{Classical Descriptive Set Theory}.
+Springer, 1995.
+
+\bibitem{MS}
+M. S. Moroni and P. Sánchez Terraf.
+\href{https://arxiv.org/abs/2604.06443v2}{The complexity of bisimilarity on pointmass processes}.
+arXiv:2604.06443v2, 12 November 2026.
+
+\bibitem{M}
+Y. N. Moschovakis.
+\href{https://www.math.ucla.edu/~ynm/lectures/dst2009/dst2009.pdf}{Descriptive Set Theory}.
+Second edition, 2009. Section 7C.
+\end{thebibliography}
+\end{document}

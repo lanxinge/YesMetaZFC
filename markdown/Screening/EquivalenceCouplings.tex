@@ -1,0 +1,488 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\inv}[1]{\mathcal I_{#1}}
+\newcommand{\subc}{\mathcal M}
+\newcommand{\mass}[1]{\|#1\|}
+\newcommand{\pol}{\operatorname{cap}}
+\newcommand{\kl}{\operatorname{KL}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\upset}{\mathcal U}
+\newcommand{\borel}{\mathsf B_b}
+\begin{document}
+\color{body}
+\startpaper{Extending partial couplings}{Equivalence relations, Borel separation and entropy regularization}
+\abshead
+Let $R$ be an analytic relation between standard Borel spaces. We characterize when every partial coupling carried by $R$ can be extended, without removing mass, to an optimal coupling. The criterion is difunctionality, the three-corners property of a rectangle. A maximizing pair of Borel sets is obtained by separating the unmatched masses. For an equivalence relation this gives a maximizing invariant Borel set and a countably additive minimizing coupling. In particular the Borel case gives an affirmative answer to Conjectures 1.1 and 1.2 of Jaffe. We also give a Borel insertion lemma for asymmetric triangle costs. For entropy regularization of the equivalence cost we obtain an explicit scalar equation, including an exact description of the possible gap at zero temperature.
+
+\section{The equivalence coupling problem}
+
+All spaces are standard Borel. Measures are countably additive. Write $\Pi(\mu,\nu)$ for the probability measures on a product with marginals $\mu,\nu$. Analytic sets are evaluated in the completion of the measure at hand. For an equivalence relation $E$ on $S$, let $\inv E$ be the $\sigma$-algebra of invariant Borel sets. We use the total variation convention with supremum over sets and no extra factor.
+
+\begin{theorem}\label{main}
+For an analytic equivalence relation $E$ on $S$ and any two Borel probabilities,
+\[
+ \min_{\pi\in\Pi(\mu,\nu)}\bigl(1-\pi(E)\bigr)
+    =\max_{C\in\inv E}|\mu(C)-\nu(C)|.
+\]
+Every finite measure carried by $E$ whose marginals are dominated by $\mu,\nu$, respectively, is a submeasure of some minimizer.
+\end{theorem}
+
+In the terminology of Jaffe \cite[Conjectures 1.1 and 1.2]{Jaffe}, this gives strong dualizability of every Borel equivalence relation, including every $F_\sigma$ equivalence relation on a Polish space. For analytic $E$ we explicitly use completed values on the left. The right hand side always uses Borel sets.
+
+The key step is to compare the two residual marginals of a maximal partial coupling. No limit of maximizing couplings needs to stay on a nonclosed relation. We accumulate mass by increasing partial measures and apply a separation theorem only after no further mass can be added.
+
+\subsection{Relation to earlier duality results}
+
+Jaffe establishes strong duality in particular for hypersmooth and countable Borel equivalence relations \cite{Jaffe}. Pratelli and Rigo \cite[Theorems 2--4]{PR} obtain a dual formula with universally measurable invariant sets and an infimum, as well as versions involving a conull set or finite additivity. Section~\ref{proofs} includes a short proof for the Borel case using their Theorem~2. It also gives a direct argument for analytic relations that only needs the null-set case of transport duality. We provide the underlying capacity argument in Section~\ref{capacity}.
+
+For preorders, Jaffe and Raban \cite[Theorems 1.1 and 1.2]{JR} prove dual attainment for $F_\sigma$ preorders and a reduction to one potential for a class of triangle costs. They exhibit failure of primal attainment for preorders. Section~\ref{cost} gives an extension of the dual conclusions by analytic separation and explains which use of symmetry in Theorem~\ref{main} is essential. The entropy problem in Section~\ref{entropy} is motivated by the regularized variant in \cite[Section 1.4]{Jaffe}.
+
+\section{Two separation facts}\label{separation}
+
+For a relation $R\subseteq X\times Y$ use $R[A]$ for its forward image and $R^{-1}[B]$ for the inverse image in the relational sense. If $P$ is a preorder on $S$, call $C$ increasing if $P[C]\subseteq C$.
+
+\begin{lemma}[Borel interpolation]\label{interp}
+Suppose $P$ is an analytic preorder and $A,B\subseteq S$ are analytic with $(A\times B)\cap P=\varnothing$. There is an increasing Borel $C$ with $A\subseteq C$ and $C\cap B=\varnothing$.
+\end{lemma}
+\begin{proof}
+$P^{-1}[B]$ is analytic and downward closed. Separate $A$ from this set by a Borel $C_0$ using Lusin separation \cite{Kechris}. If $C_n$ has been chosen disjoint from $P^{-1}[B]$, then $P[C_n]$ is analytic and is still disjoint from it by transitivity. Choose a Borel $C_{n+1}$ containing $P[C_n]$ and disjoint from $P^{-1}[B]$. Reflexivity makes the sequence increasing. Its union works.
+\end{proof}
+
+\begin{lemma}[Marginal null sets]\label{polar}
+Let $R\subseteq X\times Y$ be analytic and let $\alpha,\beta$ be finite Borel measures. If there is no nonzero measure on $R$ whose marginals are dominated by $\alpha,\beta$, then there are Borel sets $N,M$ with $\alpha(N)=\beta(M)=0$ and
+\[
+ R\subseteq (N\times Y)\cup(X\times M).
+\]
+\end{lemma}
+
+This is the polar-set form of the marginal problem, closely related to Kellerer's theorem \cite{Kellerer,BS}. A proof that covers analytic $R$ is given below.
+
+\section{A criterion for extending every partial matching}\label{proofs}
+
+A partial coupling is a nonnegative finite Borel measure $\gamma$ on $X\times Y$ with marginals $\gamma_X\le\mu$ and $\gamma_Y\le\nu$. Write $\subc_R(\mu,\nu)$ for the partial couplings carried by $R$, meaning $\gamma(R)=\mass\gamma$, where $\mass\gamma$ denotes total mass. Maximality refers to the usual order on measures. Maximum refers to mass. The distinction matters even on a two-by-two array.
+
+\begin{lemma}\label{greedy}
+Every $\gamma_0\in\subc_R(\mu,\nu)$ has a maximal extension in $\subc_R(\mu,\nu)$.
+\end{lemma}
+\begin{proof}
+After choosing $\gamma_n$ let
+\[
+ a_n=\sup\{\mass\eta:\eta\in
+ \subc_R(\mu-(\gamma_n)_X,\nu-(\gamma_n)_Y)\}.
+\]
+If $a_n=0$, stop. Otherwise choose such an $\eta_n$ of mass greater than $a_n/2$ and set $\gamma_{n+1}=\gamma_n+\eta_n$. In the infinite case the masses of the increments are summable, so $a_n\to0$. The sum $\gamma=\gamma_0+\sum_n\eta_n$ has the required marginal bounds and is carried by $R$. Indeed each summand is carried by a Borel subset of $R$, and the countable union of these subsets suffices. A further increment would have mass at most every $a_n$.
+\end{proof}
+
+A relation is \emph{difunctional} if
+\[
+ xRy,\quad x'Ry,\quad x'Ry'\quad\Longrightarrow\quad xRy'.
+\]
+A Borel pair $(C,D)$ is \emph{$R$-closed} if $xRy$ implies $\ind_C(x)=\ind_D(y)$. For any such pair,
+\begin{equation}\label{weak}
+ \mu(C)-\nu(D)\le 1-\pi(R)\qquad(\pi\in\Pi(\mu,\nu)).
+\end{equation}
+This follows by integration of the pointwise inequality for the difference of the indicators. Taking both complements reverses its sign.
+
+\begin{theorem}[Rectangles and maximality]\label{rect}
+For an analytic relation $R\subseteq X\times Y$ the following conditions are equivalent.
+\begin{enumerate}
+\item $R$ is difunctional.
+\item For all probabilities $\mu,\nu$, every maximal member of $\subc_R(\mu,\nu)$ has maximum mass.
+\item For all such marginals every member of $\subc_R(\mu,\nu)$ extends to an optimal full coupling for the cost $1-\ind_R$.
+\item For all such marginals,
+\[
+ \min_{\pi\in\Pi(\mu,\nu)}(1-\pi(R))
+   =\max_{(C,D)\ {\rm Borel},\,R\text{-closed}}(\mu(C)-\nu(D)).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Suppose $R$ is difunctional. On the disjoint union $X\sqcup Y$, join each $xRy$ in both directions and take the equivalence relation $E$ generated by these edges. By shortening any three consecutive edges to one, every path reduces to length at most two. Thus $E$ is analytic, and its $X$-to-$Y$ part is exactly $R$.
+
+Take any maximal partial coupling $\gamma$ from Lemma~\ref{greedy}. Its residual marginals
+\[
+ \alpha=\mu-\gamma_X,\qquad \beta=\nu-\gamma_Y
+\]
+have common mass $d=1-\mass\gamma$. They admit no further nonzero partial coupling on $R$. By Lemma~\ref{polar} there are Borel $A\subseteq X$, $B\subseteq Y$ of full $\alpha$- and $\beta$-measure, respectively, with $(A\times B)\cap R=\varnothing$.
+
+Apply Lemma~\ref{interp} on $X\sqcup Y$ to $E,A,B$. Split the resulting invariant set into its $X$ and $Y$ parts $C,D$. Then $\alpha(C)=d$, $\beta(D)=0$, and $\gamma_X(C)=\gamma_Y(D)$. Consequently
+\[
+ \mu(C)-\nu(D)=d.
+\]
+Complete $\gamma$ by adding $d^{-1}\alpha\otimes\beta$ if $d>0$. If $d=0$ use $\gamma$ itself. The resulting coupling has cost $d$ by \eqref{weak}. Any larger matched mass could likewise be completed and would violate \eqref{weak}. This proves all three consequences and permits the prescribed starting part $\gamma_0$.
+
+Conversely, if the three-corners implication fails, choose its four points so that $(x,y')\notin R$. Give each row and each column mass $1/2$. Matching $x'$ to $y$ with mass $1/2$ is maximal since only $(x,y')$ remains. The two other edges give a perfect matching. Thus both (2) and (3) fail. With marginals $\delta_x,\delta_{y'}$ the minimum cost is one while every $R$-closed pair gives difference zero, by the three-edge path. So (4) fails as well.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+An equivalence relation is difunctional. With two copies of the same space, reflexivity forces the two sets in a closed pair to be equal. These common sets are precisely the invariant Borel sets. Their complements give the absolute value.
+\end{proof}
+
+\begin{corollary}\label{supported}
+Let the finite marginals have equal mass. For analytic difunctional $R$, they agree on every Borel $R$-closed pair if and only if they have a joint Borel measure carried by $R$.
+\end{corollary}
+\begin{proof}
+Normalize if the mass is positive. At mass zero use the zero measure.
+\end{proof}
+
+\subsection{A separate check using the theorem of Pratelli and Rigo}
+
+For a Borel equivalence relation $E$, one can bypass Lemma~\ref{polar} completely. Write $\mathcal U_E$ for the universally measurable invariant sets. Theorem 2 of \cite{PR} gives
+\[
+ \inf_{\pi\in\Pi(\mu,\nu)}(1-\pi(E))
+    =\sup_{H\in\mathcal U_E}|\mu(H)-\nu(H)|.
+\]
+For any $H$ in this family take Borel $A\subseteq H$ and $B\subseteq S\ssm H$ whose union has full $(\mu+\nu)$-measure. Invariance gives $(A\times B)\cap E=\varnothing$. Lemma~\ref{interp} provides an invariant Borel representative modulo $\mu+\nu$. Thus the displayed supremum equals the supremum over $\inv E$ for every pair of marginals.
+
+Now take a maximal $\gamma$ on $E$. When $d>0$ all couplings of $\alpha/d,\beta/d$ assign zero mass to $E$, for otherwise their restrictions would yield a nonzero increment. Applying the preceding infimum formula to these residual probabilities gives invariant variation one. This value is attained by a Hahn set in the invariant $\sigma$-algebra. The original measures therefore have invariant variation at least $d$, and completing $\gamma$ gives equality and primal attainment. This argument needs the infimum theorem only for a pair for which every coupling has the same cost.
+
+\subsection{What survives under restriction}
+
+Suppose $E$ is an analytic equivalence relation on $S$, and $A,B$ are Borel subspaces of full $\mu$- and $\nu$-measure respectively. If the measures agree on $\inv E$, their joint measure from Theorem~\ref{main} is concentrated on $E\cap(A\times B)$. In particular the restricted measures agree on every relatively Borel closed pair for this restriction.
+
+There is a direct proof. Given such a pair $(U,V)$, interpolate between $U$ and $B\ssm V$. For the resulting invariant Borel $C$,
+\[
+ \mu(U)\le\mu(C)=\nu(C)\le\nu(V).
+\]
+Interchanging the sides gives equality. This proof uses no enumeration or measurability of individual equivalence classes.
+
+\section{Positive success suffices for duality}\label{positive}
+
+The intermediate formula suggested in \cite[Section 1.4]{Jaffe} asks for the infimum identity for all pairs of laws, without demanding an optimizer. There is a direct strengthening of the passage from quasi-strong to strong duality in \cite[Proposition 3.9]{Jaffe}.
+
+\begin{theorem}\label{success}
+Let $(S,\mathcal F)$ be any measurable space, $\mathcal G\subseteq\mathcal F$ a sub-$\sigma$-algebra and $E\in\mathcal F\otimes\mathcal F$ an equivalence relation. Assume all $\mathcal G$-sets are invariant. The following are equivalent, with quantification over all probability laws on $\mathcal F$.
+\begin{enumerate}
+ \item If the laws agree on $\mathcal G$, some coupling assigns $E$ strictly positive mass.
+ \item For all pairs, the infimum of the mismatch probability equals the supremum of $|\mu(C)-\nu(C)|$ over $C\in\mathcal G$.
+ \item For all pairs, both extrema in (2) are attained, with equality, and every prescribed partial matching on $E$ extends to a minimizer.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Only (1) implies (3) needs proof. The increasing construction of Lemma~\ref{greedy} works unchanged. Take a maximal partial matching with residual laws $\alpha,\beta$ of common mass $d$. On $\mathcal G$ write their densities as $f,g$ relative to $(\alpha+\beta)|_{\mathcal G}$ and set $h=\min(f,g)$. If $h$ has positive integral, the two submeasures
+\[
+             (h/f)\,\alpha,\qquad (h/g)\,\beta
+\]
+on $\mathcal F$, taking $0/0=0$, have the same nonzero restriction to $\mathcal G$. Normalize, use (1), restrict the resulting coupling to $E$ and scale back. This gives a nonzero increment, a contradiction. Thus the residuals are separated by a $\mathcal G$-set. As in Theorem~\ref{rect} this set witnesses variation $d$, and completion by a normalized product gives the minimum.
+\end{proof}
+
+The invariance hypothesis is forced by either identity in the theorem, by testing point masses on any pair in $E$. Thus the all-laws infimum identity already entails attainment. In (1) the success probability may depend on the two laws and can be arbitrarily small. No uniform estimate is needed.
+
+\begin{corollary}\label{subsigma}
+On a standard Borel space suppose $E$ is Borel and $\mathcal G\subseteq\inv E$. Then the identities in Theorem~\ref{success} hold exactly when for every probability $m$ and $C\in\inv E$ there is a $D\in\mathcal G$ with $m(C\mathbin{\triangle}D)=0$.
+\end{corollary}
+\begin{proof}
+For sufficiency take $m=(\mu+\nu)/2$ and invoke Theorem~\ref{main}. Conversely let $h=\ind_C-\mathbb E_m[\ind_C\mid\mathcal G]$. The probabilities $(1+h)m$ and $m$ agree on $\mathcal G$. By the identity and invariance their difference on $C$ vanishes. This difference is $\int h^2\,dm$. Thresholding the conditional expectation at $1/2$ gives $D$.
+\end{proof}
+
+Consequently for a given $\mathcal G$ the only possible Borel $E$ in the identity is equality of all $\mathcal G$-tests, by Dirac laws. If that relation is Borel, Corollary~\ref{subsigma} is a necessary and sufficient condition. Agreement modulo each $m$ here allows the representative to depend on $m$.
+
+\section{The capacity argument}\label{capacity}
+
+Here is a proof of the version of marginal duality used above. It is included to specify exactly where regularity of the relation enters. Equip $X,Y$ with compatible Polish topologies. For arbitrary $A\subseteq X\times Y$ write
+\[
+ c(A)=\inf\{\alpha(U)+\beta(V):
+       A\subseteq (U\times Y)\cup(X\times V),\quad U,V\text{ Borel}\}.
+\]
+For analytic $A$ we claim
+\begin{equation}\label{cap}
+ c(A)=\sup\{\mass\gamma:\gamma\in\subc_A(\alpha,\beta)\}.
+\end{equation}
+The easy inequality follows by testing a cover. We give the reverse one in three steps. This is a two-marginal form of the classical capacity method in transport.
+
+\proofstep{Continuity from below}
+Let $A_n\uparrow A$. Choose covers $U_n,V_n$ with costs tending to $\lim_n c(A_n)$. The pairs of indicators are bounded in $L^2(\alpha)\oplus L^2(\beta)$. Pass to a weakly convergent subsequence, then use convex combinations from its successive tails converging strongly to the same limit. Pass to a subsequence converging pointwise outside a fixed pair of marginal null sets. Use Borel representatives $u,v$ between zero and one.
+
+For any $(x,y)\in A$ outside those exceptional strips, all sufficiently late covering inequalities apply to $(x,y)$. Thus $u(x)+v(y)\ge1$. Set the relevant function equal to one on each exceptional null set. For each $t\in(0,1)$, the sets $\{u\ge t\}$ and $\{v\ge1-t\}$ now cover $A$ by strips. Averaging gives
+\[
+ c(A)\le\int u\,d\alpha+\int v\,d\beta=\lim_n c(A_n).
+\]
+This proves continuity. On decreasing compact sets the capacity is continuous by outer regularity. Enlarge a nearly optimal cover of the intersection to two open strips. By compactness these cover every sufficiently late compact set.
+
+\proofstep{Approximation from within}
+Fix $\eta>0$. Restrict to a compact product $C\times D$ losing at most $\eta$ in capacity, using tightness of both marginals. Represent $A\cap(C\times D)$ as the projection of a closed set in $C\times D\times\N^\N$. Successively bound witness coordinates $0,1,\ldots$ by integers $m_0,m_1,\ldots$ so that the capacity of the projection drops by less than $\eta 2^{-j-1}$ at step $j$. This is possible by continuity from below with the earlier bounds in force.
+
+The closures of these projections form a decreasing compact sequence. Their intersection $K$ is contained in $A$. Indeed, approximate a point of $K$ by projected points satisfying longer and longer initial lists of bounds, and pass diagonally to convergent witnesses. At each fixed coordinate all but finitely many witness values are in a fixed finite set. Closedness gives a witness for the point of $K$. Consequently $c(K)\ge c(A)-2\eta$.
+
+\proofstep{Compact sets}
+For compact $K$ take finite Borel partitions of its two compact projections with mesh tending to zero. Connect two cells if their product meets $K$. Give each cell the weight of its marginal measure. Finite max-flow/min-cut gives a nonnegative weighting of the edges with row and column sums bounded by these weights and total equal to the minimum weighted vertex cover. This follows by joining a source to rows and columns to a sink, and using a capacity larger than both total masses on each allowed middle edge.
+
+Every vertex cover gives a strip cover of $K$, so this mass is at least $c(K)$. Replace each positive edge weight by that multiple of the product of the two normalized cell restrictions. The resulting partial couplings are carried by the compact product of the projections, and their supports approach $K$. A weakly convergent subsequence has limit carried by $K$, mass at least $c(K)$ and marginal bounds $\alpha,\beta$. The bounds persist by integration against nonnegative continuous functions. This proves \eqref{cap}.
+
+\begin{proof}[Proof of Lemma~\ref{polar}]
+If the right side of \eqref{cap} is zero, take strip covers with summable costs. Every point of $R$ must have one coordinate lying in infinitely many corresponding covering sets. The two limsup sets are marginally null and Borel.
+\end{proof}
+
+\begin{remark}
+The compact approximation establishes a supremum for analytic sets. It does not give a plan attaining that supremum on an arbitrary analytic set. Attainment in Theorem~\ref{rect} comes from the extra rectangularity argument.
+\end{remark}
+
+\section{What remains true for preorders and triangle costs}\label{cost}
+
+\begin{proposition}\label{pre}
+If $P$ is any analytic preorder on $S$, then
+\[
+ \inf_{\pi\in\Pi(\mu,\nu)}(1-\pi(P))
+   =\max_{C\ \text{increasing Borel}}\bigl(\mu(C)-\nu(C)\bigr).
+\]
+\end{proposition}
+\begin{proof}
+By completion of a partial coupling and restriction of a full one, $\sup_\pi \pi(P)=c(P)$. For any two-strip cover $U,V$ of $P$, Lemma~\ref{interp} yields increasing Borel $C$ between $S\ssm U$ and $V$. Hence $\mu(C)-\nu(C)\ge1-\mu(U)-\nu(V)$. The reverse inequality follows by integration since no edge leaves an increasing set.
+
+For attainment let the supremum be $d$ and take increasing Borel sets $C_n$ with deficits less than $2^{-n}$. Here increasing refers to $P$ and the sets need not be nested. The deficit of an intersection of two such sets is at most the sum of their deficits, by the valuation identity and the bound on the union. The same estimate for each tail intersection and continuity of finite signed measures show that $\liminf_n C_n$ attains $d$.
+\end{proof}
+
+\begin{example}
+On $\{0,1\}\times[0,1]$ take the diagonal and all arrows $(0,x)\to(1,y)$ for $x<y$. This is an $F_\sigma$ preorder. Put Lebesgue probability on the first and second copies respectively. Rotation by a small positive amount attains success probability arbitrarily near one. Success probability one would give $X<Y$ almost surely for two variables of the same finite mean, which is impossible. See also \cite{JR}.
+\end{example}
+
+\subsection{Borel insertion of a single potential}
+
+\begin{theorem}\label{insert}
+Suppose $d:S^2\to[0,\infty]$ vanishes on the diagonal, satisfies the triangle inequality and has analytic strict sublevel sets. Let $f,g$ be bounded Borel functions with $f(x)+g(y)\le d(x,y)$. Then there exists a bounded Borel function $h$ with
+\[
+ f\le h\le -g,\qquad h(x)-h(y)\le d(x,y)\quad (x,y\in S).
+\]
+\end{theorem}
+\begin{proof}
+On $S\times\Q$ consider the diagonal together with all arrows
+\[
+ (x,t)\longrightarrow(y,u)\qquad\text{for which}\qquad d(x,y)<t-u .
+\]
+This is an analytic preorder by the triangle inequality. There is no arrow from $\{(x,t):t<f(x)\}$ to $\{(y,u):u>-g(y)\}$. Interpolate an increasing Borel set $C$ between them using Lemma~\ref{interp}. Put
+\[
+ h(x)=\sup\{t\in\Q:(x,t)\in C\}.
+\]
+The sections are nonempty and bounded above, and the supremum over rational sections is Borel. For $t$ in the section at $x$, every rational below $t-d(x,y)$ lies in the section at $y$. This proves the required inequality, and the bounds follow from interpolation.
+\end{proof}
+
+Consequently, for all such costs,
+\begin{equation}\label{KR}
+\begin{split}
+ &\sup_{\substack{f,g\in\borel(S)\\ f(x)+g(y)\le d(x,y)}}
+     \left(\int f\,d\mu+\int g\,d\nu\right)\\
+ &\hspace{18mm}=\sup_{\substack{h\in\borel(S)\\h(x)-h(y)\le d(x,y)}}
+      \left(\int h\,d\mu-\int h\,d\nu\right).
+\end{split}
+\end{equation}
+Here $\borel(S)$ denotes the bounded Borel functions. The inequalities hold pointwise on the whole space. No common sequence approximating $d$ by lower semicontinuous functions is required for the reduction in \eqref{KR}.
+
+If $d$ is bounded, the right side is attained. A maximizing sequence of potentials can be normalized at one point, which makes it uniformly bounded. Take convex combinations of tails converging in $L^2(\mu+\nu)$ as in Section~\ref{capacity} and a subsequence converging almost everywhere. Its pointwise limsup on the entire space is Borel and satisfies the same difference inequalities everywhere. Dominated convergence proves attainment. For bounded Borel $d$, Kellerer's duality \cite{Kellerer,BS} identifies this common value with the infimum of the transport cost. The assertion for unbounded $d$ in \eqref{KR} concerns just the two dual problems.
+
+\section{Entropy can distinguish measures with the same invariant law}\label{entropy}
+
+Return to a Borel equivalence relation $E$ and fix $\eps>0$. Consider
+\[
+ V_\eps=\inf_{\pi\in\Pi(\mu,\nu)}
+       \left(1-\pi(E)+\eps\kl(\pi\,\Vert\,\mu\otimes\nu)\right).
+\]
+We use natural logarithms and infinite entropy for a coupling singular in any part with respect to the reference measure. This is one of the variants proposed in \cite[Section 1.4]{Jaffe}.
+
+Let $(C_i)_{i\in I}$ list the distinct classes of positive mass for both laws. This set of classes is at most countable, since positive masses in a disjoint family are summable. Write $C_0=S\ssm\bigcup_{i\in I}C_i$ with $0\notin I$ and let $p_i=\mu(C_i),q_i=\nu(C_i)$. We can drop zero rows and columns. Fubini gives
+\begin{equation}\label{invisible}
+ (\mu\otimes\nu)\left(E\ssm
+                \bigcup_{i\in I}(C_i\times C_i)\right)=0 .
+\end{equation}
+Indeed only countably many classes have positive $\nu$-mass, and of these only the common positive classes contribute to the integral.
+
+\begin{theorem}\label{ent}
+Set $w=\exp(1/\eps)-1$. For $r>0$ and $i\in I$, let $s_i(r)$ be the unique solution in $(0,\min(p_i,q_i))$ to
+\begin{equation}\label{eqs}
+ r s_i=w(p_i-s_i)(q_i-s_i).
+\end{equation}
+Set $s_0=0$. There is a unique $r\in(0,1]$ such that
+\[
+ r+\sum_{i\in I}s_i(r)=1.
+\]
+At this value put $s_i=s_i(r)$. The unique optimizer has density constant on each positive rectangle $C_i\times C_j$, with mass table
+\begin{equation}\label{table}
+ \gamma_{ij}=\frac{(p_i-s_i)(q_j-s_j)}r+
+                           \ind_{\{i=j\in I\}}s_i .
+\end{equation}
+The minimum is
+\begin{equation}\label{entval}
+ 1+\eps\left(\sum_{p_i>0}p_i\log\frac{p_i-s_i}{p_i}
+            +\sum_{q_j>0}q_j\log\frac{q_j-s_j}{r q_j}\right).
+\end{equation}
+If $I$ is empty, these formulas give the independent coupling and value one.
+\end{theorem}
+
+\begin{proof}
+For fixed $r$, the two sides of \eqref{eqs} move in opposite directions in the indicated interval. Each solution is continuous and strictly decreasing in $r$. The function
+\[
+ \frac{1-\sum_i s_i(r)}{r}
+    =\frac{p_0}{r}+\sum_{i\in I}\frac{s_i(r)}{w(q_i-s_i(r))}
+\]
+is continuous and strictly decreasing, by the left expression for continuity and the right expression for strictness. Its value at $1$ is at most $1$. As $r\downarrow0$, it diverges if $\sum_{i\in I}\min(p_i,q_i)<1$. In the remaining case $p_i=q_i$ for all $i$ and $p_0=q_0=0$, and any single summand on the right tends to infinity. This proves existence and uniqueness.
+
+The two residual vectors in \eqref{table} both have mass $r$, so the table has the required row and column sums. Define $\pi_\eps$ by the stated constant densities. From \eqref{eqs} and \eqref{invisible} its density is almost everywhere
+\[
+ \frac{d\pi_\eps}{d(\mu\otimes\nu)}(x,y)
+ =a(x)b(y)\exp\bigl(\ind_E(x,y)/\eps\bigr),
+\quad
+ a_i=\frac{p_i-s_i}{p_i},\qquad
+ b_j=\frac{q_j-s_j}{r q_j}.
+\]
+Only indices of positive mass are used. We have $r/(r+w)\le a_i\le 1$ and $1/(r+w)\le b_j\le1/r$. The logarithms are thus bounded for the fixed $\eps$ and $r$. For every finite-entropy coupling $\lambda$ its objective equals
+\[
+ 1+\eps\left(\int\log a\,d\mu+\int\log b\,d\nu\right)
+       +\eps\kl(\lambda\,\Vert\,\pi_\eps).
+\]
+This proves \eqref{entval} and uniqueness, even when the table has infinitely many rows.
+\end{proof}
+
+\begin{corollary}\label{zero}
+The zero-temperature limit is
+\[
+ \lim_{\eps\downarrow0}V_\eps =
+                 1-\sum_{i\in I}\min(p_i,q_i).
+\]
+It equals the unrestricted minimum exactly when the two residual laws on $C_0$ are separated by an invariant Borel set up to null sets.
+\end{corollary}
+\begin{proof}
+Any finite-entropy coupling is subject to \eqref{invisible}, giving the lower bound. For any finite subset of the common classes, match the smaller mass within each selected class using products of conditional measures. Complete the residual by a normalized product. The coupling has a bounded density for the given finite selection, hence finite entropy. First send $\eps$ to zero and then enlarge the finite selection.
+
+Across distinct classes no mass can match. The remaining possible gain is exactly the largest partial matching inside $C_0\times C_0$. Its vanishing is equivalent to invariant separation, by Lemmas~\ref{polar} and \ref{interp} applied to the two finite residual measures. The argument also covers different residual totals.
+\end{proof}
+
+For equality on $[0,1]$ and identical diffuse laws, the unrestricted minimum is zero and $V_\eps=1$ for every $\eps>0$. Thus the disappearance of all mass of interest from the reference measure can persist even as the coefficient of entropy tends to zero.
+
+\section{One extra moment can prevent attainment}\label{moment}
+
+Another question in \cite[Section 1.4]{Jaffe} concerns bounded measurable equality constraints. Even with a continuous constraint and a countable $F_\sigma$ equivalence relation, a feasible constrained problem can have infimum zero and no minimizer.
+
+Let $S=\{0,1\}\times\mathbb T$, with $\mathbb T=\R/\mathbb Z$. Both marginals are the uniform mixture of Haar probability on the two layers. Within each layer identify points differing by an element of $\Q/\mathbb Z$, and put no cross-layer pairs in $E$. Fix an irrational rotation $\theta$. For the circle distance $d_{\mathbb T}$ set
+\[
+ f((i,x),(j,y))=
+ \begin{cases}
+  d_{\mathbb T}(y-x,\theta)&i=j,\\
+  -1&i\ne j.
+ \end{cases}
+\]
+Require $\int f\,d\pi=0$. A rotation of each layer by $q\in\Q/\mathbb Z$ succeeds everywhere and has moment $a=d_{\mathbb T}(q,\theta)>0$. Mix with the layer switch in proportion $a/(1+a)$ to obtain a feasible law of cost $a/(1+a)$. Taking $q\to\theta$ proves the infimum is zero. Any zero-cost coupling is carried by $E$, where $f$ is strictly positive. This precludes an optimizer. Both signs of the moment are feasible before imposing the constraint.
+
+There can even be a gap for ordinary scalar Lagrange multipliers at a boundary moment. Replace $-1$ in the definition of $f$ by $1$. The only allowed transport is rotation by $\theta$ within layers, so the constrained value is one. For every $\lambda\in\R$, the rational rotations show
+\[
+ \inf_{\pi\in\Pi(\mu,\nu)}
+        \left(1-\pi(E)+\lambda\int f\,d\pi\right)\le 0 .
+\]
+Taking $\lambda=0$ gives equality. Thus the supremum of these penalized infima is zero.
+
+\begin{proposition}[Interior moments]
+Let $f$ be a bounded Borel vector with finitely many coordinates. Suppose zero lies in the relative interior of $\{\int f\,d\pi:\pi\in\Pi(\mu,\nu)\}$. Then the constrained infimum for a Borel $E$ equals
+\[
+       \max_{\lambda}\ \inf_{\pi\in\Pi(\mu,\nu)}
+               \left(1-\pi(E)+\lambda\cdot\int f\,d\pi\right).
+\]
+\end{proposition}
+\begin{proof}
+The value $v(b)$ obtained by fixing the moment to $b$ is finite and convex on the attainable set by mixing approximating couplings. At a relative interior point a finite convex function has a supporting affine minorant, by finite-dimensional separation. Take $\lambda$ to be the negative of its slope at zero, extending off the affine hull. This gives the lower bound $v(0)$, and feasible approximations give the reverse one. Each inner infimum is also the bounded Borel transport dual by \cite{Kellerer}.
+\end{proof}
+
+\section{Parameters and deterministic transport}
+
+\begin{proposition}[Universal measurability]\label{selector}
+For each fixed analytic difunctional relation on standard Borel spaces, there is a universally measurable choice of an optimal coupling as a function of its two marginal laws.
+\end{proposition}
+\begin{proof}
+Work in the standard Borel spaces of subprobabilities. For each rational $t>0$ consider triples $(\alpha,\beta,\eta)$ such that $\eta$ is a partial coupling for $\alpha,\beta$ carried by $R$ and $\mass\eta>t$. This is analytic. Domination of the marginals can be checked on a countable generating algebra by the monotone class theorem. To see the concentration condition, write $R$ as a projection of a closed set $F$ after choosing compatible Polish topologies. A finite measure $\eta$ is carried by $R$ exactly when it has a lift carried by $F$ with the same mass. In the forward direction use a Jankov--von Neumann selector on $R$ and integrate it against the completion of $\eta$. Conversely project the lift. Conditions on the lift are Borel. This proves the assertion including the zero measure.
+
+For each $t=2^{-n}$ choose a universally measurable partial plan on the projection of that analytic set by the same selection theorem \cite{Kechris}. Whenever a positive increment is possible, take the first $n\ge1$ for which the corresponding domain contains the residual pair. The selected increment has mass greater than or equal to half the available supremum. Else take zero. Iteration, summation and completion in the proof of Theorem~\ref{rect} are universally measurable. To justify composition, fix an input probability, push it through the first universally measurable map and use a Borel version of the next map for the image law. This gives measurability in the completion of every input law.
+\end{proof}
+
+\begin{example}[Randomization can be necessary]
+Let $S=[0,1]\times\{0,1\}$ with equivalence given by equality of the first coordinate. Take $\mu$ uniform on layer zero and $\nu$ the equally weighted mixture of the uniform laws on the two layers. The optimum is zero. Yet every Borel map $T$ with $T_*\mu=\nu$ has cost one. Indeed, let $A_i=\{x:T(x,0)=(x,i)\}$. Then
+$\mu(A_i\times\{0\})\le\nu(A_i\times\{i\})$,
+so both $A_i$ are null. There are maps with the prescribed image, for example the usual splitting of the interval into two halves followed by rescaling.
+\end{example}
+
+\begin{proposition}\label{monge}
+Let $E$ be Borel. Suppose there are Borel maps $r:S\to S$, $u:S\to[0,1]$ with $r(x)Ex$ almost surely under $\mu$, and $(r,u)_*\mu=(r_*\mu)\otimes\mathrm{Leb}$. Then for every $\nu$ there is a Borel optimal transport map.
+\end{proposition}
+\begin{proof}
+The laws $r_*\mu$ and $\mu$ agree on $\inv E$. Take an optimal coupling of $r_*\mu$ with $\nu$ and disintegrate with respect to the first coordinate. Realize this Borel probability kernel by a Borel function $F(s,t)$ of its argument and a uniform variable, for example by coding $S$ into the unit interval and using conditional quantiles. The map $x\mapsto F(r(x),u(x))$ has the right image, and its success event agrees almost surely with that for the chosen coupling by transitivity and symmetry. Theorem~\ref{main} identifies the two optimal values.
+\end{proof}
+
+\paragraph{Scope.}
+The universal choice above is for a fixed relation. The maximizing invariant set and the coupling may depend on both laws. Equality on the invariant $\sigma$-algebra leads to an exact coupling even when no countable system of Borel invariants separates the classes. This last point is useful when the equivalence relation itself is obtained by a countable approximation process.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{BS} M. Beiglböck and W. Schachermayer.
+\href{https://arxiv.org/abs/0807.1468}{Duality for Borel measurable cost functions}.
+See Theorem 3 in the preprint for the marginal duality result of Kellerer.
+
+\bibitem{Jaffe} A. Q. Jaffe.
+\href{https://doi.org/10.1214/23-EJP1016}{A strong duality principle for equivalence couplings and total variation}.
+\emph{Electronic Journal of Probability} 28 (2023).
+Conjecture numbers follow \href{https://arxiv.org/abs/2207.14239v2}{arXiv:2207.14239v2}.
+
+\bibitem{JR} A. Q. Jaffe and D. Raban.
+\href{https://arxiv.org/abs/2509.21616v3}{Coupling theory, optimal transport, and Strassen's theorem for eventual domination}.
+arXiv:2509.21616v3, 2026.
+
+\bibitem{Kechris} A. S. Kechris.
+\href{https://doi.org/10.1007/978-1-4612-4190-4}{Classical Descriptive Set Theory}.
+Springer, 1995.
+
+\bibitem{Kellerer} H. G. Kellerer.
+\href{https://doi.org/10.1007/BF00532047}{Duality theorems for marginal problems}.
+\emph{Zeitschrift für Wahrscheinlichkeitstheorie und Verwandte Gebiete} 67 (1984).
+
+\bibitem{PR} L. Pratelli and P. Rigo.
+\href{https://doi.org/10.1214/24-ECP586}{Some duality results for equivalence couplings and total variation}.
+\emph{Electronic Communications in Probability} 29 (2024), paper 17.
+See also \href{https://arxiv.org/abs/2311.08794}{arXiv:2311.08794}.
+\end{thebibliography}
+\end{document}

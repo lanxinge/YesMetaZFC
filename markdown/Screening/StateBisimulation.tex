@@ -1,0 +1,391 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\bs}{\mathrel{\sim_{\rm s}}}
+\newcommand{\be}{\mathrel{\sim^\times_{\rm s}}}
+\newcommand{\mor}{\mathrel{\le_{\rm B}}}
+\newcommand{\bi}{\mathrel{\sim_{\rm B}}}
+\newcommand{\sh}{\mathsf H}
+\newcommand{\mass}[1]{\|#1\|}
+\newcommand{\bsum}{\mathop{\textstyle\bigoplus}}
+\newcommand{\WO}{\mathrm{WO}}
+\newcommand{\LO}{\mathrm{LO}}
+\newcommand{\Eq}{\operatorname{Eq}}
+\newcommand{\cant}{2^\om}
+\newcommand{\en}{\operatorname{en}}
+\begin{document}
+\color{body}
+\startpaper{State bisimilarity and countable branching}{Atomic transitions, measurable choices and the complexity of terminating processes}
+
+\abshead
+We consider two questions from Section 6 of Moroni and Sánchez Terraf \cite{MS}. With Borel enumerations of countably many discrete transitions per label, state bisimilarity is classifiable by countable structures, even for infinite countable supports. With unrestricted branching, a class can be $\Pie^1_2$-complete on a compact space with open transition graphs and paths of length at most two. Under hit measurability alone a class can code any set of reals. We also construct an image-countable non-uniform process in ZFC, calculate the Borel degrees of bounded-height bisimilarity on ordinary trees, and give criteria and counterexamples for restriction of bisimulations.
+
+\section{Definitions and scope}
+
+Throughout, $S$ is standard Borel, the label set is countable and $\Delta(S)$ denotes the standard Borel space of subprobability measures with its evaluation $\sigma$-algebra. A nondeterministic labelled Markov process (NLMP) assigns to $s,a$ a Borel subset $T_a(s)$ of $\Delta(S)$. The required measurability in \cite[Definitions 3.1--3.2]{MS} is
+\[
+ \sh_a(D)=\{s:T_a(s)\cap D\ne\varnothing\}\ \text{Borel}
+            \qquad(D\subseteq\Delta(S)\ \text{Borel}).
+\]
+We call this the hit condition. The incidence set $\{(s,\mu):\mu\in T_a(s)\}$ is a separate object. For a measurable labelled transition system (MLTS) replace $\Delta(S)$ by $S$ in this definition. The associated NLMP uses the measures $\delta_u$ for the successors $u$. The Dirac map is a Borel isomorphism onto a Borel set. When we say a graph is open for an MLTS, this refers to the point-successor graph in $S^2$.
+
+A set $C$ is $R$-invariant if $xRy$ implies $\ind_C(x)=\ind_C(y)$. A state bisimulation is a symmetric relation $R$ such that whenever $sRt$, every $\mu\in T_a(s)$ has a match $\nu\in T_a(t)$ with
+\[
+                \mu(C)=\nu(C)\quad\text{for every $R$-invariant Borel $C$}.
+\]
+We write $s\bs t$ if such a relation contains $(s,t)$. The relation witnessing a pair need not be measurable.
+
+For two processes an external state bisimulation $R\subseteq S\times S'$ has matching in both directions. Now require $\mu(C)=\nu(D)$ for every Borel $R$-closed pair, i.e.\ $xRy$ implies $\ind_C(x)=\ind_D(y)$. Denote external bisimilarity by $\be$. These are the definitions of \cite[Section 3]{MS}. Ordinary bisimulation of labelled transition systems (LTSs) matches successor \emph{points} by the relation itself, in both directions. A match of Dirac measures using invariant tests need not, a priori, be a match of points.
+
+\subsection{Summary of the results}
+
+\begin{theorem}\label{intro}
+For standard Borel processes with countably many labels the following statements hold.
+\begin{enumerate}
+ \item If the incidence sets are Borel with countable sections and the transition measures are discrete, then $\bs$ is Borel reducible to isomorphism of countable structures. In particular this holds for every finitely supported uniform NLMP in \cite[Definition 5.8]{MS}.
+ \item For countable sections and discrete measures under the hit condition alone, each class of $\bs$ is Borel. There is a non-uniform MLTS of this kind for which $\bs$ is not analytic.
+ \item For unrestricted sections, even a terminating MLTS on a compact metrizable space with open graphs can have a $\Pie^1_2$-complete class. With only the hit condition one can prescribe an arbitrary subset of Cantor space as the trace of a class.
+\end{enumerate}
+\end{theorem}
+
+Sections~\ref{atomic}--\ref{negative} prove this theorem. Sections~\ref{lower} and \ref{rest} address the lower bounds and the restriction problems in \cite[Section 6]{MS}. We write $E\mor F$ for Borel reducibility and $E\bi F$ for reducibility in both directions. Classification by countable structures means a Borel map into a standard coding space of structures with domain $\N$ in one countable language, with equivalence exactly isomorphism of the codes.
+
+The reduction in Section~\ref{uniform} uses the three moves of Forejt, Jančar, Kiefer and Worrell \cite[Section 3]{FJKW}. The main points needed here are the passage from invariant tests to equality of masses on classes, and a countable Borel implementation with real weights. The counterexamples use only Dirac measures.
+
+\section{Atomic measures and approximation}\label{atomic}
+
+A discrete measure is a countable sum of point masses. Its value on an arbitrary set will mean the sum of the weights of the atoms in that set. Write $\mu\equiv_E\nu$ for equality on each class of an equivalence relation $E$, using these sums. For now assume only that all measures are discrete and each $T_a(s)$ is at most countable. In particular, no joint enumeration is assumed.
+
+Define $E_0=S^2$. Given $E_\xi$, put $sE_{\xi+1}t$ if, for every $a$, the two sets of $\equiv_{E_\xi}$-classes of measures in $T_a(s)$ and $T_a(t)$ are equal. Take intersections at limits. This gives a decreasing sequence of equivalence relations by induction. Agreement on finer classes implies agreement on coarser classes by summing over the countably many classes of positive mass.
+
+\begin{lemma}\label{classes}
+For every $\xi<\om_1$ each $E_\xi$-class is Borel. Every state bisimulation is contained in $E_{\om_1}$.
+\end{lemma}
+\begin{proof}
+The first assertion at zero and at countable limits is immediate. For a fixed discrete $\mu$ let $(C_i)$ list without repetitions the $E_\xi$-classes meeting its positive atoms. The induction hypothesis makes these Borel. The test
+\[
+ D_\mu=\{\nu:\nu(S)=\mu(S),\quad \nu(C_i)=\mu(C_i)\ \text{for all }i\}
+\]
+is Borel. For discrete $\nu$ it is exactly $\nu\equiv_{E_\xi}\mu$. Equality of totals rules out missing mass, including when $\mu=0$. For a fixed $s$ impose at $t$, for each label $a$,
+\[
+ t\in\bigcap_{\mu\in T_a(s)}\sh_a(D_\mu),
+ \qquad t\notin\sh_a\left(\Delta(S)\ssm\bigcup_{\mu\in T_a(s)}D_\mu\right).
+\]
+These are Borel conditions and express both directions. They give the class of $s$ at $\xi+1$.
+
+For the second assertion, if $R\subseteq E_\xi$ then every $E_\xi$-class is $R$-invariant. For $\xi<\om_1$ one can therefore apply the state matching rule to each such class with the same matching measure. Induction gives $R\subseteq E_{\om_1}$.
+\end{proof}
+
+\begin{proposition}\label{fixed}
+$E_{\om_1}$ is fixed by the successor rule and is precisely state bisimilarity. On a disjoint sum of two processes its cross part is external state bisimilarity.
+\end{proposition}
+\begin{proof}
+Take $sE_{\om_1}t$ and $\mu\in T_a(s)$. At every countable $\xi$ a match agrees on the $E_\xi$-classes. Some single $\nu$ works for unboundedly many $\xi$, since the set of possible matches is countable. On the union of the two sets of atoms, there is a countable stage after which the restrictions of the $E_\xi$ no longer change. Indeed, take the supremum of the separation times of the countably many pairs eventually separated. Thus $\mu\equiv_{E_{\om_1}}\nu$. The reverse direction of matching follows in the same way.
+
+Equality of these sums implies agreement on all invariant Borel sets, so $E_{\om_1}$ is a state bisimulation. Use Lemma~\ref{classes} for maximality.
+
+For an external relation the two traces of any class in the induction of Lemma~\ref{classes} are a closed pair. This proves containment in the cross part. Conversely, for matching measures on different sides, every class of positive common mass has atoms on both sides. A pair closed for the cross part is constant on those atoms in each class, with the same value on both sides. Summing proves the external matching condition. In forming the disjoint sum one extends the measures by zero. The embeddings on measure spaces are Borel and have Borel image, so the hit condition is preserved.
+\end{proof}
+
+\begin{proposition}\label{classend}
+For every $s$ there is a countable $\xi_s$ such that $[s]_{\bs}=[s]_{E_{\xi_s}}$. In particular every bisimilarity class is Borel.
+\end{proposition}
+\begin{proof}
+Let $A_s$ be the countable set reachable from $s$ in finitely many steps along positive atoms, including $s$ itself. Choose a countable $\alpha$ after which $E_\xi$ has stabilized on $A_s$. We show that $\xi_s=\alpha+\om$ suffices.
+
+Suppose $sE_{\alpha+\om}t$. Each $u\in A_t$ has some $v\in A_s$ with $uE_{\alpha+1}v$. Indeed, for a path of length $k$ start at $E_{\alpha+1+k}$ and follow matches, reducing the stage by one per edge. A positive atom has positive mass in its class, so a matching positive atom exists. Put $A=A_s\cup A_t$. On $A$, every point now has an $E_{\alpha+1}$-representative in $A_s$. By transitivity and stabilization there,
+\[
+                    E_\alpha\!\upharpoonright A=E_{\alpha+1}\!\upharpoonright A .
+\]
+Take this common relation on $A$ and add the diagonal off $A$. It is a state bisimulation because all transition mass from $A$ stays in $A$ and the successor rule gives equality of class masses. Thus $s\bs t$. The other inclusion follows from Lemma~\ref{classes}.
+\end{proof}
+
+All these arguments concern individual classes. The uniformity needed for a Borel reduction of the entire relation enters next.
+
+\section{A uniform expansion by finite tests}\label{uniform}
+
+Assume there are Borel enumerations, on $D_a=\{s:T_a(s)\ne\varnothing\}$,
+\[
+ T_a(s)=\{\mu_{san}:n\in\N\},\qquad
+ \mu_{san}=\sum_{k\in\N}p_{sank}\delta_{x_{sank}}.
+\]
+All weights are nonnegative real numbers, their sum for each $s,a,n$ is at most one, and repetitions of atoms and measures are allowed. This includes Definition 5.8 of \cite{MS} without the finiteness requirement.
+
+This hypothesis is equivalent, for discrete transitions, to Borel incidence with countable sections. The forward direction uses Borel evaluation of the sums and countable unions of graphs. For the converse use Lusin--Novikov \cite{K} on incidence, then on
+\[
+ \{(\mu,x):\mu(\{x\})>0\}.
+\]
+The latter is Borel by integration of the diagonal indicator, and its sections are countable. At the first step repeat the first defined value when padding is necessary. At the second step keep the weight only at the first occurrence of each atom, giving all padding weight zero. At a zero measure take $s$ for every dummy point. All these operations are Borel.
+
+\subsection{The three moves}
+
+Use three disjoint sorts of states and disjoint sorts of labels. Form an ordinary LTS with transitions
+\[
+ \begin{array}{rcll}
+  s &\xrightarrow{a}& (s,a,n) & (s\in D_a),\\
+  (s,a,n)&\xrightarrow{q}& (s,a,n,F)
+       & \left(\sum_{k\in F}p_{sank}>q\right),\\
+  (s,a,n,F)&\xrightarrow{\#}&x_{sank} &(k\in F).
+ \end{array}
+\]
+Here $q\in\Q\cap[0,1)$ and $F$ ranges over nonempty finite sets of indices of positive weight. The state space is standard Borel and all successor sets have Borel enumerations. The middle move uses strict rational thresholds and finite samples, so it works for arbitrary real weights with no enumeration of all subset masses.
+
+Forejt et al.\ \cite[Lemma 3.3 and the subsequent discussion]{FJKW} use distributions, subsets of their supports and a factor of three in the approximation stages. We use the following finitary version of the mass test to retain countability and measurability in the present setting.
+
+\begin{lemma}\label{finite}
+Fix an equivalence $E$ on $S$. Two enumerated measures have equal mass on every $E$-class if and only if, for each $q$, every legal finite test on either side admits a legal test at the same $q$ on the other side representing exactly the same set of $E$-classes.
+\end{lemma}
+\begin{proof}
+A finite test represents finitely many classes of positive mass with combined mass greater than $q$. If masses agree, take one positive index from each such class on the other side, then add finitely many indices from their union to exceed $q$. Conversely, the rational numbers $q$ for which a test representing just one specified class exists are precisely those in $[0,1)$ strictly below its mass. This includes the empty lower cut for zero mass. Matching in both directions gives equality of all these cuts.
+\end{proof}
+
+Let $L_\xi$ denote ordinary bisimulation approximations on the expansion, starting from all pairs, matching successors in both directions at the successor step and intersecting at limits.
+
+\begin{theorem}\label{factor}
+For every ordinal $\xi$,
+\[
+                       L_{3\cdot\xi}\!\upharpoonright S=E_\xi .
+\]
+Consequently the assignment of the original state to the root of its expanded process reduces state bisimilarity to ordinary bisimilarity on a uniformly measurable LTS.
+\end{theorem}
+\begin{proof}
+Given the assertion at $\xi$, the next step compares two test vertices by equality of the represented sets of $E_\xi$-classes. The second step compares measure vertices by Lemma~\ref{finite}. The third is the matching of the sets of measure classes at each label. A zero measure has a vertex with no threshold moves. An empty collection of measures has no first move, so these two cases are distinguished. At a limit $\lambda$, use the cofinality of the stages $3\cdot\xi$ for $\xi<\lambda$ in $3\cdot\lambda$. This explains the order of multiplication.
+
+At $\om_1$ both chains are fixed. For the ordinary chain this follows by the same unbounded repetition of a reply as in Proposition~\ref{fixed}, or by applying it to point masses. The ordinary fixed point matches actual points. Since $3\cdot\om_1=\om_1$, the conclusion follows.
+\end{proof}
+
+\subsection{A Borel code by countable structures}
+
+One can now apply \cite[Theorem 5.24]{MS}. Here is also a direct verification. Unfold the expansion from the given root into a tree of finite histories, recording a label and an index in the Borel successor enumeration for each edge. Add a further arbitrary natural number to each such record, so every edge is repeated infinitely often. Membership of any fixed finite history is a Borel test by finite composition. Code the tree on a fixed countable domain, with a unary predicate for active nodes, a root predicate, one edge predicate per label, and infinitely many permanently unused elements.
+
+An isomorphism yields an ordinary bisimulation by taking the endpoints of corresponding histories. Conversely, at any related pair of vertices match their children by a bijection respecting labels and ordinary bisimilarity of endpoints. Within each realized label and bisimilarity class the multiplicities on both sides are countably infinite. Iterating these bijections down the levels and pairing unused elements gives an isomorphism. The bijections need not depend measurably on a pair of inputs. The individual codes do. This proves part (1) of Theorem~\ref{intro}.
+
+\section{What can happen without enumerations}\label{negative}
+
+We give three Dirac examples. Each has roots, a disjoint middle level, and a sink. Every root uses the same label $c$, exclusively and nontrivially, to reach the middle level. Each middle point uses a common marker and possibly additional labels to reach the sink. Use distinct labels throughout for these roles. The \emph{signature} of a middle point is its set of enabled labels. A real tag is implemented by enabling its one-bits as labels, using a Borel injection into $\cant$. For compact examples the tags below are already elements of Cantor spaces, and the bit tests are clopen.
+
+\begin{lemma}\label{signature}
+Two roots are state bisimilar precisely when they see the same set of signatures. If the middle levels and graphs are Borel, the relation between roots is $\Pie^1_2$.
+\end{lemma}
+\begin{proof}
+Every related pair in any state bisimulation has the same enabled labels. Any specified signature therefore defines an invariant Borel fiber, by the hit condition and countability of labels. The Dirac matching rule forces equality of the sets of signatures seen by roots. Conversely group the middle points by signature, the roots by equality of these sets, and the sink by itself. This is an ordinary bisimulation and hence a state bisimulation. With Borel graphs the equality says in each direction that for every successor there exists a successor of the other root with the same signature, a Borel test after the two real quantifiers.
+\end{proof}
+
+\subsection{Countably many choices, Borel classes, nonanalytic relation}
+
+Let $\LO$ be the standard Borel space of codes for linear orders on subsets of $\N$. Let $\lambda(x)$ be the order type of the maximal well-ordered initial segment of $x$. For every countable ordinal $\alpha$ the set
+\[
+                          \{x:\lambda(x)>\alpha\}
+\]
+is Borel. To see this, define $P_\alpha(x,n)$ to mean that $n$ belongs to the field and that its strict predecessors have order type $\alpha$. Every predecessor must satisfy some $P_\beta$ for $\beta<\alpha$ and every $\beta<\alpha$ must be represented among them. These are countable Borel operations by induction. The test is exact because ranks of distinct such predecessors are strictly ordered and together exhaust $\alpha$. Existence of an $n$ satisfying $P_\alpha$ is the required test.
+
+Choose one code $w_\alpha\in\WO$ of each countable order type and put
+\[
+                   F(x)=\{w_\alpha:\alpha<\lambda(x)\}.
+\]
+Each value is countable. For \emph{every} fixed subset $D$ of $\LO$, the hit set of $F$ is empty if $D$ contains no chosen code. Otherwise it is $\{\lambda(x)>\alpha\}$ where $\alpha$ is the least index with $w_\alpha\in D$. Yet the graph of $F$ is not analytic. Its second projection would be an analytic subset of $\WO$ of unbounded countable order types, contrary to boundedness \cite{K}. This construction uses choice, and no hypothesis on the continuum.
+
+Use distinct middle signatures indexed by $\LO$ and one extra dummy signature $*$. For roots $P_x$ and $Q_{x,y}$ take the following sets of middle successors, writing their indices:
+\[
+ P_x:\quad F(x)\cup\{*\},\qquad
+ Q_{x,y}:\quad F(x)\cup\{*,y\}.
+\]
+For Borel tests these hit sets are Borel by the preceding calculation and the Borel test on $y$. By Lemma~\ref{signature},
+\[
+                      P_x\bs Q_{x,y}\quad\Longleftrightarrow\quad y\in F(x).
+\]
+Thus $\bs$ is not analytic. A Borel successor enumeration on the $P_x$ would give a Borel graph of $F$ by countable union and deletion of the dummy. This violates uniformity in \cite[Definition 5.16 and Lemma 5.17]{MS}. Proposition~\ref{classend} still applies. This proves Theorem~\ref{intro}(2).
+
+\subsection{Arbitrary traces under hit measurability}
+
+Write $K=2^\om$. Given any $A\subseteq K$, take roots $r_*$ and $r_x$ for $x\in K$ and one middle state $d_y$ of tag $y$ for each $y\in K$. Let $r_*$ see every $d_y$. The root $r_x$ sees every $d_y$ except that it omits $d_x$ if $x\notin A$. The space is a finite topological sum of compact metrizable spaces.
+
+Each successor set is open in the middle level. The hit set among roots for any nonempty part of that level misses at most one root and is open. Thus all the required tests are measurable, with no definability requirement on $A$. By the signature lemma,
+\[
+                      r_*\bs r_x \quad\Longleftrightarrow\quad x\in A.
+\]
+Joint incidence here can indeed be very irregular. The next example removes that feature.
+
+\subsection{Open graphs and a complete class}
+
+Fix a $\Pie^1_2$-complete $A\subseteq K$, and open sets $U_n\subseteq K^3$ with
+\begin{equation}\label{quant}
+       x\in A\quad\Longleftrightarrow\quad
+        \forall y\in K\ \exists z\in K\ \forall n\ (x,y,z)\in U_n.
+\end{equation}
+For instance use a universal $\Pie^1_2$ set and interleave the parameter and the tested real. The inner analytic predicate is the projection of a closed set with a Baire-space witness. Embedding Baire space as a $G_\delta$ in $K$ gives the indicated open tests \cite{K}.
+
+Use the same compact root space. The middle level is the topological sum of a copy of $K^2$ with points $d_{u,y}$ and a copy of $K^3$ with points $h_{u,y,z}$. Both types carry the tag $(u,y)$. Add guard labels $g_n$, all enabled at $d_{u,y}$, and enabled at $h_{u,y,z}$ exactly when $(u,y,z)\in U_n$. All enabled labels there lead to the single isolated sink. The root $r_*$ sees the whole middle level and
+\[
+         r_x\ \text{sees every }h_{u,y,z}
+              \ \text{and exactly the }d_{u,y}\text{ with }u\ne x .
+\]
+
+All graphs are open in $S^2$. The test $u\ne x$ is open and all other tests are open within clopen components. In particular every fixed hit test has open inverse image, since it is a union of open sections. Each state has a Borel set of successors. The space is compact metrizable and every path has length at most two.
+
+The missing signature of $d_{x,y}$ can be supplied only by some $h_{x,y,z}$ satisfying every guard. Hence Lemma~\ref{signature} and \eqref{quant} give $r_*\bs r_x$ exactly on $A$. The class of $r_*$ consists solely of roots and is $\Pie^1_2$-complete under continuous reductions. The relation itself has this same complexity by the lemma and the Borel comparison on the other levels. This proves Theorem~\ref{intro}(3). In the associated NLMP the incidence is relatively open in the compact Dirac copy and therefore Borel in $S\times\Delta(S)$.
+
+\subsection{One label and the first possible height}
+
+Assign leaves height zero and take the supremum of successor heights plus one \emph{inside} the supremum. Equivalently $h(s)=\sup_{s\to u}(h(u)+1)$ for a well-founded state. For a one-label MLTS, the height bound $\om$ still gives smooth bisimilarity under hit measurability alone. Indeed the finite-height levels are Borel, as is their union. At height at most $n$ there are only finitely many types. The next type records which previous types are seen, each by a Borel hit test. Each such type is invariant under every state bisimulation, by induction using its Borel fiber. The states of height at most $\om$ are exactly those seeing only finite-height states. They form a Borel set. There the list of finite types seen is a complete real invariant, since identical lists give ordinary matching. At height at most $\om+1$, with Borel incidence, equality of the sets of these real invariants is a $\Pie^1_2$ test and again gives state bisimilarity. All the real fibers just used are Borel and invariant in the ambient process, by the same induction.
+
+This bound is sharp. Replace the middle-to-sink layer in each example by a one-label construction. Use the compact space $\om+1$ with isolated points $c_n$ and limit $c_\infty$, giving $c_{n+1}$ the single successor $c_n$ and leaving $c_0,c_\infty$ terminal. Send every middle point to every $c_{2n}$ and also to $c_{2n+1}$ exactly when the $n$th old label was enabled there. Roots keep their nonempty sets of middle successors. Middle points have height $\om$ and roots have height $\om+1$. All tests on the middle layer are recovered by the heights of the finite successors seen. The comparison of roots is unchanged. Openness of the graphs in the third example is preserved, by isolation of the $c_n$ and openness of the enabling tests. The new graphs satisfy the hit condition in all three cases.
+
+\section{Exact degrees on countable trees}\label{lower}
+
+Here we return to ordinary, countably branching one-label systems. Let $B_\theta$ denote ordinary bisimilarity of nonempty rooted trees on $\N^{<\om}$ of root height at most $\theta$, with the usual Borel coding by subsets. For a countable bound this domain is Borel by the countable recursion defining the height bounds. Unfolding gives the same degree for pointed countable one-label LTSs with that height bound. One can code each tree on $\N$ using isolated unused points. Conversely finite paths from the root form a Borel unfolding, preserving height and bisimulation.
+
+\begin{remark}[Indexing]
+We give both indexing conventions explicitly. The least $\xi$ at which the root fails the length test $\varphi_{\xi+1}$ in \cite[Definition 2.4]{MS} is $h(\varnothing)$. The supremum over all nodes of their heights plus one in \cite[Definition 2.6]{MS} is $h(\varnothing)+1$. For a one-node tree these numbers are zero and one. We use the written definitions when comparing bounds.
+\end{remark}
+
+For an equivalence relation $E$ on a standard Borel space let $E^+$ compare finite or countably infinite lists by equality of the sets of $E$-classes represented, including the empty list. Lists can be coded by sequences with a special ignored symbol. Set
+\[
+ J_0\ =\ \text{equality on }2^\om,\qquad
+ J_{\alpha+1}=J_\alpha^+,\qquad
+ J_\lambda=\left(\bsum_{\gamma<\lambda}J_\gamma\right)^+
+        \quad(0<\lambda<\om_1\text{ limit}).
+\]
+The sum keeps distinct tags inequivalent. This defines the limit convention used here for the Friedman--Stanley jumps \cite{FS}. The convention at a limit is important since a root can see one countable set of children with heights cofinal below the bound.
+
+\begin{theorem}\label{heights}
+For every $\alpha<\om_1$ one has $B_{\om+\alpha}\bi J_\alpha$. Thus the tree rank bound $\om+2$ of \cite[Theorem 2.22]{MS}, in the whole-tree convention, gives equality of countable sets of reals.
+\end{theorem}
+\begin{proof}
+Two rooted trees are bisimilar exactly when their children realize the same set of bisimilarity types. For the reverse implication take a union of witnessing bisimulations between subtrees and add the pair of roots. Bisimilarity preserves well-founded height, by induction on height using matching in both directions.
+
+At $\om$ the preceding finite-type calculation gives the upper bound. For $x\in 2^\om$, attach to a fresh root a finite chain of height $2n$ for every $n$, and one of height $2n+1$ when $x(n)=1$. The resulting tree has height $\om$ and remembers $x$.
+
+At a successor use the list of the earlier codes of the child subtrees. For the converse graft trees obtained from the earlier reduction under a fresh root, once per listed object. A root with no children represents the empty set.
+
+Let $\lambda$ be a nonzero countable limit. Tag each child subtree by the least $\gamma<\lambda$ with height at most $\om+\gamma$ and use its $J_\gamma$-code. This tag is Borel by the bounded height tests and invariant by height preservation. It exists because $\om+\lambda$ is a limit. This gives the upper reduction.
+
+For the lower reduction take a tagged input $(\gamma,x)$ from the list. Start with the tree for $x$ of height at most $\om+\gamma$. Put it and a fixed marker tree of height $\om+\gamma+1$ under a fresh node. Trees of each such countable height exist, for instance by using finite decreasing sequences in a well-order. This wrapper has height exactly $\om+\gamma+2<\om+\lambda$. Different tags are distinguished by height. At a fixed tag, the taller marker cannot match the input tree, so bisimilarity of the wrappers tests precisely the required equivalence. Graft all wrappers under the main root. The height is at most $\om+\lambda$.
+
+For any fixed countable bound all branchings of the definition over earlier bounds are countable. Grafting, passing to child subtrees and assembling lists are Borel on the usual codes. This completes the induction.
+\end{proof}
+
+\subsection{Strictly beyond eventual equality}
+
+Write $E_{\rm tail}$ for eventual equality of binary sequences, often denoted by $E_0$. Its classes can be enumerated by finite bit changes, so $E_{\rm tail}\mor J_1$. We include a short forcing proof of strictness to make the obstruction explicit.
+
+Suppose a Borel $f$ reduced $J_1$ to $E_{\rm tail}$. In any forcing extension it still does, since a counterexample to reduction lies in a Borel set coded in the ground model, and emptiness of a Borel code is absolute. Use a total Borel code for $f$ by coding its output bits as Borel sets. Force with finite sequences from the ground-model Cantor space ordered by end extension. The union $\dot u$ enumerates all old reals, since requiring any specified real is dense. In the product forcing the two enumerations are $J_1$-equivalent. Some pair of conditions $(p,q)$ therefore forces the outputs to agree beyond a fixed $N$.
+
+For each $n\ge N$, $p$ decides bit $n$ of $f(\dot u)$. Otherwise two extensions giving opposite bits could each be combined with one extension of $q$ deciding the other output bit. Strengthen $p$ to decide the finite prefix as well. The resulting condition forces $f(\dot u)$ equal to a ground real $z$. The Borel fiber $f^{-1}(\{z\})$ must then have a ground element $v$, by the same absoluteness. The reduction would force $v$ to enumerate all old reals, impossible since an old real missing from $v$ remains missing. This proves $J_1\not\mor E_{\rm tail}$.
+
+\subsection{No bound on height}
+
+A single universal uniformly measurable one-label system already realizes isomorphism of countable graphs as a lower bound. Given a graph $G$ on $\N$, use one vertex for each finite tuple, starting with the empty tuple. Its successors include all one-point extensions. Add a finite chain as one more successor, of height coding the tuple length, the equality pattern and the full induced atomic graph diagram in tuple order. This is a Borel construction.
+
+Tuple vertices admit infinite paths and therefore cannot match finite chain vertices. Related tuple vertices must have identical diagrams by matching the marker, and the extension moves give the back-and-forth property. Alternating choices enumerating the two copies of $\N$ yields an isomorphism. Conversely every isomorphism induces a matching of tuples and chains. The systems can be assembled on a single standard Borel space by retaining $G$ as a coordinate and using a fixed countable set of vertex codes. All transitions then have countable Borel enumerations. Ordinary and state bisimilarity agree by Proposition~\ref{fixed} applied to Dirac measures.
+
+The same proof directly codes any fixed countable relational language. At tuple length $n$ record the diagrams for the first $n$ relation symbols, together with equality and length. Every finite assertion about the resulting bijection is eventually checked. Functions can be replaced by their graph relations. Thus the upper bound by countable structures is sharp in the sense of Borel reducibility.
+
+\section{Restricting a given bisimulation}\label{rest}
+
+In a Borel substructure $A$ every transition from $A$ is concentrated on $A$, and the new transitions are restrictions of the old ones. This is \cite[Definition 4.5]{MS} for measurable $A$. The following gives a sufficient condition in the setting of Lemmas 4.14 and 4.19 there. A relation $R$ is difunctional (also called $z$-closed) if $xRy$, $x'Ry$ and $x'Ry'$ imply $xRy'$.
+
+\begin{theorem}\label{restrict}
+An analytic equivalence relation that is a state bisimulation restricts to a state bisimulation on every Borel substructure. On two Borel substructures its cross restriction is an external state bisimulation. More generally any analytic difunctional external state bisimulation restricts externally to Borel substructures on the two sides. No atomicity assumption is needed.
+\end{theorem}
+\begin{proof}
+First let $E$ be the analytic internal equivalence, $A,B$ the two substructures and $\mu,\nu$ matched laws from related states in $A,B$. Given a relatively Borel closed pair $(U,V)$ for $E\cap(A\times B)$, $U$ and $B\ssm V$ have disjoint $E$-saturations. There exists an invariant Borel $C$ containing $U$ and disjoint from $B\ssm V$. Indeed, separate $U$ from $E[B\ssm V]$ by a Borel set. Repeatedly separate the saturation of the previous Borel set from the same forbidden analytic set using Lusin separation. The union is invariant and Borel. Thus
+\[
+           \mu(U)\le\mu(C)=\nu(C)\le\nu(V).
+\]
+Reversing the roles gives equality. With $A=B$, every invariant Borel test on $A$ gives such a pair by duplication. This proves both internal assertions.
+
+For external $R$, form the equivalence relation generated by $R$ on the disjoint sum of the two spaces. Difunctionality shortens every three-edge alternating path to one edge. The resulting equivalence is analytic and has cross part exactly $R$. Its invariant Borel sets have $R$-closed traces. Therefore matched measures, extended by zero, agree on these sets. The preceding argument applies verbatim to the two subspaces. Difunctionality passes to restrictions.
+\end{proof}
+
+For an equivalence relation $E$ say that invariant Borel sets separate its classes if each inequivalent pair is distinguished by one such set. This is $E=R(\Sigma(E))$ in \cite{MS}. For two discrete matched laws it suffices: on the countable union of their atoms, any given class can be isolated by a countable intersection of invariant Borel tests, one excluding each outside atom. Thus the two laws have equal class masses. This gives restriction by the positive-mass argument of Proposition~\ref{fixed}. The next examples test these hypotheses separately.
+
+\begin{example}[Point masses without separation]\label{badatom}
+Let the target space be $K=2^\om$ with no transitions. Split it into a non-Borel set $D$ and its complement. Adjoin two isolated roots $s,t$ with unique transitions to $\delta_u,\delta_v$ respectively, where $u\in D$ and $v\notin D$. Take $E$ with classes $\{s,t\},D,K\ssm D$. On the target level the invariant Borel tests are trivial. Thus $E$ is a state bisimulation.
+
+On the four-point substructure $\{s,t,u,v\}$, the restricted relation separates $u$ and $v$ by an invariant singleton. It fails to be a state bisimulation. Restricting externally to $\{s,u\}$ and $\{t,v\}$ also fails, using the closed pair $(\{u\},\varnothing)$. The process has Borel incidence and is uniform with singleton supports.
+\end{example}
+
+\begin{example}[Separation without atomicity]\label{baddiff}
+Take two copies $X,Y$ of $[0,1]$ and write $m$ for Lebesgue measure on each. Choose a bijection $b:X\to Y$ whose graph meets every rectangle of Borel sets of positive marginal measure. To construct it, enumerate all such rectangles together with all requests to include a specified domain or range point, in order type the initial ordinal of the continuum. At each stage fewer than continuum many points have been used on each side. Each positive Borel set has size continuum, so any new requirement can be met by a fresh pair if necessary. The construction also works at a singular continuum.
+
+Adjoin roots $s,t$. On $X\sqcup Y$ there are no transitions. Give $s,t$ unique laws on $X$ of densities $1$ and $2x$ with respect to $m$. The equivalence $E$ has classes $\{s,t\}$ and $\{x,b(x)\}$ for $x\in X$. Every class is Borel, so invariant Borel sets separate the classes.
+
+If an invariant Borel set has traces $U,V$ on $X,Y$, the graph avoids $U\times(Y\ssm V)$ and $(X\ssm U)\times V$. Thus $U,V$ are both null or both conull. The two laws agree on all invariant tests, making $E$ a state bisimulation. On $X\sqcup\{s,t\}$ its target classes are singletons and $[0,1/2]\subset X$ distinguishes the two laws. The restriction fails, including externally on two copies of this substructure. There is just one label and every nonempty transition set is a singleton. The equivalence used here cannot be analytic, by Theorem~\ref{restrict}.
+\end{example}
+
+Both examples concern the restriction of a \emph{specified} bisimulation. In both, all terminal target states can in fact be merged by a larger bisimulation. These examples do not assert failure of restriction of the largest relation.
+
+\begin{thebibliography}{9}
+\bibitem{FJKW}
+V. Forejt, P. Jančar, S. Kiefer and J. Worrell.
+\href{https://arxiv.org/abs/1711.06120v3}{Game characterization of probabilistic bisimilarity, and applications to pushdown automata}.
+\emph{Logical Methods in Computer Science} 14(4), article 13, 2018.
+
+\bibitem{FS}
+H. Friedman and L. Stanley.
+\href{https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/abs/borel-reductibility-theory-for-classes-of-countable-structures/8259FF1D0F1E4F7FF4542216B30A3529}{A Borel reductibility theory for classes of countable structures}.
+\emph{Journal of Symbolic Logic} 54(3), 1989.
+
+\bibitem{K}
+A. S. Kechris.
+\href{https://doi.org/10.1007/978-1-4612-4190-4}{Classical Descriptive Set Theory}.
+Springer, 1995. We use in particular Lusin separation, Lusin--Novikov enumeration, analytic projections and boundedness for codes of well-orders.
+
+\bibitem{MS}
+M. S. Moroni and P. Sánchez Terraf.
+\href{https://arxiv.org/abs/2604.06443v2}{The complexity of bisimilarity on pointmass processes}.
+arXiv:2604.06443v2, 12 November 2026.
+Question and result numbers refer to that version, especially
+\href{https://arxiv.org/pdf/2604.06443v2\#page=27}{Section 6}.
+\end{thebibliography}
+\end{document}
