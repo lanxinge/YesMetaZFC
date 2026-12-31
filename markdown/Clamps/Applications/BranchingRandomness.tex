@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\lam}{\lambda}
+\newcommand{\pre}{\upharpoonright}
+\newcommand{\ML}{\mathrm{MLR}}
+\newcommand{\TP}{T_P}
+\newcommand{\free}{\theta}
+\newcommand{\forced}{u}
+\newcommand{\dens}{d}
+\newcommand{\Hal}{\emptyset'}
+\newcommand{\RPP}{\mathsf{RP}}
+\newcommand{\Kc}{K}
+\newcommand{\capc}{\mathsf C}
+\begin{document}
+\color{body}
+\startpaper{Random paths and forced bits}{Width, cutsets and lower dyadic density in closed classes}
+
+\abshead
+We give a cutset criterion for the existence of the level-incompressible members considered by Cenzer and Porter. An effectively closed perfect class can have an undecidable tree of extendible nodes, all members of effective dimension one, and no such incompressible member. For paths produced by tossing fair coins at splits, positive lower dyadic density implies that only finitely many bits are forced. This lowers the sufficient threshold from one half to zero, with strict inequality still necessary. We give examples with positive measure in every live cylinder, and an example where almost every input uses only finitely many forced bits but a Martin-Löf random input encounters infinitely many, with densities oscillating from zero to one.
+
+\section{Two questions and the conventions}
+
+Let $\lam$ be fair-coin measure on $2^\N$, $[s]$ the cylinder of a finite word, and $P$ a nonempty closed class. Let $T=\TP$ be its pruned tree, i.e.\ $s\in T$ exactly if $P\cap[s]\ne\varnothing$. Put $t_n=|T\cap 2^n|$. All levels here are levels of this tree, even when an effective description of $P$ uses a tree with dead ends. An effectively closed class is called decidable when $T$ is computable. Write $K^T$ for prefix-free complexity relative to that oracle. All logs in this paper are to base two.
+
+We address Questions 5.3 and 7.10 as printed in the arXiv version of Cenzer and Porter \cite{CP}. The first concerns the possible absence of members satisfying
+\begin{equation}\label{inc}
+                 K^T(X\pre n)\ge\log t_n-O(1)\quad\text{for all }n.
+\end{equation}
+The second concerns the following sampling rule. Starting at the root, at a split follow one bit of an input stream $R$. At a node with just one successor take it without using any input. Write $\Psi_T$ for this map and $\mu=(\Psi_T)_*\lam$. The class of randomly produced paths is
+\[
+                        \RPP(T)=\Psi_T(\ML^T)
+\]
+as in \cite[Definition 3.1]{CP}. The oracle in the randomness requirement matters. Write $d(s)=2^{|s|}\lam(P\cap[s])$, and let $\underline d(X)$ be the lower limit of $d(X\pre n)$.
+
+\begin{theorem}\label{summary}
+The following assertions hold.
+\begin{enumerate}
+\item An undecidable effectively closed class with no member satisfying \eqref{inc} exists. It can be perfect, with $T\equiv_T\Hal$, and its level sizes can be at least $2^{n-h(n)}$ eventually for any prescribed unbounded nondecreasing computable integer function $h$.
+\item A randomly produced path with $\underline d(X)>0$ is fair-coin Martin-Löf random relative to $T$. In particular if $T\equiv_T\Hal$, such a path is $2$-random.
+\item There is a positive-measure effectively closed perfect class with $T\equiv_T\Hal$, with positive measure in each live cylinder, for which a positive fraction of sampling inputs produce paths with $\underline d(X)=0$. These include inputs in $\ML^T$, and the resulting paths are not $2$-random.
+\item For a computable pruned tree the value $\underline d(X)=1/2$ can occur on a randomly produced path. In fact every right-c.e.\ value in $[0,1]$ can occur.
+\end{enumerate}
+\end{theorem}
+
+Thus for Question 7.10 the existence answer over positive-measure classes is yes, and the unrestricted proposed equivalence for complete tree oracles fails. There is no such existence assertion for \emph{every} class, as the full Cantor space already shows. If the question is restricted to positive lower density and a complete tree oracle, the equivalence holds and the only possible positive lower density of a randomly produced path is one.
+
+\section{A finite cut test for a common path}
+
+Assign capacity $1/t_{|s|}$ to node $s\in T$. For a finite antichain $D\subseteq T$ meeting every branch, let $c(D)=\sum_{s\in D}1/t_{|s|}$. Set
+\[
+                        \capc(P)=\inf_D c(D).
+\]
+
+\begin{theorem}\label{cut}
+For any nonempty closed $P$, with its pruned tree as oracle, the following are equivalent.
+\begin{enumerate}
+\item Some $X\in P$ satisfies \eqref{inc}.
+\item $\capc(P)>0$.
+\item There is a Borel probability $\rho$ on $P$ and a constant $C<\infty$ with $\rho([s])\le C/t_{|s|}$ on $T$.
+\end{enumerate}
+The least constant in (3) when finite is $1/\capc(P)$. For every such $\rho$, almost every path under $\rho$ satisfies \eqref{inc}.
+\end{theorem}
+
+\begin{proof}
+Truncate at level $m$. At a leaf assign its capacity. Going backwards, assign to a vertex the lesser of its capacity and the sum assigned to its children. This computes both the smallest separating cut cost and the largest mass one can split downwards subject to all capacities: either stop at the vertex or separate each child subtree. For the flow statement any incoming mass at most the assigned value can be distributed within the child bounds. At the root these numbers decrease to $\capc(P)$ by compactness of $P$ and the use of the pruned tree. Each finite covering cut is already a cut by its largest length.
+
+If $\capc(P)>0$, take flows of this fixed mass to arbitrary finite levels. Pass to a coordinatewise convergent subsequence on the countably many vertices, using zero beyond the current level. The limiting flow is consistent on all levels. Normalize by its mass to obtain $\rho$. Testing any probability satisfying (3) against a cut gives $1\le Cc(D)$ and proves optimality. No effectiveness of $\rho$ is required.
+
+For each integer $b>0$, the $\rho$-mass of paths with some prefix $s$ satisfying $K^T(s)<\log t_{|s|}-b$ is at most
+\[
+            C\sum_{s\text{ bad}}\frac1{t_{|s|}}
+                         \le C\,2^{-b}\sum_s 2^{-K^T(s)}\le C2^{-b}.
+\]
+This uses one shortest description per word. Hence (3) implies (1) and the almost-sure assertion.
+
+Conversely suppose $\capc(P)=0$. With oracle $T$ one can find for each $j\ge1$ a finite covering cut of cost less than $2^{-2j}$. Test coverage on its last level, a finite computation. For each word in that cut request a description of length $\lceil\log t_{|s|}\rceil-j$. These lengths are nonnegative and can be computed using integer comparisons. Their combined Kraft weight over all cuts is at most $\sum_{j\ge1}2^{-j}=1$. The relativized Kraft--Chaitin theorem \cite{DH} provides the descriptions up to a common constant. Every path therefore has unbounded deficiency. This proves the converse.
+\end{proof}
+
+The cut computation is a finite form of the tree flow or Frostman argument. The two directions use different kinds of uniformity. A single system of compatible masses suffices for the upper estimate. If it fails to exist, the tree oracle finds an entire sequence of cheap covering certificates.
+
+\begin{corollary}
+No countably infinite closed class has a member satisfying \eqref{inc}. Every member of a finite nonempty class satisfies it.
+\end{corollary}
+\begin{proof}
+In the infinite case $t_n\to\infty$. Any law in Theorem~\ref{cut}(3) would then be atomless, impossible on a countable set. In the finite case the required right side is bounded.
+\end{proof}
+
+Already $\{0^\om\}\cup\{0^n10^\om:n\in B\}$ with $B$ infinite co-c.e.\ and noncomputable answers Question 5.3. A stronger example avoids isolated or even computable members.
+
+\section{A perfect class of large width without a level-incompressible path}
+
+\begin{theorem}\label{perfect}
+For every unbounded nondecreasing computable $h:\N\to\N$ there is an effectively closed perfect class $P$ of measure zero with $T\equiv_T\Hal$ such that
+\[
+                t_n\ge2^{n-h(n)}\quad\text{eventually}.
+\]
+Every $X\in P$ satisfies $\lim_n K(X\pre n)/n=1$, yet for every such $X$ the inequalities \eqref{inc} fail even with ordinary $K$ in place of $K^T$.
+\end{theorem}
+\begin{proof}
+Take an effectively closed class $Q$ of measure at least $1/2$ consisting of fair-coin Martin-Löf randoms, by removing a component of a universal test. It has no isolated paths since isolated members of an effectively closed class are computable. Its pruned tree has degree $\Hal$. Indeed this tree is co-c.e., and it computes the leftmost member. That member is a left-c.e.\ random real, by approximation of $Q$ from outside by descending finite clopen approximations, hence computes $\Hal$ \cite{Omega,DH}.
+
+Split at the first bit into components labelled $0,1$. Within each component put a member of $Q$ at the free positions, and zeros at prescribed positions. The prescriptions are computable and common to each component. We construct two very sparse sets of prescribed positions.
+
+At stage $j\ge2$ let $i=j\bmod 2$. Wait until a fresh total length $m\ge j^4$ with $h(m)\ge j^2+3$. Up to that point both components remain free except for their earlier prescriptions. In component $i$ add a consecutive block of prescribed zeros starting at the next position, bringing its cumulative number of prescribed positions to $j^2$. In the other component add none. Let $n_j$ be the total length at the end of the block. Begin the next stage strictly later. At length $n_j$ the current slow component has $j^2$ prescribed positions while the other has at most $(j-1)^2$. The first bit itself is excluded from both counts.
+
+The number $b_i(n)$ of prescribed positions by length $n$ is $o(n)$ and eventually at most $h(n)-3$. With $l_i=n-1-b_i(n)$, the component contributes between $2^{l_i-1}$ and $2^{l_i}$ prefixes, since $Q$ has mass at least $1/2$. This gives the width bound. The resulting class is effectively closed and perfect. Its pruned tree computes that of $Q$ by filling a finite word into one component's free positions, and is co-c.e.\ itself. Measure zero follows since both sets of prescriptions are infinite.
+
+From a prefix in either component one computably extracts the $l_i$ free bits. Their complexity is at least $l_i-O_X(1)$ by randomness of the source. The trivial prefix-free upper bound $n+O(\log n)$ gives the claimed limit. At $n_j$ in the slow component the prefix can instead be described by a self-delimiting description of $j$ and the raw free bits, of a length now known to the decoder. Thus
+\[
+ \log t_{n_j}-K(X\pre n_j)
+                \ \ge\ j^2-(j-1)^2-1-O(\log j).
+\]
+Every path is on the slow side infinitely often. An oracle machine can ignore its oracle, so the relative deficiencies are unbounded as well.
+\end{proof}
+
+In this construction every level admits a high-complexity prefix simply by counting. The obstruction is compatibility of those choices over the levels. The hypotheses put no lower bound on how quickly the prescribed loss function must grow.
+
+\section{How the two path measures differ}
+
+For $s\in T$ let $\forced(s)$ count the unary steps strictly before reaching $s$, and put $\free(s)=|s|-\forced(s)$. Directly from the sampling rule,
+\[
+       \mu([s])=2^{-\free(s)},\qquad
+       \lam([s])=2^{-\forced(s)}\mu([s]).
+\]
+Write $\forced_\infty(X)=\lim_n\forced(X\pre n)$ and use $2^{-\infty}=0$. For $s\in T$ the following is exact:
+\begin{equation}\label{density}
+        d(s)=\mathbb E_\mu\!\left[
+           2^{-(\forced_\infty-\forced(s))}\ \middle|\ [s]\right].
+\end{equation}
+To prove it, replace $P$ by the union of its level-$m$ cylinders and use the two prefix formulas on descendants of $s$. Then let $m$ increase and use bounded convergence. In particular, as measures on $P$,
+$\lam|_P=2^{-\forced_\infty}\mu$.
+The part of $\mu$ where infinitely many steps are forced is singular to $\lam$. This is an ordinary measure statement. We next handle individual random inputs, including exceptional ones in a null set.
+
+\subsection{An effective stopping argument}
+
+\begin{theorem}\label{stop}
+For $X\in\RPP(T)$ we have
+\[
+       \underline d(X)>0\quad\Longrightarrow\quad
+       \forced_\infty(X)<\infty
+         \quad\Longleftrightarrow\quad X\in\ML^T .
+\]
+Moreover $P\cap\ML^T\subseteq\RPP(T)$. No assumption that $\lam(P)$ is computable is needed.
+\end{theorem}
+\begin{proof}
+An input that is Martin-Löf random relative to $T$ produces an output passing all relative $\mu$-tests. Indeed the preimage of a live cylinder is a cylinder on its split decisions, uniformly computable from $T$, and preimages of nonlive cylinders are empty.
+
+Fix a rational $0<c<1$ and an integer $k$ with $2^{-k}<c/2$. At $s\in T$ let $r_s$ be the conditional $\mu$-probability of reaching $k$ additional unary steps. From \eqref{density},
+\[
+                     d(s)\le1-r_s+2^{-k}r_s .
+\]
+Thus $d(s)>c$ implies $r_s<1-c/2$. We cannot in general decide $d(s)>c$ from the tree. The following truncation avoids doing so.
+
+Enumerate relative to $T$ the descendants $t$ where the $k$th additional unary step is first completed. This is a prefix-free set, with total conditional mass $r_s$. Admit each enumerated cylinder only if doing so keeps the running conditional mass at most $1-c/2$. These are exact rational comparisons. At every $s$ with $d(s)>c$ no cylinder is discarded.
+
+From any fixed live prefix $s_0$, iterate this admission rule inside each admitted cylinder. At generation $j$ the union is uniformly effectively open in $T$ and has $\mu$-measure at most $(1-c/2)^j$. A computable thinning gives a relative Martin-Löf test. If all prefixes of $X$ from $s_0$ onward have density greater than $c$, and $X$ sees infinitely many forced bits, then at every generation the appropriate first-hit descendant of $X$ is admitted. This contradicts output randomness. Positive lower density provides such $c$ and $s_0$.
+
+For the equivalence, with finitely many forced bits the output differs from its input only by finitely many insertions, preserving relative fair-coin randomness. Conversely, the set of live paths reaching $j$ forced bits is contained in the uniformly $T$-effectively open union of first-hit cylinders. Their total $\lam$-mass is at most $2^{-j}$ by the prefix formulas. A fair-coin random relative to $T$ has only finitely many forced bits. Deleting them gives a relatively random input producing that path.
+\end{proof}
+
+\begin{corollary}\label{one}
+If $\lam(P)$ is computable relative to $T$, each randomly produced path has lower density zero or density one. The second alternative holds precisely on $P\cap\ML^T$. In particular for an effectively closed class with $T\equiv_T\Hal$, it holds precisely on the $2$-random members.
+\end{corollary}
+\begin{proof}
+Let $Q_m$ be the union of level-$m$ cylinders. Relative to $T$, choose $m_j$ such that $\lam(Q_{m_j}\ssm P)<2^{-2j}$. Enumerate the cylinders in $Q_{m_j}$, of length at least $m_j$, on which the conditional measure of $Q_{m_j}\ssm P$ exceeds $2^{-j}$. This is a relative open test, since the difference is relatively effectively open. Its union has mass at most $2^{-j}$ by summing over prefix-minimal cylinders. A random path avoids all but finitely many of the unions, by the effective tail bound. Hence on $P\cap\ML^T$ density is one. Use Theorem~\ref{stop} for the converse. An effectively closed class has right-c.e.\ mass, hence mass computable in $\Hal$.
+\end{proof}
+
+\section{Which inputs can encounter infinitely many forced steps?}
+
+\begin{theorem}\label{insertion}
+For a computable pruned tree the set of inputs producing infinitely many forced bits is effectively $G_\delta$. Conversely every effectively $G_\delta$ set $A\subseteq2^\N$ is realized by such a tree. In the realization the tree has no isolated paths, and the sampling map is a computable homeomorphism from Cantor space onto its body. The body has positive measure in every live cylinder if $A^c$ has positive measure in every input cylinder.
+\end{theorem}
+\begin{proof}
+For the forward direction, witnessing at least $k$ forced steps is an effectively open condition on input. Conversely let $A=\bigcap_{i\ge1}U_i$, with the $U_i$ uniformly c.e.\ open. At each round read one fresh fair bit at a split. Test whether membership of the input in the next pending $U_i$ has been verified using the bits seen and the enumeration up to that round. If so, insert one compulsory zero immediately after the split and advance to the next pending index, dealing with at most one index per round. This gives infinitely many insertions exactly on $A$.
+
+Finite output words can be checked by parsing the rounds, hence the tree is computable and every legal prefix is extendible. There are infinitely many splits on every path. The inverse extracts the split decisions. Each live cylinder corresponds to an input cylinder of positive sampling mass. If within it a positive input mass makes only finitely many insertions, \eqref{density} gives positive fair-coin mass to the corresponding part of the body.
+\end{proof}
+
+\begin{example}[Full support relative to the class]\label{positive}
+Partition the input into consecutive blocks of lengths $2,3,\ldots$ and let $A$ say that no block consists entirely of ones. This is effectively closed and effectively $G_\delta$, has positive probability $\prod_{i\ge2}(1-2^{-i})$, and its complement has positive probability in every cylinder. Apply Theorem~\ref{insertion} and call the resulting body $P_0$. It has positive measure in every live cylinder.
+
+To obtain a complete tree oracle, let $D$ be a co-c.e.\ infinite set of degree $\Hal$, and put
+\[
+       P_1=\{0^\om\}\ \cup\ \bigcup_{k\in D}[0^k1],
+       \qquad P=0P_0\cup1P_1 .
+\]
+The complement of $P_1$ is the union of the effectively enumerated forbidden cylinders. Its pruned tree decides $D$ and is co-c.e. Every live cylinder meets $P_1$ in positive measure, including prefixes of the all-zero path. Thus $P$ is perfect and effectively closed, positive in every live cylinder, and $\TP\equiv_T\Hal$.
+
+The sampling rule on $P$ uses its first bit for the component. On the positive-mass set of inputs $0A$ there are infinitely many forced steps. Removing the $\TP$-nonrandom inputs leaves the same positive mass. By Theorem~\ref{stop} every resulting path has lower density zero and is not $2$-random. In particular no isolated paths or null clopen components are needed. For the full Cantor space all paths have density one, so the existence quantifier over classes cannot be made universal.
+\end{example}
+
+An exact criterion behind the example is that $\RPP(T)=P\cap\ML^T$ if and only if the input set producing infinitely many forced bits contains no fair-coin random relative to $T$. This follows from Theorem~\ref{stop} and the sampling definition. Ordinary measure zero of the exceptional inputs does not suffice, as the next example shows.
+
+\section{A single exceptional random input}
+
+\begin{proposition}\label{oscillate}
+There is a computable perfect pruned tree positive in every live cylinder, with exactly one input producing infinitely many forced bits. This input is Martin-Löf random. The lower and upper dyadic densities of the corresponding output are zero and one respectively.
+\end{proposition}
+\begin{proof}
+Fix a left-c.e.\ random $\Omega$ with computable increasing dyadic approximation $\Omega_i$. Use the split-and-insert procedure above with a different rule. Begin with target length $k=1$. After reading $n\ge k$ input bits, if some $k\le i\le n$ satisfies
+\[
+                     R\pre k=\Omega_i\pre k,
+\]
+insert one forced zero and reset $k$ to $2n+1$. All checks are finite. The input $\Omega$ meets every successive target eventually. Conversely infinitely many successes imply $R=\Omega$ since the target lengths tend to infinity and the approximants used converge to the nondyadic real $\Omega$. The tree is computable, has no isolated paths and is positive in each live cylinder, as in Theorem~\ref{insertion}. Theorem~\ref{stop} gives lower density zero on the exceptional output.
+
+Let $n$ be a success time on this input and $s$ the output prefix just after insertion. Future input still has the fair conditional law in $[\Omega\pre n]$. A further success requires the input real to lie below $\Omega+2^{-(2n+1)}$ because all approximants are at most $\Omega$. Hence the conditional probability of any further insertion is at most
+\[
+                 \{2^n\Omega\}+2^{-n-1},
+\]
+where braces mean fractional part. By \eqref{density}, $d(s)$ is at least one minus this quantity.
+
+For each fixed $l\ge1$, infinitely many of the success times on $\Omega$ are followed by $l$ zero input bits. Indeed, after ignoring the first $l$ successes, the inspected blocks are disjoint, and success times are computable stopping times, allowed to be infinite off this path. For any fixed starting index far enough out, the event that the next $m$ successes occur and all their inspected blocks miss $0^l$ is uniformly c.e.\ open and has mass at most $(1-2^{-l})^m$. This follows by summing over the stopping cylinders at each successive success, since the next block is fresh. A computable subsequence gives a Martin-Löf test. The random input $\Omega$ cannot eventually miss $0^l$. Letting $l$ increase proves the upper density assertion.
+\end{proof}
+
+\section{Realizing positive lower densities, including the endpoint}
+
+\begin{theorem}\label{endpoint}
+For each right-c.e.\ $a\in[0,1]$ there is a computable perfect pruned tree $T$ with body $P$ of positive measure and a path $X\in\RPP(T)\cap\ML$ for which
+\[
+                 \liminf_n d(X\pre n)=a,\qquad
+                 \limsup_n d(X\pre n)=1 .
+\]
+The examples can have positive measure in every live cylinder.
+\end{theorem}
+\begin{proof}
+First suppose $a>0$. A computable perfect pruned tree $S$ of measure $a$ is obtained as follows. Choose computable nonincreasing rational upper bounds $a_i\downarrow a$, $a_i\le1$. If the mass retained so far is $p$, use a fresh block of length $l_i=i+2$ and keep exactly
+\[
+                \max\{2,\lceil 2^{l_i}a_i/p\rceil\}
+\]
+of the possible blocks, taking the first ones in lexicographic order and retaining their prefixes. Start with $p=1$. The new mass lies between $a_i$ and $a_i+2^{1-l_i}$. This defines a decidable pruned tree with at least two choices at each new block, and with positive measure below every live node because the tail product is positive.
+
+Regard binary streams as reals in the unit interval, using the usual map and treating dyadic endpoints by cylinders. Fix a left-c.e.\ Martin-Löf random real $\Omega$. Decompose the open set of streams strictly below $\Omega$ into disjoint cylinders, each enumerated at a stage no later than its length. To do this, enumerate clopen approximations from below, subtract the part already covered, and split each new cylinder to at least the current stage. Below each cylinder $[t]$ put a translated copy $t[S]$ in the final class $P$. Keep all streams at or above $\Omega$.
+
+The tree is computable. Given a length-$n$ prefix, check the cylinders enumerated through stage $n$ for an initial segment. If one is found, test the remaining suffix in $S$. Otherwise accept. Any future cylinder covering part of that prefix has strictly greater length, and contains at least one retained path, so this decision is exact. Every accepted prefix has a positive-mass extension and $P$ is perfect.
+
+Along $\Omega$ both successors are always live. For a cylinder meeting this path, any part below $\Omega$ is covered by subcylinders from the decomposition and a fraction $a$ is retained there. Hence
+\[
+                  d(\Omega\pre n)=1-(1-a)\{2^n\Omega\}.
+\]
+The fractional parts have lower limit zero and upper limit one since a random sequence contains arbitrarily late runs of zeros and of ones. The sampler sends $\Omega$ to itself, so the assertion follows. For $a=0$ use in the cylinder $[t]$ a positive tail measure $2^{-|t|}$ instead. The contribution of all replaced parts to $d(\Omega\pre n)$ is then at most $2^{-n}$. This retains full relative support and gives the same limiting assertion.
+\end{proof}
+
+This distinguishes the equality case of the $1/2$ threshold from the zero-density obstruction. At $1/2$ the sampled path is still random relative to the tree. At zero there can be a failure of relative randomness, even for the one exceptional input in Proposition~\ref{oscillate}. The results use classical effective randomness theorems only for the specified oracle. They do not assert that an arbitrary change of tree presentation preserves the sampling rule.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{CP}
+D. Cenzer and C. P. Porter.
+\href{https://doi.org/10.1007/s00224-017-9824-3}{The random members of a $\Pi^0_1$ class}.
+Theory of Computing Systems 62 (2018), 1637--1671.
+Definitions and numbering refer to \href{https://arxiv.org/abs/1611.05818v1}{arXiv:1611.05818v1},
+especially \href{https://arxiv.org/pdf/1611.05818v1\#page=13}{Question 5.3} and
+\href{https://arxiv.org/pdf/1611.05818v1\#page=29}{Question 7.10}. The zero-measure-component construction is already discussed after Proposition 7.8 there.
+\bibitem{Omega}
+G. Barmpalias.
+\href{https://arxiv.org/abs/1707.08109}{Aspects of Chaitin's Omega}.
+For the characterization and completeness of left-c.e.\ random reals.
+\bibitem{DH}
+R. G. Downey and D. R. Hirschfeldt.
+\href{https://doi.org/10.1007/978-0-387-68441-3}{Algorithmic Randomness and Complexity}.
+Springer, 2010. We use the Kraft--Chaitin and Levin--Schnorr theorems and their oracle versions.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,388 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\ML}{\mathrm{MLR}}
+\newcommand{\CR}{\mathrm{CR}}
+\newcommand{\SR}{\mathrm{SR}}
+\newcommand{\MR}{\mathrm{MR}}
+\newcommand{\bdc}{\mathrm{bdc}}
+\newcommand{\bd}{\mathrm{bd}}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\klc}{\mathrm{klc}}
+\newcommand{\cyl}[1]{[#1]}
+\newcommand{\pre}{\upharpoonright}
+\newcommand{\TV}{\mathsf T}
+\newcommand{\Hel}{\mathsf H}
+\newcommand{\KL}{\mathsf D}
+\newcommand{\Ex}{\mathbb E_\nu}
+\newcommand{\al}{\mathcal A}
+\newcommand{\rnd}{\mathcal R}
+\newcommand{\ii}{\mathcal I}
+\newcommand{\mf}{\mathcal F}
+\linespread{1.035}
+\begin{document}
+\color{body}
+\startpaper{How far ahead can forecasts merge?}{Computable randomness, overlapping horizons and conditional entropy}
+
+\abshead
+We study the finite-horizon questions posed by Huttegger, Walsh and Zaffora Blando. Under their computable expected maximal likelihood-ratio bound, merging in one-step total variation characterizes computable randomness for every computable full-support reference law. The same characterization holds for any computable finite horizon, even for convergence of forward conditional relative entropy. For summability the decisive parameter is the maximum number of windows using a single coordinate. Bounded overlap gives, in particular, the missing Schnorr inclusion for finitely augmented horizons. With unbounded overlap one computable comparison law defeats all positive summability exponents on every path. We also give a pathwise classification for powers of total variation below two.
+
+\section{Definitions and the main conclusions}
+Work on $2^{\N}$ with the filtration $\mf_n$ of the first $n$ bits. All laws are computable and have full support. Write $\nu(s)$ for the mass of a cylinder and let $\nu$ be the reference law. For a comparison law $\mu$, write
+\[
+ M(s)=\frac{\mu(s)}{\nu(s)},\qquad
+ L_n=-\log M(X\pre n),\qquad Y=\sup_{n\ge0}1/M(X\pre n).
+\]
+Logs are natural. Set $K=\sup_n\Ex L_n$ and $B=\Ex Y$. In the notation of \cite[Definition 1.5]{HWZ} the conditions $\nu\ll_\kl\mu$ and $\nu\ll_\bd\mu$ mean finiteness of $K$ and $B$ respectively. Adding a subscript letter $\mathrm c$ requires the corresponding finite real to be computable. The index witnessing computability need not be given uniformly in the two laws.
+
+Fix any total computable $g:\N\to\N$ with $g(n)>n$. At a prefix $s$ of length $n$, compare the two laws on the next $g(n)-n$ bits given $s$. Denote the distances between their conditional distributions $P,Q$ by
+\[
+ \TV=\tfrac12\sum|P-Q|,\quad
+ \Hel^2=\sum(\sqrt P-\sqrt Q)^2,\quad
+ \KL=\sum P\log(P/Q).
+\]
+In $\KL$ the reference $\nu$ comes first. Write $\rho_n$ for any of these distances (using $\Hel$, not its square, as the distance). Each is a computable real uniformly in the starting prefix.
+
+For $a\in\{\kl,\klc,\bd,\bdc\}$ let $\MR_p^\nu(a,g,\rho)$ consist of those paths on which the following holds for \emph{every} computable full-support $\mu$ with $\nu\ll_a\mu$:
+\[
+ \rho_n\longrightarrow 0 \quad(p=0),\qquad
+ \sum_n\rho_n^p<\infty \quad(1\le p<\infty).
+\]
+This is Definition 1.6 of \cite{HWZ}, with $\mathcal G_n=\mf_{g(n)}$. Define the overlap
+\[
+ w(g)=\sup_{j\ge1}|\{n:n<j\le g(n)\}|.
+\]
+Positions of bits in this expression are numbered from one. With the usual Martin-Löf, Schnorr and computable randomness classes, put
+\[
+ \rnd_{\kl}=\rnd_{\bd}=\ML_\nu,\qquad
+ \rnd_{\klc}=\SR_\nu,\qquad \rnd_{\bdc}=\CR_\nu .
+\]
+
+\begin{theorem}\label{base}
+For each $a$ and every such $g$ we have
+\[
+ \MR_0^\nu(a,g,\TV)=\MR_0^\nu(a,g,\Hel)=
+                  \MR_0^\nu(a,g,\KL)=\rnd_a .
+\]
+If $w(g)<\infty$, the same answer holds for every $p\ge1$ with $\rho=\KL$, and for every $p\ge2$ with $\rho=\TV$ or $\Hel$. If $w(g)=\infty$ then, for each $p\ge1$ and all three distances, the answer is the empty set. In the last case a single comparison law satisfies all four hypotheses and witnesses failure on all paths simultaneously.
+\end{theorem}
+
+For $g(n)=n+\ell$ this proves the Schnorr equality asked about just before Theorem 1.12 in \cite{HWZ}. For strictly increasing $g$ the number of chains under iteration is the number of integers outside its range. Up to level $j-1$ the number of missing range points is exactly $|\{n:n<j\le g(n)\}|$. Thus the bounded-overlap criterion agrees precisely with finite augmentation in \cite[Definition 7.1]{HWZ}. This gives the equality in Theorem 7.10 there and explains the obstruction mentioned after its proof.
+
+The question following Theorem 1.19 of \cite{HWZ} has two readings. On mild paths its inclusion reverses. For the fair-coin law and more generally when all paths are mild, there is equality as printed. For unrestricted full-support laws the additional mildness condition on the left can make the inclusion strict. The exact answer is $\CR_\nu$ without that condition. We give a direct separation of the two computability hypotheses in their Remark 1.20.
+
+\subsection{Preliminaries on randomness}
+A computable martingale here is a uniformly computable real on finite strings satisfying the two-child conditional expectation identity for $\nu$. A path is computably random if all nonnegative such martingales are bounded on its prefixes. A Martin-Löf test is a uniformly effectively open sequence $(U_i)_{i\ge1}$ with $\nu(U_i)\le2^{-i}$. A Schnorr test also has uniformly computable masses. Passing a test means avoiding its intersection. We use the standard equivalent integral criteria recalled in \cite[Section 3]{HWZ}: every nonnegative lower semicomputable function of finite expectation is finite on Martin-Löf random paths, and the same holds on Schnorr random paths when the expectation is computable. We use the ordinary inclusions $\ML_\nu\subseteq\CR_\nu\subseteq\SR_\nu$.
+
+Two elementary inequalities suffice for comparing the losses:
+\[
+                     \TV\le\Hel,\qquad \Hel^2\le\KL.
+\]
+The first follows by factoring the difference of squares and applying Cauchy--Schwarz. The second follows from $-\log t\ge 2(1-\sqrt t)$. Conditional total variation on a whole block bounds the discrepancy on its first bit by projection.
+
+\section{One budget for a family of windows}
+Let $d_i$ be the one-step forward relative entropy at a prefix of length $i$ and let $D_n$ be its block counterpart for the window starting at $n$. By the log-likelihood identity,
+\begin{equation}\label{budget}
+ D_n=\Ex[L_{g(n)}-L_n\mid\mf_n]
+     =\Ex\left[\sum_{i=n}^{g(n)-1} d_i\ \middle|\ \mf_n\right],
+ \qquad K=\sum_{i\ge0}\Ex d_i .
+\end{equation}
+Indeed $d_i=\Ex[L_{i+1}-L_i\mid\mf_i]$, and finite conditional expectation gives both identities. These are the entropy increments underlying \cite[Sections 3 and 7]{HWZ}.
+
+\begin{lemma}\label{selected}
+Suppose a computable rule decides at each prefix of length $n$ whether to select $[n,g(n))$. Write $b_n\in\{0,1\}$ for the decision. Suppose each step on every path belongs to at most $w<\infty$ selected windows. Then on $\rnd_a$, whenever $\nu\ll_a\mu$,
+\[
+                           \sum_n b_n D_n<\infty .
+\]
+\end{lemma}
+
+\begin{proof}
+For $\kl,\bd,\klc$, take expectations in \eqref{budget} after multiplying by $b_n$, whose value is determined at time $n$. By nonnegativity and the pathwise overlap bound,
+\begin{equation}\label{tail}
+                  \Ex\sum_{n\ge m} b_nD_n
+                          \le w\sum_{i\ge m}\Ex d_i .
+\end{equation}
+The sum on the left is lower semicomputable before taking expectation. Its expectation is finite since $\bd$ implies $\kl$ by $\log t\le t$. Under $\klc$ it is computable: the finite partial expectations are computable, and the right tail of $K$ has a computable modulus. The integral tests apply. In particular, for a fixed look-ahead $\ell$ with all windows selected, the exact total expectation is
+\[
+                  \ell K-\sum_{i=0}^{\ell-2}(\ell-1-i)\Ex d_i.
+\]
+Equivalently, on a single infinite increasing chain of times starting at $n_0$, the telescoping expectation in equation (7.8) of \cite{HWZ} is $K-\Ex L_{n_0}$, by monotonicity and cofinality.
+
+For $\bdc$ the right side of \eqref{tail} need not have a computable modulus. Instead define on prefixes
+\[
+      F(s)=\Ex[Y\mid s],\qquad V(s)=F(s)+\log M(s).
+\]
+Here $F$ is a computable martingale. Indeed the integrals of $Y$ on a cylinder and on its complement can both be approximated from below using finite maxima, and their sum is computable. We have
+\begin{equation}\label{potential}
+             V(s)\ge 1/M(s)+\log M(s)\ge1,\qquad
+ D_n=V_n-\Ex[V_{g(n)}\mid\mf_n].
+\end{equation}
+Consequently the entire block loss can be paid from a nonnegative computable supermartingale. No computable value for $K$ is needed.
+
+Assign the selected intervals greedily to $w$ lists on each path, using the first list whose last interval has finished. Decisions are made at the starting prefix. In one list follow $V$ at times not inside a chosen interval, adding the one-step conditional drop to a cumulative account on each unused step. At the start $s$ of a chosen interval from $n$ to $m=g(n)$, add the known drop $D_n$ and use the conditional expectations of $V_m$ at intermediate prefixes in place of $V$. More explicitly, if $C$ has been accumulated before the interval, the capital for $n\le j\le m$ there is
+\[
+                       C+D_n+\Ex[V_m\mid\mf_j].
+\]
+At $n$ it equals $C+V_n$ and at $m$ it equals $C+D_n+V_m$. A single unused step uses the same prescription with $m=n+1$.
+
+This is a computable nonnegative martingale, since the sums defining conditional expectations run over finite computable horizons. Its value at successive endpoints bounds all the selected drops accumulated in that list. Boundedness on computably random paths and addition over the finitely many lists prove the result.
+\end{proof}
+
+For bounded overlap this lemma with every window selected gives all positive assertions on convergence and on summability in Theorem~\ref{base}. For arbitrary $g$, if $D_n$ does not tend to zero, fix a positive rational $a$ exceeded by $D_n/2$ infinitely often. Whenever no previously selected interval is running, approximate $D_n$ within $a/4$ and select if the approximation exceeds $a$. This computable rule selects infinitely many disjoint windows with loss at least $3a/4$. It contradicts Lemma~\ref{selected}. Convergence of $D_n$ implies convergence of both other distances.
+
+\section{Forcing a discrepancy on a nonrandom path}\label{witness}
+We prove the reverse inclusions in Theorem~\ref{base}. It suffices to prevent convergence of the one-bit total variation infinitely often. All our comparison laws have full support.
+
+\subsection{Open tests}
+Suppose $x$ fails a Martin-Löf test $(U_i)_{i\ge1}$. Schedule a single signal for each $i$ in increasing order. After the previous signal, at the first prefix at which membership in all $U_1,\ldots,U_i$ has been certified, signal $i$. Use the enumeration up to the current length and only enumerated cylinders of length at most that length. This is a computable rule on finite strings. At most one signal is issued at a step. The event of ever issuing signal $i$ is exactly $V_i=\bigcap_{j\le i}U_j$.
+
+Off the signals copy the conditional law $P$ of the next bit under $\nu$. At a signal choose a bit $b$ of conditional probability at most $2/3$ by approximating $P(1)$ within $1/12$ and choosing the apparently less probable bit. Use
+\[
+                         Q=\tfrac34 P+\tfrac14\delta_b .
+\]
+The discrepancy is at least $1/12$ and the new law is computable. If $J$ is the number of signals, $Y\le (4/3)^J$ and $\nu(J\ge i)\le2^{-i}$. Thus $\Ex Y<\infty$. This one law suffices for $\bd$ and $\kl$.
+
+If $x$ fails a Schnorr test, use that test instead. The masses of the finite intersections $V_i$ are uniformly computable by approximating the $U_j$ from inside with clopen sets of known small omitted mass. The total entropy contribution of signal $i$ has computable expectation: by time $n$ one knows the partial expectation and the mass of paths already signalled. The remaining expectation is at most the remaining mass of $V_i$ times $\log(4/3)$. Summing over $i$ has an effective geometric tail. Hence $K$ is computable and this gives the reverse inclusion for $\klc$.
+
+\subsection{A comparison law that hides all future downward risk}
+The following construction is useful for the computable maximal-ratio bound. Fix one of the two first-bit cylinders $[b]$ of mass $a=\nu(b)$. Let $R$ be any positive computable martingale on this cylinder with $R(b)=1$. Define a likelihood process by
+\begin{equation}\label{screen}
+ M(\varnothing)=1,\qquad
+ M(s)=\begin{cases}
+  1+cR(s),&s\sqsupseteq b,\quad c=(1-a)/(2a),\\
+  1/2,&s\sqsupseteq 1-b.
+ \end{cases}
+\end{equation}
+This has conditional mean one at the root, and $\mu(s)=M(s)\nu(s)$ defines a computable law. On $[b]$, $Y$ is exactly one because the root is included. On its complement $Y=2$. Thus $B=2-a$ is computable regardless of the subsequent behavior of $R$. At a prefix in $[b]$ the conditional law of $\mu$ on any future finite block is the mixture of the reference law and the law defined by $R$, with weight
+\begin{equation}\label{mixture}
+                          \frac{cR(s)}{1+cR(s)}
+\end{equation}
+on the latter.
+
+\begin{lemma}\label{crspike}
+If $x\notin\CR_\nu$, there is a law of the form \eqref{screen} whose one-bit total variation from $\nu$ fails to tend to zero along $x$.
+\end{lemma}
+\begin{proof}
+Choose a computable nonnegative $\nu$-martingale unbounded on $x$ and add one to make it strictly positive. Call the result $W$. Take $b$ to be the first bit of $x$. Starting with $R(b)=1$, at a prefix $s$ let
+\[
+      P(i)=\nu(si)/\nu(s),\qquad Q(i)=P(i)\,W(si)/W(s).
+\]
+If an approximation to $R(s)$ within $1/4$ is below $1$, put $Q'=Q$. Otherwise issue a signal, choose $j$ with $P(j)\le2/3$ as above and put $Q'=Q/6+5\delta_j/6$. Define $R(si)=R(s)Q'(i)/P(i)$. This is a positive computable martingale. A fixed approximation algorithm and rational comparisons suffice at all decision points.
+
+There must be infinitely many signals on $x$. Otherwise after the last signal, $R$ would be a fixed positive multiple of $W$ along the remaining path and would again reach the signal threshold. At a signal $\TV(P,Q')\ge 5/6-2/3=1/6$, and $R(s)\ge3/4$. The mixture weight in \eqref{mixture} is then bounded below by a positive constant depending only on $a$. This proves the lemma.
+\end{proof}
+
+For the literal converse in \cite[Theorem 1.19]{HWZ}, a path is mild when the lower limit of the successive conditional probabilities of its actual bits is positive. For a full-support computable product law with bit-$i$ probability of one equal to $1/(i+2)$, almost every path contains infinitely many ones by independence. Such paths are non-mild, and almost every path is computably random. Thus the unrestricted literal converse fails. For fair coins all paths are mild, so the literal converse holds there.
+
+\subsection{A direct counterexample to the implication in Remark 1.20}
+Take $\nu$ fair, $b=0$, and let $R$ remain one except for the following disjoint experiments. On $[0\,1^{2e}0]$ wait, beginning after that prefix, for machine $e$ to halt on input $e$. Simulate one step per additional bit. If it halts, use the next bit to change $R$ to $1/2$ or $3/2$ with equal probabilities and freeze. This is a computable bounded martingale on $[0]$. Work with \eqref{screen}, so $c=1/2$. The value of $B$ is $3/2$. The limiting expected log loss is
+\[
+  K=K_0+\gamma\sum_{e\in\mathsf{Halt}}2^{-2e-2},\qquad
+  \gamma=\log(3/2)-\tfrac12\log(5/4)-\tfrac12\log(7/4)>0 ,
+\]
+where $K_0=-\tfrac12\log(3/2)-\tfrac12\log(1/2)$. Bounded convergence justifies this expression. The base-four sum is noncomputable since the tail after any digit is at most one third of that digit's place value. Thus $\bdc$ does not imply $\klc$, even with the likelihood bounded above and below by fixed positive constants.
+
+\section{Unbounded overlap destroys summability}\label{unbounded}
+
+Suppose $w(g)=\infty$. Choose computably increasing coordinates $j_i$, $i\ge1$, each lying in at least $2^{i^2}$ windows. Require $j_i$ greater than all $g(n)$ for $n\le j_{i-1}$, with $j_0=0$. This is possible since the count of windows covering a fixed coordinate is computable and unbounded on every tail. The groups of starting positions whose windows contain $j_i$ are disjoint, and none of these windows contains another chosen coordinate.
+
+Copy $\nu$ except at bit $j_i$, where at every prefix the alternative transition is
+\[
+            Q=(1-\alpha_i)P+\alpha_i\delta_b,\qquad
+            \alpha_i=2^{-i-2},\quad P(b)\le2/3 .
+\]
+Then $K$ is computable since the one-step losses have effective summable majorants $-\log(1-\alpha_i)$. Also $B$ is computable: the finite-prefix running maximum after the first $k$ changes bounds $Y$ from below, and multiplying it by $\prod_{i>k}(1-\alpha_i)^{-1}$ gives a uniform upper bound. The product tends effectively to one and the finite-prefix expectations are computable.
+
+A window containing $j_i$ sees a difference at least $\alpha_i/3$ in total variation along every path. Indeed the laws on the segment preceding the changed bit, conditional on the starting prefix, coincide. On that segment together with the changed bit the total variation is the average of the one-bit discrepancies. Projecting away later bits can only reduce total variation. Thus for $\KL$ the loss is at least $(\alpha_i/3)^2$ and for $\Hel$ at least $\alpha_i/3$. For all finite $p\ge1$ the contributions from the disjoint groups dominate the divergent sum
+\[
+                          \sum_i 2^{i^2}(\alpha_i/3)^{2p}.
+\]
+This completes the proof of Theorem~\ref{base}. In particular the distinction is between convergence and summability even for the very same pair of computable laws.
+
+\begin{remark}
+No monotonicity of $g$ was used. For example a computable sequence of long, mutually disjoint exceptional windows among ordinary one-step windows may have unbounded lengths but overlap at most two. For increasing $g$ the finite-augmentation criterion in Section 1 applies.
+\end{remark}
+
+\section{Below the square exponent}\label{below}
+
+The following classification takes account of very unequal conditional probabilities. We keep $w(g)<\infty$. For the conditional reference law $P_n$ on the window, put
+\[
+ e_n=1-\max_\tau P_n(\tau),\qquad
+ r=\frac{p}{2-p},\qquad A_m(x)=\sum_{n<m}e_n(x)^r .
+\]
+The sums $A_m$ measure uncertainty at the scale of the prescribed exponent. In this section $1\le p<2$ is a \emph{computable} real.
+
+\begin{theorem}\label{sub}
+For every $a$ under consideration, $\MR_p^\nu(a,g,\Hel)=\varnothing$. For total variation,
+\begin{align*}
+ \MR_p^\nu(a,g,\TV)
+   &=\rnd_a\cap\{x:\sup_m A_m(x)<\infty\}
+                                   &&(a=\kl,\bd,\bdc),\\
+ \MR_p^\nu(\klc,g,\TV)
+   &=\SR_\nu\cap\mathcal S .
+\end{align*}
+Here $x\in\mathcal S$ means that for every total computable strictly increasing $u:\N\to\N$ one has $A_{u(k)}(x)<k$ for all sufficiently large $k$. This condition includes all paths with bounded $A_m$. For the fair-coin law all these subquadratic classes are empty.
+\end{theorem}
+
+\subsection{Upper estimates on path losses}
+
+For any finite pair $P,Q$, put $e=1-\max P$, $T=\TV(P,Q)$, $H=\Hel(P,Q)$ and $D=\KL(P,Q)$. The sum of the absolute differences away from a mode of $P$ bounds $T$, since the omitted difference is bounded by that sum. Cauchy--Schwarz on those coordinates gives
+\[
+       T\le H\sqrt{2(2e+T)}\le 2H\sqrt e+T/2+H^2,
+       \qquad T\le4\sqrt{eD}+2D .
+\]
+Therefore for any finite set of starts $J$, Hölder's inequality gives
+\begin{equation}\label{holder}
+ \sum_{n\in J} \TV_n^p
+ \le C_p\left[
+   \left(\sum_{n\in J}D_n\right)^{p/2}
+   \left(\sum_{n\in J}e_n^r\right)^{1-p/2}
+     +\left(\sum_{n\in J}D_n\right)^p
+ \right].
+\end{equation}
+This proves sufficiency of bounded $A_m$ on the stated randomness classes by Lemma~\ref{selected}.
+
+Under $\klc$, \eqref{tail} permits computable strictly increasing cutoffs $n_k$ with $\Ex\sum_{n\ge n_k}D_n\le2^{-3k}$ for $k\ge1$. Each such tail has computable expectation, uniformly in $k$. Consequently
+\[
+                      \sum_{k\ge1}2^k\sum_{n\ge n_k}D_n
+\]
+is a Schnorr integral test. On a Schnorr random path the tail after $n_k$ is $O_x(2^{-k})$. On $\mathcal S$ one also has $A_{n_{k+1}}<k+1$ eventually. Apply \eqref{holder} on the consecutive blocks of starts $[n_k,n_{k+1})$ and sum. This proves the additional sufficiency under $\klc$.
+
+\subsection{How to build comparison laws on disjoint intervals}
+
+Greedily assign the windows to $w(g)$ computable lists of disjoint intervals as before. We shall change a law on just one list, omitting a possible window starting at zero. At each selected start $s$, choose a computable event $E$ of future words in that window such that its conditional probability $a$ satisfies
+\[
+                              e/3<a<2/3 .
+\]
+If a mode has mass greater than $1/2$, its complement works. If some atom has mass in $[1/3,1/2]$, take that atom. Otherwise accumulate atoms of mass less than $1/3$ up to the first crossing of $1/3$. Full support gives $0<e<1$. The actual algorithm searches all events in parallel for the two strict inequalities and so need not decide real equalities.
+
+Increase $P(E)$ from $a$ to $q=a+\delta$ while keeping its two conditional distributions on $E,E^c$ unchanged. This gives a full-support law $Q$ when $0\le\delta<1-a$. Its total variation from $P$ is $\delta$, and by $\log z\le z-1$ the forward divergence satisfies
+\begin{equation}\label{cost}
+    \KL(P,Q)\le\frac{\delta^2}{q(1-q)} .
+\end{equation}
+Use the resulting kernels at selected starts and the reference transitions in gaps. A consistent computable full-support law $\rho$ results. Inside a block its shorter prefix probabilities are computed by summing the finitely many completions. At the endpoints the chain rule adds the expected block divergences exactly. Thus a uniform bound on the pathwise sum of the block divergences bounds $K$ for $\rho$, even at intermediate times by monotonicity.
+
+\begin{lemma}\label{floor}
+If the pathwise sum of these block divergences is bounded by a fixed constant, then on each $\nu$-computably random path $x$ there exists a comparison law satisfying $\bdc$ for which the conditional total variations on the selected windows are at least a positive constant times those for $\rho$ along $x$. The same holds for the Hellinger distances when the comparison is obtained by increasing the probability of $E$ as above.
+\end{lemma}
+\begin{proof}
+Set $R=\rho/\nu$ on prefixes. On the grid of endpoints (including individual unused steps), let $A$ be the sum of completed conditional block divergences. By \eqref{budget},
+\[
+                         R-\log R-A+C
+\]
+is a nonnegative computable martingale on this grid when $C$ is a fixed integer larger than the assumed bound. Indeed $t-\log t\ge1$. Interpolating the capital by conditional expectations from the next endpoint gives a computable nonnegative martingale on all prefixes. Hence on $x$, $R-\log R$ is bounded at endpoints and $R$ is bounded away from zero there. The grid is computable by inspecting the prescribed starting times, even if only finitely many windows are selected.
+
+Use \eqref{screen} on the first-bit cylinder of $x$, where $R(b)=1$. Its mixture weight $w$ in \eqref{mixture} is bounded below along these endpoints. Total variation scales exactly by $w$. For Hellinger distance, the contribution of the event $E$ alone in the new law is at least $w(\sqrt q-\sqrt a)$ by concavity of the square root. In the uses below $q$ stays bounded away from one, and
+\[
+ \frac{\sqrt{1-a}-\sqrt{1-q}}{\sqrt q-\sqrt a}
+   =\frac{\sqrt q+\sqrt a}{\sqrt{1-a}+\sqrt{1-q}}
+\]
+is then bounded. More generally the denominator is at least $\sqrt{1-a}\ge1/\sqrt3$. Since the two within-event laws are unchanged, this proves the stated comparison.
+\end{proof}
+
+\subsection{Necessity of bounded uncertainty for three of the relations}
+Suppose $A_m(x)$ is unbounded and $x$ belongs to the requisite randomness class, hence to $\CR_\nu$ for $a=\kl,\bd,\bdc$. Some list of disjoint windows still has divergent sum of $e^r$ along $x$. Fix it. Let $U$ be the sum of $e^r$ at earlier starts in this list, evaluated along the current history. Take a rational $1/2<\theta<1/p$ and set
+\[
+                       \delta=\tfrac1{32}e^{1/(2-p)}(1+U)^{-\theta}.
+\]
+
+By \eqref{cost} the divergence is at most a constant times $e^r(1+U)^{-2\theta}$. Its pathwise sum is uniformly bounded by comparison with the integral of $(1+t)^{-2\theta}$: each increment of $U$ lies in $[0,1]$, so the value at the left endpoint is at most $2^{2\theta}$ times the integrand across the increment. But on $x$ the sum of $\delta^p$ diverges by the reverse integral comparison with exponent $p\theta<1$. Lemma~\ref{floor} gives a witness satisfying $\bdc$, hence also $\bd$ and $\kl$. Theorem~\ref{base} already excludes paths outside the respective randomness classes.
+
+\subsection{Necessity under computable entropy}
+If $x\notin\mathcal S$, some computable strictly increasing $u$ satisfies $A_{u(k)}(x)\ge k$ infinitely often. Choose an integer $l>p/(2-p)$, put $T_j=2^{lj}$ and $n_j=u(T_j)$ for $j\ge1$. Then $A_{n_j}(x)\ge 2^{-l}T_j$ infinitely often by rounding each successful $k$ upwards. It follows that
+\[
+          A_{n_j}(x)-A_{n_{j-1}}(x)\ge cT_j
+                            \quad\text{infinitely often}
+\]
+for some rational $c>0$. Otherwise eventual upper bounds $cT_j$ with $c<2^{-l}(1-2^{-l})$ contradict the preceding inequality by summing the geometric series. One fixed disjoint list therefore has increments at least $c'T_j$ in infinitely many of these epochs, for some $0<c'<1$.
+
+In each epoch of starts $[n_{j-1},n_j)$ for $j\ge2$, let $U$ count the sum of $e^r$ at all earlier starts of this list in the epoch. Use
+\[
+             \delta=\tfrac1{32} e^{1/(2-p)}\sqrt{2^{-j}/T_j}
+\]
+whenever an approximation to $U$ within $1/8$ is below $T_j$, and use zero otherwise. The active increments of $U$ sum to at most $T_j+2$ in each epoch, and to at least $c'T_j/2$ in the indicated large epochs for all sufficiently large $j$. By \eqref{cost} the epoch divergence total is bounded by a computable constant times $2^{-j}$ on every path. Expected sums over finitely many epochs are computable by going to the last block endpoint involved. Thus the resulting $\rho$ satisfies $\klc$.
+
+In each large epoch the sum of $\delta^p$ is bounded below by a positive constant times $2^{-jp/2}T_j^{1-p/2}$. The choice of $l$ makes this grow without bound. This is a witness against $x$, as required. When $\nu$ is fair, $e_n\ge1/2$ always, so even $\mathcal S$ is empty.
+
+\subsection{Hellinger distances below two}
+Use the one-bit windows, omitting the first bit, and project from any longer horizon. Let $t_i=2^{-i-4}$ repeated $m_i=\lceil 2^{2i}/i^2\rceil$ times for each $i\ge1$. This gives a computable sequence of amplitudes with effectively summable squares and divergent sum of $p$th powers for every $p<2$. At each step change the chosen event probability from $a$ to $q=(\sqrt a+t_i)^2$. The new probability is bounded away from one. By \eqref{cost}, since $(q-a)^2/q\le 4t_i^2$, divergence is at most a constant times $t_i^2$. Thus the law has computable $K$. Each Hellinger distance is at least $t_i$. For $\bdc$ apply Lemma~\ref{floor} on computably random paths, using Theorem~\ref{base} on all other paths. This finishes Theorem~\ref{sub}.
+
+\section{A non-atomic path with extremely slow divergence}
+
+The condition $\mathcal S$ cannot in general be replaced by boundedness of $A_m$. We give a computable full-support law $\nu$ and a Martin-Löf random path $x$ for which $A_m(x)$ is unbounded but grows too slowly to violate $\mathcal S$, for the ordinary one-step horizon. The path has mass zero. The law itself may have atoms.
+
+Let $\Omega$ be a left-c.e.\ Martin-Löf random real, with an increasing computable dyadic approximation $\Omega_s$ \cite{DH}. For every total computable $f$, the length-$k$ prefix of $\Omega_{f(k)}$ differs from that of $\Omega$ for all sufficiently large $k$. Otherwise $\Omega$ belongs infinitely often to a uniformly computable sequence of cylinders of masses $2^{-k}$, contrary to Martin-Löf randomness. Binary expansions of dyadic rationals are taken with trailing zeros.
+
+Generate a process using independent fair streams $R,Z$. Keep the prefix $\tau$ of $R$ that has been used. At time $s$ starting from zero, if $\tau$ equals the length-$|\tau|$ prefix of $\Omega_s$, output the next bit of $R$ and append it to $\tau$. Call this a fair step. Otherwise output the indicator that the next $s+2$ fresh bits of $Z$ are all zero. Discard these bits.
+
+The fair-step decisions can be reconstructed from the output history. Thus the conditional probabilities are computable, strictly positive on each bit and equal to $1/2$ or $2^{-s-2}$ for a one. This gives $\nu$. Put $R=\Omega$ and choose $Z$ so that the pair is fair-coin Martin-Löf random, by van Lambalgen's theorem \cite{DH}. The output $x$ is $\nu$-Martin-Löf random by pulling back effective tests under the computable sampling map.
+
+On this path every fair step is eventually followed by another one, since each true finite prefix of $\Omega$ stabilizes. Hence $x$ has zero mass and $A_m(x)$ is unbounded. To have used $k+1$ fair steps by a computable time $f(k)$ would require that the first $k$ bits of $\Omega$ had already stabilized by $f(k)$, by monotonicity. This eventually fails for any computable $f$. For any increasing computable $u$, apply the same conclusion with $f(k)=u(2k+2)$. The fair steps before $u(j)$ are eventually at most $\lfloor j/2\rfloor$. Their contributions to $A$ are at most one each, and the contributions of the other steps have bounded sum. Thus $x\in\mathcal S$.
+
+For $1\le p<2$ computable, this gives a path that meets the $\klc$ total-variation requirement but fails even the $\kl$ requirement despite its Martin-Löf randomness. The phenomenon is the difference between a sum that is finite and a divergence which no computable sequence of cutoff times can expose at linear scale.
+
+\section{Scope}
+The proofs use two finite-window controls. One bounds how often a single entropy increment is reused. The other turns a likelihood martingale into a comparison law while fixing the entire running maximum of its reciprocal on each first-bit cylinder. Full support and computability are imposed on the two laws throughout. The result concerns computable finite horizons, not arbitrary infinite-horizon conditional total variation. All reductions to open questions refer to the specific version cited below.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{DH} R. G. Downey and D. R. Hirschfeldt.
+\href{https://doi.org/10.1007/978-0-387-68441-3}{Algorithmic Randomness and Complexity}. Springer, 2010. Background on computable martingales, left-c.e.\ random reals and van Lambalgen's theorem.
+\bibitem{HWZ} S. M. Huttegger, S. Walsh and F. Zaffora Blando.
+\href{https://arxiv.org/abs/2504.00440v3}{Algorithmic randomness and the weak merging of computable probability measures}.
+\href{https://doi.org/10.1016/j.apal.2026.103737}{Annals of Pure and Applied Logic}, article 103737, 2026.
+Numbering refers to arXiv:2504.00440v3. See
+\href{https://arxiv.org/pdf/2504.00440v3\#page=7}{Theorem 1.12},
+\href{https://arxiv.org/pdf/2504.00440v3\#page=9}{Theorem 1.19 and Remark 1.20}, and
+\href{https://arxiv.org/pdf/2504.00440v3\#page=27}{the discussion after (7.9)}.
+\end{thebibliography}
+\end{document}

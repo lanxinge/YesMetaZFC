@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\lam}{\lambda}
+\newcommand{\proj}{\operatorname{pr}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\begin{document}
+\color{body}
+\startpaper{Positive feasible density without dual attainment}{A path construction for three pair marginals and the product cost}
+
+\abshead
+We construct a probability equivalent to volume on the unit cube with uniform one-dimensional marginals. Two pair densities lie between $1/2$ and $2$. With its three pair marginals fixed, minimization of the smooth cost $xyz$ has no integrable optimal dual triple. There is no duality gap. The construction uses very long alternating paths in small marginal blocks. A positive product component joins all blocks. To control unbounded potentials on this component we normalize on a large common part of conditional optimal plans.
+
+\section{The claim}
+
+Write $\lam$ for Lebesgue probability on $[0,1]$ and $c(x,y,z)=xyz$. Prescribe the three pair laws of a probability $P$ on the cube. Let $v$ be the minimum of $\int c\,d\pi$ over probabilities with those laws. The dual supremum is taken over sums
+\[
+            F=f(x,y)+g(x,z)+h(y,z)\le c(x,y,z),
+\]
+with pair potentials integrable against their prescribed laws. We distinguish joint equivalence to volume from the stronger assumption of a density bounded above and away from zero. For the relation to reducibility and a countable nonattainment example see \cite[Theorem 2.27 and Proposition 5.24]{GKZ}.
+
+\begin{theorem}\label{main}
+There is such a $P$ with all three one-dimensional laws $\lam$, equivalent to $\lam^3$, with the following properties.
+\begin{enumerate}
+\item The $xz$ and $yz$ densities lie in $[1/2,2]$. The joint density, and hence the $xy$ density, belong to every $L^p$ for $1\le p<3/2$.
+\item The primal minimum is attained. The dual supremum is $v$ even if restricted to continuous potentials. No integrable triple attains $v$, even if the inequality is required only $\lam^3$-almost everywhere.
+\end{enumerate}
+\end{theorem}
+
+The $xy$ density has no positive uniform lower bound and is unbounded. This example concerns prescribed dependent pair marginals. The requirement of a pointwise or volume-a.e.\ inequality matters. Requiring an inequality only on configurations used by optimizers would be a different problem.
+
+\section{The three measures used in the proof}
+
+The reference probability $P$ is specified below. We compare it first to a minimizing plan $\pi$ and then to modified subprobabilities obtained by switching a long interval of a path. The modified laws are used to test feasibility of the dual inequality. They need not be feasible primal plans.
+
+Put $\varepsilon=10^{-3}$, $\delta=1/4$ and for $k\ge1$ set
+\[
+ n_k=2^{k+6},\qquad w_k=2^{-k-16},\qquad
+ e_k=w_k/n_k^2,\qquad p_k=w_k+\delta e_k.
+\]
+Take $w_0=1-\delta-\sum_{k\ge1}w_k$, $e_0=1-\sum_{k\ge1}e_k$ and $p_0=w_0+\delta e_0$.
+
+In block $k\ge1$ abbreviate $n=n_k$. Use the path on row and column labels with $2n$ edges, indexed in the indicated order,
+\[
+       (1,1),(2,1),(2,2),(3,2),\ldots,(n,n),(n+1,n).
+\]
+Edge $2j-1$ is $(j,j)$ and edge $2j$ is $(j+1,j)$. Put $n+1$ disjoint row intervals in $X_k$ and $n$ disjoint column intervals in $Y_k$, each of length $p_k$ times its label's degree divided by $2n$. Odd labels are placed inside $[1-\varepsilon,1]$ and even labels inside $[0,\varepsilon]$. Use distinct intervals for distinct blocks within each coordinate. This is possible since $\sum_{k\ge1}p_k<\varepsilon$. Put the complements into $X_0,Y_0$. Endpoints can be assigned arbitrarily.
+
+Let $U_k,V_k$ be normalized Lebesgue measures on $X_k,Y_k$. Define a subprobability $B_k$ of mass $w_k$ as follows. Give each edge mass $m_k=w_k/(2n)$, distribute $x,y$ independently and uniformly in its intervals and independently take $z$ uniform on
+\begin{itemize}
+ \item the upper half of $[0,1]$ for odd edges and the lower half for even edges,
+ \item with the exception of the first and last edges, where $z$ is uniform on the whole interval.
+\end{itemize}
+There are equally many interior edges of each parity. Both endpoints have degree one and at each degree-two vertex the two halves are present, with the whole-interval law replacing one half next to an endpoint. Thus $B_k/w_k$ has coordinate laws $U_k,V_k,\lam$. The conditional densities of $z$ given either $x$ or $y$ lie in $[1/2,2]$.
+
+Set $B_0=w_0 U_0\otimes V_0\otimes\lam$ and define
+\[
+   \xi=\sum_{k\ge0}e_kU_k,\qquad \eta=\sum_{k\ge0}e_kV_k,\qquad
+   P=\sum_{k\ge0}B_k+\delta\,\xi\otimes\eta\otimes\lam .
+\]
+This gives the claimed marginal bounds and strict positivity almost everywhere. The product component has bounded density. On a block the density of $B_k$ is at most $4n_k/w_k$. Its contribution to the $p$th power integral is at most $w_k(4n_k/w_k)^{p-1}$, summable for $p<3/2$.
+
+\section{Bounding the loss in one block}
+
+The feasible set is compact in the weak topology. Equality with the continuous dual supremum follows from compact linear programming duality \cite[Theorem 2.14]{GKZ}. Indeed separate the point consisting of the three marginals and any value strictly below $v$ from the closed convex epigraph of achievable values. The coefficient of cost in the separating functional must be strictly positive in the lower-bound orientation, by feasibility at the same marginals. Dividing by it, testing on point masses and absorbing a constant gives the continuous potentials.
+
+Suppose an integrable triple attains $v$ and fix an optimal $\pi$. Even for a volume-a.e.\ inequality we have $F\le c$ at all triples whose pairs are Lebesgue points of the potentials with their indicated values, away from interval boundaries. Indeed the potentials are locally integrable on the interiors of each of the product cells by the positive product component. Average over shrinking cubes. The exceptional pairs have zero prescribed mass. Hence $F=c$ $\pi$-a.e., and the inequality holds for every absolutely continuous law used below.
+
+\begin{lemma}[Normalization]\label{norm}
+By adding cancelling one-variable functions we may arrange
+\[
+      f\le1,\quad g(x,z)\le 2+J(x),\quad h(y,z)\le1+K(y)
+\]
+almost everywhere for the pair laws, with $J,K\ge0$, $\int J\,d\xi+\int K\,d\eta<\infty$. Also $\int h(y,z)\,dz$ is constant in $y$ almost everywhere.
+\end{lemma}
+\begin{proof}
+First subtract from $g,h$ their averages in $z$, transferring both to $f$. Integrability follows from the lower bounds on the $xz,yz$ densities and uniform one-coordinate laws. Integrating feasibility in $z$ gives $f\le1$.
+
+For almost every $z$, condition $\pi$ on $z$. Its row and column densities are at most $2$. Since $p_0>7/8$, the conditional law gives $X_0\times Y_0$ mass at least $1-4(1-p_0)>1/2$. Normalize its restriction there, obtaining a probability $D_z$ whose two marginal densities are bounded by $4$. Define $a(z)=\int g(x,z)\,dD_z(x,y)$. This is integrable by the restriction bound. Subtract $a(z)$ from $g$ and add it to $h$. Now the two averages under $D_z$ satisfy
+\[
+                 \int g\,dD_z=0,\qquad \int h\,dD_z\ge-1
+\]
+by contact and $f\le1$. The $z$ average of $h$ is constant.
+
+Integrate feasibility against the row marginal of $D_z$ at fixed $y,z$, then against its column marginal at fixed $x,z$. This gives the bounds with
+\[
+    K(y)=4\int_{X_0}|f(x,y)|\,dx,\qquad
+    J(x)=4\int_{Y_0}|f(x,y)|\,dy .
+\]
+They are integrable as asserted since $f\in L^1(\xi\otimes\eta)$ and the two measures have constant positive density on their respective large sets.
+\end{proof}
+
+For a measure $Q$ write $Q^k$ for its restriction to $x\in X_k$. The next estimate is what allows the addition of nonzero mass in all the previously empty cells.
+
+\begin{lemma}\label{loss}
+For every sufficiently large $k$,
+\[
+                          \int (c-F)\,dB_k\le w_k/100 .
+\]
+\end{lemma}
+\begin{proof}
+Write $n=n_k$. Since $B_k\le P^k$ and $P^k,\pi^k$ agree on $xy$ and $xz$, contact gives
+\begin{equation}\label{loc}
+  \int(c-F)\,dB_k\le
+      \int c\,d(P^k-\pi^k)+\int h\,d(\pi^k-P^k).
+\end{equation}
+
+\proofstep{The cost term}
+For each edge $j$ let $d_j$ be the integral of $z$ against $P-\pi$ on its row-column cell. At each path vertex the incident sum of $d_j$ is the negative of the corresponding integral on the part outside the path, by agreement of the $xz$ and $yz$ projections. Summing absolute values of the vertex errors costs at most $4\delta e_k$. Indeed for each of the two plans the off-path mass touching the rows is at most $\delta e_k$, and likewise for the columns, by their common $xy$ projection. Starting from the first endpoint and taking alternating sums yields $|d_j|\le4\delta e_k$ for every edge.
+
+On the path replace $xy$ by $1$ on odd-odd label cells and $0$ elsewhere, with error at most $2\varepsilon$. Thus
+\[
+       \left|\int c\,d(P^k-\pi^k)\right|
+            \le4\varepsilon p_k+(8n+2)\delta e_k .
+\]
+
+\proofstep{The unbounded potential}
+Call $X_k\times Y_k^c$ outgoing and $X_k^c\times Y_k$ incoming, leaving $z$ unrestricted. Since the $yz$ projections agree, the second term of \eqref{loc} equals the outgoing integral of $h$ against $\pi-P$ minus the incoming one. For $P$ these two integrals cancel, since only the product component crosses and the $z$ average of $h$ is constant. For $\pi$ use $h\le1+K(y)$ on the outgoing part and, by contact, $-h=f+g-c\le3+J(x)$ on the incoming part. Its $xy$ projection on both parts is precisely that of the product component of $P$. Hence the term is bounded above by
+\[
+                \delta e_k\big(4+\|J\|_{L^1(\xi)}+\|K\|_{L^1(\eta)}\big).
+\]
+Since $n_ke_k/w_k\to0$, the total upper bound is $(4\varepsilon+o(1))w_k$. This proves the lemma.
+\end{proof}
+
+\section{Repeated intervals force infinite norm}
+
+For $s=2,\ldots,n$ form $B_{k,s}$ from $B_k$ by switching the two half-interval laws of $z$ on just the edges $s,\ldots,s+n-1$. Neither endpoint edge is switched. The $xy$ projection is unchanged.
+
+In each four consecutive edges exactly one has odd-odd labels. This edge has $xy\ge(1-\varepsilon)^2$ and the mean of $z$ drops by $1/2$. On every other edge $xy\le\varepsilon$. Since $4$ divides $n$, we have
+\[
+ \int c\,d(B_k-B_{k,s})
+ \ge \frac{m_kn}2\left(\frac{(1-\varepsilon)^2}4-\varepsilon\right)
+ \ge w_k/20 .
+\]
+Using feasibility on $B_{k,s}$ and Lemma~\ref{loss} on $B_k$ yields
+\begin{equation}\label{gain}
+               \int F\,d(B_k-B_{k,s})\ge w_k/25 .
+\end{equation}
+
+Only the $g,h$ terms remain. At a vertex incident with two switched edges their contributions to the corresponding projected difference cancel exactly. Both edges use the same uniform law within that vertex and the two half-interval labels are exchanged. Thus only the two boundary vertices of the interval contribute. At such a vertex the new law on the switched edge agrees with the old one on the adjacent unswitched edge, except possibly when the latter is an endpoint edge. Even then the new projected measure is dominated by twice the old one there.
+
+More explicitly, a boundary between edges $j,j+1$ costs in absolute value at most twice the integral of $|g|+|h|$ over those two original edge cells under $B_k$. The boundary index is $s-1$ or $s+n-1$. A fixed index occurs at most twice, and each edge is next to at most two indices. Therefore
+\[
+       (n_k-1)w_k/25\le
+                 8\int (|g|+|h|)\,dB_k
+\]
+for all large $k$. The left sides have divergent sum, since $n_kw_k=2^{-10}$. The right sides are summable by $P$-integrability. This contradiction proves Theorem~\ref{main}.
+
+\paragraph{Why the two scales matter.}
+An individual long interval changes its projected laws only at its boundary. A single test might still be absorbed by large potentials there. Using all translated intervals makes the same integrable functions pay for every test while bounding how often each original cell is counted. The product component required a separate argument because small total mass alone would give no uniform control of unbounded potentials.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{GKZ}
+N. A. Gladkov, A. V. Kolesnikov and A. P. Zimin.
+\href{https://doi.org/10.1016/j.jmaa.2021.125666}{The multistochastic Monge--Kantorovich problem}.
+Journal of Mathematical Analysis and Applications 506 (2022), 125666.
+See the \href{https://math.ucla.edu/~gladkovna/Papers/Multistochastic.pdf\#page=13}{discussion of reducibility and nonattainment} and Section 5.
+\end{thebibliography}
+\end{document}

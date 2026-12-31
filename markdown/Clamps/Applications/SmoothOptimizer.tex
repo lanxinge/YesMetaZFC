@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\dist}{D}
+\newcommand{\lam}{\lambda}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\logit}{\operatorname{logit}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\begin{document}
+\color{body}
+\startpaper{A smooth optimal graph with many feasible densities}{Three pair marginals, a change of correlation, and an exact derivative obstruction}
+
+\abshead
+For the cost $xyz$ on the unit cube we construct three pair marginals admitting an infinite-dimensional family of smooth joint densities equivalent to volume. The unique minimizing law is carried by the graph of a single $C^\infty$ function on the open square. Its support has Hausdorff dimension two and is countably rectifiable. For every integrable dual optimizer the distributional $xy$ mixed derivative of its $xy$ potential has a density. The $L^1$ distance of that density from the optimal graph is exactly $1/2$. Even classical mixed derivatives cannot recover the graph. We also give a general local obstruction from two inverse branches. These results concern Open problems 1 and 2 in \cite{GKZ}.
+
+\section{Statements and scope}
+
+Fix the three pair marginals of a probability on $[0,1]^3$. The feasible set consists of all probabilities with those marginals. Minimize the integral of $xyz$. We use real Borel pair potentials integrable for their respective marginals, with
+\begin{equation}\label{dual}
+            f(x,y)+g(x,z)+h(y,z)\le xyz
+\end{equation}
+pointwise. A dual optimizer attains the minimum through the sum of its marginal integrals. All equalities of densities below use ordinary Lebesgue measure.
+
+\begin{theorem}\label{main}
+There are pair marginals with the following simultaneous properties.
+\begin{enumerate}
+\item The feasible set contains a probability with a $C^\infty$ density on $\R^3$ supported on the whole cube, positive in the interior except on the plane $y=1/2$. It contains arbitrarily high dimensional families of such densities. Each pair law is equivalent to area on the whole square.
+\item The minimizing probability $\pi$ is unique. It has the form $\Law(X,Y,T(X,Y))$ for a function $T\in C^\infty((0,1)^2)$ with values in $[0,1]$. Its support is countably $2$-rectifiable and has Hausdorff dimension two. The dual admits bounded continuous optimizers.
+
+\item Write $D_{xy}$ for distributional differentiation. For every dual optimizer with $f$ locally integrable for area on the open square,
+\begin{equation}\label{gap}
+       D_{xy}f=P(x,y)\,dx\,dy,\quad P\ge T,\quad
+       \int_0^1\!\!\int_0^1 |P-T|\,dy\,dx=\frac12 .
+\end{equation}
+Without that extra local integrability, the density formula holds on the two open strips $y\ne1/2$ and the same integral identity holds. No choice of representatives has either classical iterated mixed derivative equal to $T$ almost everywhere on the square.
+\end{enumerate}
+\end{theorem}
+
+Open problem 1 in \cite[p.~7]{GKZ} asks, informally, whether a sufficiently rich feasible set leads to fractal solutions. The example rules out a necessity of fractal support if richness means a smooth feasible density equivalent to volume, even allowing arbitrary smooth local perturbations with vanishing pair projections. The density need not be bounded below by a positive constant. The pair marginals here are dependent. We make no claim under a quantitative lower bound or under independence. For Open problem 2, the example shows that a smooth optimal graph alone is insufficient for the proposed mixed derivative representation. The companion note on recovering a graph gives positive results for graphs with nonvanishing slopes.
+
+\section{Keeping three pair laws while changing the joint law}
+
+Let
+\[
+   L(t)=\frac{1}{1+e^{-t}},\quad
+   B(r)=\frac1{1-r}-\frac1r\quad(0<r<1),\qquad R=B^{-1}.
+\]
+Both $L$ and $R$ are increasing diffeomorphisms from $\R$ onto $(0,1)$ and $R(-t)=1-R(t)$. Choose a sign $s\in\{-1,1\}$ with equal probabilities. Conditional on it, use three centered normal variables $A,B_0,C$ with unit variances. Map them to the cube by
+\begin{equation}\label{coords}
+   x=L(A),\qquad y=Y_s(B_0):=\frac{1+sR(sB_0)}2,
+        \qquad z=L(C).
+\end{equation}
+Each $Y_s$ is strictly increasing onto its own half interval. In particular $s=\operatorname{sign}(y-1/2)$.
+
+\proofstep{The law on a graph}
+Take $\operatorname{Cov}(A,B_0)=1/2$ and $C=s(B_0-A)$ with $(A,B_0)$ jointly Gaussian. Then $C$ has unit variance and
+\[
+              \operatorname{Cov}(B_0,C)=s/2,\qquad
+              \operatorname{Cov}(A,C)=-s/2.
+\]
+Call the transformed probability $\pi$.
+
+\proofstep{The law with density}
+Use instead a joint Gaussian with covariance matrix
+\[
+   M_s=\begin{pmatrix}
+   1&1/2&s/2\\
+   1/2&1&s/2\\
+   s/2&s/2&1
+   \end{pmatrix}.
+\]
+After reversing the last sign when necessary this is the equicorrelation matrix with off-diagonal $1/2$. Its eigenvalues are $2,1/2,1/2$. It is positive definite. The $(A,B_0)$ and $(B_0,C)$ laws are unchanged conditional on each sign. The two $(A,C)$ laws have been interchanged between the signs. Since those signs have equal masses and the coordinate maps for $x,z$ ignore the sign, all three transformed pair laws agree exactly.
+
+The density on each half cube is one half the Gaussian density evaluated at
+\[
+       a=\logit x,\qquad b=sB(|2y-1|),\qquad d=\logit z,
+       \qquad\logit u=\log\frac{u}{1-u},
+\]
+times the absolute Jacobian of these inverse coordinates. It is strictly positive there. It and all derivatives tend to zero at every face of that half cube. Indeed, derivatives of the Gaussian are polynomials times a factor bounded by $C_1 e^{-c_1(a^2+b^2+d^2)}$. Each fixed-order inverse-coordinate derivative is bounded by $C_2 e^{C_2(|a|+|d|)}(1+|b|)^{C_2}$ for a suitable constant, by the formulas above. This proves smoothness upon extension by zero, including at simultaneous approaches to multiple faces. Every pair law consequently has a smooth density, positive on the corresponding open strips or, for $xz$, on the whole open square. The latter assertion also follows from the mixture of two nonsingular bivariate Gaussians.
+
+On any compact box inside a half cube the density is bounded away from zero. Add any smooth compactly supported function there of sufficiently small uniform norm and with all three pair integrals zero. Mixed derivatives $\partial_x\partial_y\partial_z\phi$ of test functions in disjoint smaller boxes give arbitrarily many independent such directions. This proves the richness assertion.
+
+\section{A single smooth graph and its optimality}
+
+The graph given by \eqref{coords} is
+\begin{equation}\label{map}
+ T(x,y)=L\big(B(|2y-1|)-s\logit x\big)\quad(y\ne1/2),\qquad
+ T(x,1/2)=0 .
+\end{equation}
+At the middle line the function $e^{B(r)}$ is flat as $r\downarrow0$. On compact subintervals in $x$, write $T=W/(1+W)$ with $W=e^{B(r)}e^{-s\logit x}$. This proves simultaneous smoothness at that line, with all derivatives there zero.
+
+The graph over the open square lies in the support of $\pi$ by continuity and full support of the $xy$ marginal. The remaining support is contained in the four vertical faces over the boundary of the square. A countable exhaustion by compact subsets of the smooth graph and those four faces gives countable rectifiability and dimension at most two. Projection gives the reverse dimension bound.
+
+For fixed $y<1/2$ in the interior, $T(\cdot,y)$ increases from $0$ to $1$, and for $y>1/2$ it decreases from $1$ to $0$. The cost after subtracting $xz/2$ is $(y-1/2)xz$. This sign change is precisely what allows both orderings to minimize. Here is an explicit certificate. Write $X(y,\cdot)$ for the inverse of $T(\cdot,y)$ and take $e_y=0$ for $y<1/2$ and $1$ for $y>1/2$. Set
+\begin{align*}
+   g_0(x,z)&=xz/2,\\
+   f_0(x,y)&=(y-1/2)\int_0^x T(u,y)\,du,\\
+   h_0(y,z)&=(y-1/2)\int_{e_y}^z X(y,w)\,dw .
+\end{align*}
+At $y=1/2$ use zero for $f_0,h_0$. The limits at $y=0,1$ exist by dominated convergence, since $T(u,y)\to1$ for interior $u$ and the monotone inverses converge at every interior $w$. Uniform Lipschitz bounds in the integration endpoints give joint continuity up to the boundary.
+
+At fixed $x,y$ the derivative of the slack in $z$ is $(y-1/2)(x-X(y,z))$. It is negative below $T(x,y)$ and positive above it. On the graph the slack is constant in $x$ by the chain rule, and is zero at $x=0$ by the choice of $e_y$. Thus the certificate works, with equality on the interior of each half cube exactly on the graph. Boundaries and the middle line have zero mass for every feasible probability. Equality of costs forces concentration on the graph, and the $xy$ projection determines the law. This proves part 2 of Theorem~\ref{main}.
+
+\section{What a fold forbids in general}\label{fold}
+
+First we give a qualitative test independent of the Gaussian construction. The derivative order is indicated explicitly. The next section will rule out both orders and compute the error in the example.
+
+\begin{lemma}\label{slope}
+A finite real function on a subset of the line has at most countably many points with two distinct finite upper supporting slopes. Here a slope $p$ at $x$ means
+\[
+              u(t)\le u(x)+p(t-x)+o(|t-x|)
+\]
+as $t$ approaches $x$ within the subset.
+\end{lemma}
+
+\begin{proof}
+If $p<q$ are two such slopes, choose rationals $p<r<r'<q$. For some integer $n$ all right secant slopes at distance less than $1/n$ are at most $r$, and all left ones are at least $r'$. Two points with the same $r,r',n$ cannot be closer than $1/n$, by using the secant between them.
+\end{proof}
+
+\begin{proposition}[Two inverse branches]\label{two}
+Suppose an optimal law is carried by a graph $z=T(x,y)$ with $T$ of class $C^1$ in the patches under discussion. Suppose there are two distinct inverse branches $y=Y_1(x,z),Y_2(x,z)$ over the same open rectangle with $T_y\ne0$ on both, and the $xy$ law is equivalent to area on both patches. No dual certificate has
+\[
+                         \partial_y(\partial_x f)=T
+\]
+almost everywhere on both patches. Interchanging $x,y$ gives the corresponding statement for the other order.
+\end{proposition}
+\begin{proof}
+At a contact point having a first $x$ derivative of $f$, the function $g(\cdot,z)$ has upper supporting slope $yz-\partial_x f(x,y)$ by \eqref{dual}. Each inverse branch is locally a diffeomorphism in the respective two-variable charts. Thus for almost every $(x,z)$ both contact equalities and derivatives hold. For almost every fixed $z$, Lemma~\ref{slope} forces equality of the slopes for almost every $x$. Consequently
+\begin{equation}\label{diff}
+   \partial_x f(x,Y_1)-\partial_x f(x,Y_2)=z(Y_1-Y_2)
+\end{equation}
+almost everywhere. At almost every point we may differentiate this equality in $z$ along the full-measure set where it holds, using the hypothesized derivatives and the chain rule. Its left derivative would be $z(\partial_zY_1-\partial_zY_2)$. The right derivative contains the additional term $Y_1-Y_2$, a contradiction.
+\end{proof}
+
+In particular, for a smooth graph with $xy$ law equivalent to area on the open square, the representation in this order requires every interior section $y\mapsto T(x,y)$ to be monotone, with the direction allowed to vary with $x$. Indeed, a nonmonotone section has two subintervals covering the same open interval of values. A common regular value exists by the one-dimensional critical-value theorem, and the inverse function theorem gives the two branches on a rectangle.
+
+\section{All dual optimizers in the example obey an exact integral identity}
+
+We return to \eqref{map}. Write
+\[
+       y_s(x,z)=Y_s(\logit x+s\logit z),\qquad s=\pm1 .
+\]
+These are the two inverse branches, one on either side of the middle line. For any optimal triple we have equality at the graph for almost all $(x,y)$, since the $xy$ law is equivalent to area.
+
+\begin{lemma}\label{bound}
+The mixed distributional derivative of $g$ on the open square has a density $\gamma$ satisfying
+\begin{equation}\label{bounds}
+                  y_-(x,z)\le\gamma(x,z)\le y_+(x,z)
+                             \quad\text{a.e.}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The $xz$ density is strictly positive and continuous in the interior, so $g$ is locally integrable. Write $G(a,d)=g(L(a),L(d))$. For fixed $s$ let $b=a+sd$ and $y=Y_s(b)$. The two points indexed by $(a,d)$ and $(a+u,d-su)$ are on the same $y$ section. For each fixed $u>0$ both are contacts for almost every $(a,d)$, by the smooth coordinate changes.
+
+Compare the contact inequalities with their $x,z$ coordinates crossed. The $f,h$ terms cancel and give
+\[
+ \Delta_{u,-su}G(a,d)\ \ge\
+        Y_s(a+sd)\,[L(a+u)-L(a)]\,[L(d-su)-L(d)] .
+\]
+The mixed difference uses signs $+,-,-,+$ at the original, two singly changed and doubly changed points. Divide by $u^2$ and take distributions as $u\downarrow0$. The left side converges to $-sD_{ad}G$, while the right side tends to $-sY_s(a+sd)L'(a)L'(d)$. These are both signs of a bound on the same distribution. A positive distribution dominated by a locally integrable density is absolutely continuous. Hence $D_{ad}G$ has a density between the two specified bounds after reversing the sign for $s=1$. Changing variables cancels the two Jacobian factors and yields \eqref{bounds}. Equivalently, test against $\phi(L(a),L(d))$ and use the formula for its mixed derivative.
+\end{proof}
+
+\begin{lemma}\label{density}
+On the two open strips the density of $D_{xy}f$ is
+\begin{equation}\label{formula}
+           P(x,y)=T(x,y)+
+               \big(y-\gamma(x,T(x,y))\big)\,T_y(x,y).
+\end{equation}
+There is a representative up to one-variable terms for which this formula holds distributionally across the middle line as well.
+\end{lemma}
+\begin{proof}
+Let
+\[
+   G_0(x,z)=\int_0^x\int_0^z\gamma(t,v)\,dv\,dt .
+\]
+The vanishing mixed derivative of $g-G_0$ implies $g=G_0+u(x)+v(z)$ almost everywhere, with locally integrable one-variable terms. For clarity, on every compact interior rectangle this follows by mollifying on a slightly larger rectangle. For a smooth function with zero mixed derivative the rectangular four-point difference is zero. Passing in local $L^1$ gives that identity for almost every quadruple and fixing a good base point yields the decomposition on the whole open square by exhaustion.
+
+Put $F(x,y)=f(x,y)+u(x)$. For almost every $x,x',y$, put $z=T(x,y)$, $z'=T(x',y)$. Comparing a contact with the change from $x$ to $x'$ and doing the reverse gives
+\begin{align*}
+ (x'-x)yz'-[G_0(x',z')-G_0(x,z')]
+    &\le F(x',y)-F(x,y)\\
+    &\le (x'-x)yz-[G_0(x',z)-G_0(x,z)] .
+\end{align*}
+The substitutions of almost-everywhere representatives are valid. The maps $(x,y)\mapsto(x,T(x,y))$ are diffeomorphisms on each strip, and the crossed evaluations also avoid exceptional pairs by Fubini.
+
+Since $0\le\gamma\le1$, we have a uniform Lipschitz bound of $2$ in $x$ for almost every pair $x,x'$ at almost every $y$. Thus the $x$ sections have Lipschitz representatives. For example the same bound holds between any two Lebesgue points of a section by averaging on small intervals. Use contact at $x$ and the upper inequality for good $x'$ approaching from both sides. At points of differentiability this gives
+\begin{equation}\label{first}
+            \partial_x F(x,y)=yT(x,y)
+                          -\int_0^{T(x,y)}\gamma(x,v)\,dv .
+\end{equation}
+The $x$ derivative of $G_0$ used here exists for almost every $(x,z)$, hence at almost every required graph pair.
+
+For almost every $x$ the right side of \eqref{first} is locally absolutely continuous in $y$ even across $1/2$. Its derivative is \eqref{formula} almost everywhere, by the chain rule on each strip where $y\mapsto T(x,y)$ is a diffeomorphism. The right side tends to zero from both sides at the seam. All these derivatives are locally bounded on the open square.
+
+To justify distributional statements even if a one-variable summand has a singularity at $y=1/2$, subtract from $F$ its average in $x$ over $[1/3,2/3]$ for each good $y$. This leaves a bounded representative almost everywhere by the Lipschitz estimate. Differentiation in $x$ still gives \eqref{first}. This proves the result across the seam after the subtraction. On each open strip $f$ is locally integrable since the marginal density there is positive and continuous. The subtracted one-variable terms then have zero mixed derivative, also across the seam if $f$ is locally integrable there.
+\end{proof}
+
+\begin{proof}[Proof of the derivative assertions in Theorem~\ref{main}]
+On the upper strip $T_y>0$ and $y=y_+(x,T)$, and on the lower strip $T_y<0$ and $y=y_-(x,T)$. Thus \eqref{bounds} and \eqref{formula} give $P\ge T$. For almost every $x$, changing variables to $z=T(x,y)$ on each strip gives
+\begin{align*}
+ \int_0^1(P-T)(x,y)\,dy
+   &=\int_0^1(y_+(x,z)-\gamma(x,z))\,dz\\
+   &\quad+\int_0^1(\gamma(x,z)-y_-(x,z))\,dz\\
+   &=\int_0^1(y_+(x,z)-y_-(x,z))\,dz .
+\end{align*}
+For independent uniform $x,z$ their logits $a,d$ are symmetric about zero, as are $a+d$ and $a-d$. Since $R(-t)=1-R(t)$ the expectations of $y_+$ and $y_-$ are $3/4$ and $1/4$. This proves \eqref{gap}. In fact $P$ integrates to one because for independent uniform $x,y$ the variable $B(|2y-1|)-s\logit x$ has symmetric law, so $\int T=1/2$.
+
+Finally, on any interior rectangle of a strip, $f$ agrees almost everywhere with a double primitive of $P$ plus a function of $x$ and a function of $y$, by the same zero-derivative argument as in Lemma~\ref{density}. If a representative has an iterated classical derivative almost everywhere, it equals $P$ there. Here are details for $\partial_y(\partial_x f)$. For almost every $x$, taking the first derivative on full-measure sections shows that $\partial_x f$ agrees almost everywhere with $\int_{y_0}^y P(x,t)\,dt$ plus a quantity independent of $y$. Indeed the difference quotients of the single $x$ term have the same limit wherever it exists along a full-measure set of increments, since two such sets have full-measure intersection. Differentiating along good $y$ values now yields $P$ almost everywhere. The argument for the other order is identical. This proves the impossibility in either order, independently of how null sets were filled in.
+\end{proof}
+
+\section{What changes with the observation}
+
+The two joint laws agree on every test using any one pair, including its full continuous distribution. Joint support separates them. In the dual calculation one family of contacts gives only a one-sided bound. Transporting both families to the same $xz$ coordinates traps the same distribution between two densities. The unknown density then cancels on integration over the two branches. The remaining quantity is the mean separation of the inverse branches. The reference measure for this number is ordinary area. The example has no assertion about the uniform pair problem of \cite[Theorem 2.30]{GKZ}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{GKZ}
+N. A. Gladkov, A. V. Kolesnikov and A. P. Zimin.
+\href{https://doi.org/10.1016/j.jmaa.2021.125666}{The multistochastic Monge--Kantorovich problem}.
+Journal of Mathematical Analysis and Applications 506 (2022), 125666.
+See \href{https://math.ucla.edu/~gladkovna/Papers/Multistochastic.pdf\#page=7}{Open problem 1} and
+\href{https://math.ucla.edu/~gladkovna/Papers/Multistochastic.pdf\#page=10}{Open problem 2}.
+\end{thebibliography}
+\end{document}

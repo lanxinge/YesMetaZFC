@@ -1,0 +1,359 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\law}{\operatorname{Law}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\lam}{\lambda}
+\newcommand{\avg}{\operatorname{av}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\bits}{\{0,1\}^{\N}}
+\newcommand{\img}{\mathfrak b}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\vdel}{\Delta_{\rm box}}
+\newcommand{\ol}{\overline}
+\newcommand{\grid}{\mathcal G}
+\newcommand{\cell}{\mathcal Q}
+\begin{document}
+\color{body}
+\startpaper{Measurable dual uniqueness for the XOR coupling}{Dyadic estimates for the multistochastic problem with cost $xyz$}
+
+\abshead
+For three uniform pair marginals and cost $xyz$ on $[0,1]^3$, we prove uniqueness of integrable dual optimizers up to the usual one-variable changes, in the sense of the pair marginals. This addresses Remark 2.31 of Gladkov, Kolesnikov and Zimin in the published numbering. The proof uses cell averages only. Positivity of the dual slack gives a bound on every subcell of an active dyadic cube. Comparing adjacent cells in two coordinates gives two opposite sign relations for the same Haar coefficients. A mean oscillation estimate rules out residual continuous variation, and a separate argument at points with two binary expansions removes jumps. No restriction of a product-a.e.\ inequality to a singular graph is used.
+
+\section{Setting and statement}
+
+Let $\lam$ denote Lebesgue probability on $[0,1]$. The primal problem minimizes the expectation of $c(x,y,z)$ among probabilities with all three pair marginals $\lam^2$. Write $\img:\bits\to[0,1]$ for binary evaluation, taking the first digit after the binary point to have weight $1/2$. For two independent streams $X,Y$ of independent fair bits, let
+\[
+                  \pi=\law(\img(X),\img(Y),\img(X\xor Y)),
+\]
+where $\xor$ is coordinatewise addition modulo two. Each pair has the required law. The choice of binary expansions on the dyadic rationals is immaterial for integrals. We will use both expansions in a limiting argument.
+
+For $c=xyz$, Gladkov, Kolesnikov and Zimin \cite{GKZ1,GKZ2} identify $\pi$ as an optimizer and give a continuous dual triple with the same function on each pair. In their notation it is
+\[
+ f(x,y)=\int_0^x\int_0^y (s\xor t)\,dt\,ds
+      -\frac14\int_0^x\int_0^x(s\xor t)\,dt\,ds
+      -\frac14\int_0^y\int_0^y(s\xor t)\,dt\,ds .
+\]
+In this formula the bit operation is followed by binary evaluation. See \cite[Theorems 2.9 and 2.15]{GKZ2}. They prove uniqueness for continuous pair functions. We consider integrable representatives.
+
+\begin{theorem}\label{main}
+Suppose $F_{12},F_{13},F_{23}\in L^1(\lam^2)$ and
+\[
+ F_{12}(x,y)+F_{13}(x,z)+F_{23}(y,z)\le xyz
+                         \qquad \lam^3\text{-almost everywhere}.
+\]
+If the sum of their pair integrals equals $\int xyz\,d\pi$, then for some $u,v,w\in L^1(\lam)$,
+\begin{align*}
+ F_{12}(x,y)&= f(x,y)+u(x)-v(y),\\
+ F_{13}(x,z)&= f(x,z)+w(z)-u(x),\\
+ F_{23}(y,z)&= f(y,z)+v(y)-w(z)
+\end{align*}
+almost everywhere in the respective squares.
+\end{theorem}
+
+The theorem includes pointwise feasible optimizers. It cannot be a pointwise assertion about arbitrary representatives: decreasing one pair function at a single pair preserves feasibility and value. Also the one-variable terms themselves may be discontinuous. The invariant assertion is that the three-variable sum is unique almost everywhere. Throughout, no continuity or boundedness of the competing pair functions is assumed.
+
+For a box with two choices $x_0,x_1$ in the first coordinate, and similarly for the other two, let
+\[
+        \vdel c=\sum_{a,b,d\in\{0,1\}}(-1)^{a+b+d}c(x_a,y_b,z_d).
+\]
+We prove a slightly more general statement.
+\begin{theorem}\label{general}
+Suppose $c$ is continuous and, for some $C<\infty$ and $\alpha>\log_2 7$, satisfies
+\begin{equation}\label{smooth}
+ |\vdel c|\le C h^\alpha\qquad
+ \text{whenever all three side lengths are at most }h.
+\end{equation}
+If two integrable pair triples have sums at most $c$ product-almost everywhere and each has integrated value $\int c\,d\pi$, their difference is of the one-variable form in Theorem~\ref{main}.
+\end{theorem}
+
+The product $xyz$ satisfies \eqref{smooth} with $\alpha=3$, as does any cost with bounded continuous third mixed derivative, allowing a different constant. In the latter case the equality of values with the given coupling is still a hypothesis. No optimality of $\pi$ for general costs is asserted.
+
+\paragraph{Plan.}
+An active cube is one that receives mass under $\pi$. Section~\ref{grid} works with the slack on successively finer grids. Section~\ref{haar} uses two adjacent-cell comparisons. Section~\ref{matrix} quantifies the improvement when two high bits agree. Section~\ref{jumps} handles the two binary expansions of dyadic rationals and finishes the proof.
+
+\section{The slack on dyadic grids}\label{grid}
+
+Use half-open intervals $I_i^n$ of length $2^{-n}$, indexed by $0\le i<2^n$, including $1$ at the last right endpoint. We identify an index with its $n$-digit binary word, high digit first, and use $\xor$ on those words. The cube $(i,j,k)$ is active at level $n$ if $i\xor j\xor k=0$. Its $\pi$-mass is $2^{-2n}$, and each pair projection of the conditional probability on that cube is uniform on the corresponding square. This follows by conditioning the first $n$ digits and leaving the two independent tails free. Inactive cubes have $\pi$-mass zero.
+
+For one feasible triple write $F$ for its sum. Let $F_n,c_n$ be its and the cost's averages under \emph{product} Lebesgue law on each cube. In particular $F_n$ is the sum of the three separate pair averages. Write $e_n=c_n-F_n$. Then $e_n\ge0$ entrywise. The same conventions apply to a second triple $F'$ and slack $e'_n$. Put
+\[
+        D_n=F_n-F'_n=e'_n-e_n
+              =A_n(i,j)+B_n(i,k)+C_n(j,k)
+\]
+where $A,B,C$ denote the three pair differences, and subscripts indicate their square averages. In \eqref{smooth} we henceforth denote the constant by $C_*$ to avoid ambiguity.
+
+\begin{lemma}[Active cells]\label{active}
+On each active cube $Q$ at level $n$,
+\[
+    F_n(Q)=F'_n(Q)=\int c\,d\pi(\cdot\mid Q),\qquad
+           0\le e_n(Q)=e'_n(Q)\le 2C_*\,2^{-n\alpha}.
+\]
+\end{lemma}
+\begin{proof}
+For each $l\ge n$, replace $\pi$ inside each active level-$l$ cube by the same mass distributed according to product uniform law on that cube. Conditional on $Q$, this law still has the three uniform pair marginals on the squares of $Q$. Its integral of $F$ conditional on $Q$ is $F_n(Q)$ and is bounded by that of $c$ because the law is absolutely continuous. As $l$ increases, the cost integrals converge to that under $\pi(\cdot\mid Q)$ by uniform continuity. Thus we have an inequality on each active $Q$. Summing with the weights $\pi(Q)$ gives equality by the assumed integrated value, so every one of the finitely many inequalities is an equality.
+
+Fix a corner of $Q$. Subtract from $c$ all terms of its inclusion-exclusion expansion based at this corner that depend on at most two coordinates. The remainder is a mixed box increment up to sign, of size at most $C_*2^{-n\alpha}$. All subtracted terms have the same expectations under the two conditional laws. This proves the bound.
+\end{proof}
+
+\begin{lemma}[Eight cells]\label{eight}
+On every level-$l$ cell contained in an active level-$n$ cube, $l\ge n$, both slacks and $|D_l|$ are bounded by
+\[
+                           E_n=9 C_*\,2^{-n\alpha}.
+\]
+Also, on a cell differing from an active level-$l$ cell by an adjacent index in one coordinate, both slacks and $|D_l|$ are at most $\eta_l$, where $\eta_l\to0$ independently of the indices.
+\end{lemma}
+\begin{proof}
+For any given cell $(i,j,k)$ at level $l$ take $p=i\xor j\xor k$. When $p=0$ use Lemma~\ref{active}. Otherwise use the eight cells choosing $i$ or $i\xor p$, $j$ or $j\xor p$, and $k$ or $k\xor p$. The four odd choices (changing one or three indices) are active. The sum of slacks over the even choices minus that over the odd ones is exactly the analogous alternating sum of the cost averages: all pair terms cancel.
+
+If the original cell is in an active level-$n$ cube, the first $n$ bits of $p$ are zero. All eight cells stay in that cube. The alternating sum of cost averages is bounded by $C_*2^{-n\alpha}$: use the same relative position within each of the two cells in each coordinate and integrate \eqref{smooth}. The four active slacks contribute at most $8C_*2^{-l\alpha}$. Nonnegativity bounds each remaining slack by their sum plus the box error.
+
+For the second assertion one pair of the coordinate intervals in this construction is adjacent. Pair terms in the alternating sum of the cost along that coordinate. With $\omega_c$ the uniform modulus of continuity in the maximum norm we may take
+\[
+                     \eta_l=8 C_*2^{-l\alpha}
+                                         +4\omega_c(2^{-l}).
+\]
+The difference of the two slacks satisfies the asserted bounds as well.
+\end{proof}
+
+\begin{remark}
+In particular, if an active binary triple is changed by replacing a dyadic coordinate by its other representation, the slacks on the resulting prefix cells tend to zero. At every sufficiently fine level the two prefix indices are adjacent. This conclusion has been obtained without evaluating any measurable pair function on the boundary.
+\end{remark}
+
+\section{Two signs for the same row difference}\label{haar}
+
+Fix a coarse level $n$, write $N=2^n$, and let $\epsilon(x)$ be $+1$ on the left half and $-1$ on the right half of each interval of that level. Define normalized Haar coefficients
+\[
+    a_{ij}=\avg_{I_i^n\times I_j^n}\epsilon(x) A(x,y),\qquad
+    b_{ik}=\avg_{I_i^n\times I_k^n}\epsilon(x) B(x,z).
+\]
+All averages are normalized by the measure of the domain. On an active coarse cube, averaging $D_{n+1}$ against $\epsilon(x)$ gives
+\begin{equation}\label{sumzero}
+                           |a_{ij}+b_{i,i\xor j}|\le E_n .
+\end{equation}
+Averaging against $\epsilon(x)\epsilon(y)$ gives
+\begin{equation}\label{mixed}
+          \big|\avg_{I_i^n\times I_j^n}\epsilon(x)\epsilon(y) A(x,y)\big|
+                             \le E_n .
+\end{equation}
+The mixed bound holds on every square because every pair of indices has an active completion.
+
+\begin{lemma}[Adjacent comparisons]\label{signs}
+Set $\epsilon_n=12E_n$. For any $j<N-1$ put $q=j\xor(j+1)$ and $i'=i\xor q$. Then
+\begin{equation}\label{opp}
+    |(a_{i,j+1}-a_{ij})+(a_{i',j+1}-a_{i'j})|\le\epsilon_n .
+\end{equation}
+For any $k<N-1$, now put $q=k\xor(k+1)$, $i'=i\xor q$, $s=i\xor k$, $t=i\xor(k+1)$. Then
+\begin{equation}\label{same}
+    |(a_{i,t}-a_{i,s})-(a_{i',t}-a_{i',s})|\le\epsilon_n .
+\end{equation}
+Both statements hold for any choice of the two distinct coordinates of a pair, with the first one the Haar coordinate.
+\end{lemma}
+
+\begin{proof}
+At level $l>n$, write $u\prec i$ if the fine index $u$ extends the coarse index $i$. Write $\epsilon(u)$ for the sign of its first bit after the $n$th. Put
+\[
+ a_i^l(v)=\avg_{u\prec i}\epsilon(u)A_l(u,v),\qquad
+ c_k^l(v)=\avg_{w\prec k}\epsilon(w)C_l(v,w).
+\]
+For $v,v'\prec j$, fix $w\prec i\xor j$ and average
+$D_l(u,v,w)-D_l(u,v',w)$ against $\epsilon(u)$ over $u\prec i$. The $B$ terms cancel, and the $C$ terms are independent of $u$. Lemma~\ref{eight} gives $|a_i^l(v)-a_i^l(v')|\le2E_n$. Since the average over $v\prec j$ is $a_{ij}$, we obtain
+\begin{equation}\label{local}
+                  |a_i^l(v)-a_{ij}|\le 2E_n\qquad(v\prec j).
+\end{equation}
+
+Take $v$ to be the last fine index under $j$ and $v'=v+1$ the first under $j+1$. Thus $\epsilon(v)=-1$ and $\epsilon(v')=+1$. Put $k=i\xor j=i'\xor(j+1)$. First choose $u\prec i$ and $w=u\xor v$. Then $(u,v,w)$ is active and $(u,v',w)$ is adjacent. With $\Delta$ denoting value at $v'$ minus value at $v$, we get
+\[
+                   |\Delta a_i^l-\Delta c_k^l|\le \eta_l .
+\]
+Indeed the $B$ terms cancel, $w$ ranges bijectively over the descendants of $k$ and $\epsilon(w)=\epsilon(u)\epsilon(v)=-\epsilon(u)$. Next choose $u\prec i'$ and $w=u\xor v'$. This time the cell with $v'$ is active, and $\epsilon(w)=+\epsilon(u)$. Taking the same difference gives
+\[
+                   |\Delta a_{i'}^l+\Delta c_k^l|\le\eta_l .
+\]
+Add and use \eqref{local} four times. The left side of \eqref{opp} is at most $2\eta_l+8E_n$. Sending $l$ to infinity gives the sharper bound $8E_n$.
+
+Apply that sharper result to $b$ using adjacent $z$ indices $k,k+1$. In the four terms replace $b_{i,k}$ by $-a_{i,i\xor k}$ and likewise for the other indices, at cost at most $4E_n$ by \eqref{sumzero}. Since $i'\xor k=t$ and $i'\xor(k+1)=s$, the two row differences now have opposite signs in the formula. This gives \eqref{same}. All arguments are invariant under interchanging coordinate names.
+\end{proof}
+
+\section{An oscillation estimate on the finite arrays}\label{matrix}
+
+For a function on a finite set its oscillation is its maximum minus its minimum. For row $i$ of $a$, let $d_m(i)$ be the largest row oscillation on an aligned block of $2^m$ columns, i.e.\ on a block beginning at a multiple of $2^m$. Thus $0\le m\le n$ and $d_0=0$.
+
+\begin{lemma}\label{growth}
+For arrays satisfying \eqref{opp} and \eqref{same} with tolerance $\epsilon_n$,
+\[
+                d_m(i)\le 4^m\epsilon_n,\qquad
+                \sum_{i<N}d_n(i)\le 7^n\epsilon_n.
+\]
+\end{lemma}
+\begin{proof}
+Take $R_0=0$, $R_1=\epsilon_n$. For $m\ge2$ use the lower $m$ bits of $i$ to set
+\[
+ R_m(i)=\epsilon_n+
+   \begin{cases}
+     3R_{m-1}(i)&\text{if the top two of these bits agree},\\
+     4R_{m-1}(i)&\text{otherwise}
+   \end{cases}
+.
+\]
+They are unchanged by complementing all the lowest $m$ bits. We prove $d_m(i)\le R_m(i)$ by induction. The case $m=1$ follows from \eqref{opp} and \eqref{same}: both compare the same adjacent pair in the two rows $i,i\xor1$, in a possibly reversed common orientation.
+
+Consider a block of size $2^m$, with central adjacent columns $j,j+1$. Write $p_i=a_{i,j+1}-a_{ij}$ and $i'=i\xor(2^m-1)$. We know
+\[
+                               |p_i+p_{i'}|\le\epsilon_n .
+\]
+Choose $k,k+1$ as the central adjacent pair of the aligned block whose bits above the lowest $m$ are the XOR of the corresponding bits of $i$ and of our chosen column block. Then $i\xor k,i\xor(k+1)$ are in our block, in opposite halves. Call them $s,t$ in left-to-right order. Put $q_l=a_{l,t}-a_{l,s}$ for rows $l=i,i'$. Relation \eqref{same} gives $|q_i-q_{i'}|\le\epsilon_n$, since reversing both orientations changes only the overall sign.
+
+Always $s,j$ belong to the same half, and $t,j+1$ to the other half. When the highest two of the lowest $m$ bits of $i$ agree, these two pairs are even in the same respective quarters. Indeed the central two low words start with $01$ and $10$. XOR with $00$ or $11$ keeps those two prefixes as an unordered pair. Let $b=m-2$ in this case and $b=m-1$ otherwise. The inductive bounds in rows $i,i'$ are the same at all these lower scales. Therefore
+\[
+ |p_l-q_l|\le2R_b(i)\quad (l=i,i'),\qquad
+ |p_i|\le\epsilon_n+2R_b(i).
+\]
+The second assertion follows by writing $2p_i=(p_i+p_{i'})+(q_i-q_{i'})+(p_i-q_i)+(q_{i'}-p_{i'})$. Any two entries in opposite halves can be compared through the central pair. Consequently
+\[
+       d_m(i)\le 2R_{m-1}(i)+\epsilon_n+2R_b(i)\le R_m(i).
+\]
+Here $2R_{m-2}\le R_{m-1}$ when the quarter estimate applies.
+
+The uniform bound follows by summing a geometric progression. For the second bound, take a uniformly distributed row. Conditional on the lower $m-1$ bits, the next bit agrees with the previous one with probability $1/2$. The expected multiplier is $7/2$. Hence the mean of $R_n$ is at most $\epsilon_n(7/2)^n$ and its sum is at most $\epsilon_n7^n$.
+\end{proof}
+
+The distinction between the worst-row and summed estimates matters. Replacing the second estimate by summing the first one would give $8^n$, which does not decay against the scale $2^{-3n}$ of the product cost.
+
+\section{Removing boundary jumps}\label{jumps}
+
+For the pair difference $A$ subtract the one-variable parts by setting
+\[
+ A^\circ(x,y)=A(x,y)-\int A(x,t)\,dt-\int A(t,y)\,dt+\iint A .
+\]
+Its row and column integrals vanish a.e. Take averages over dyadic squares and lift each table to $\bits\times\bits$ by reading prefix indices. This distinguishes the two representations of a dyadic point. Write $U_n$ for the resulting function at depth $n$.
+
+\begin{lemma}\label{tails}
+The functions $U_n$ converge uniformly to a continuous function $U$ in the binary product topology. It represents $A^\circ$ a.e. Moreover for each fixed stream $x$,
+\begin{equation}\label{osc}
+    \sum_{J\text{ level }n}\osc_{y\in J}U(x,y)\longrightarrow0 ,
+\end{equation}
+where $J$ ranges over binary cylinders, and likewise with the coordinates interchanged.
+\end{lemma}
+\begin{proof}
+On the parent with indices $i,j$ at depth $l$ the increment $U_{l+1}-U_l$ has the four-entry expansion
+\[
+   \epsilon(x)a^\circ_{ij}
+       +\epsilon(y)b^\circ_{ji}
+       +\epsilon(x)\epsilon(y)m_{ij},
+\]
+where $a^\circ$ is the centered version of $a$ at depth $l$, $b^\circ$ is its counterpart with $y$ as Haar coordinate for the \emph{same} pair, and $m_{ij}$ is the mixed coefficient in \eqref{mixed}. Centering changes each row of the first coefficient array by a constant, and the centered row has mean zero. The same holds for the second array indexed with $j$ first. Hence row oscillations bound all their entries. Lemma~\ref{growth} and \eqref{mixed} bound the increments uniformly by a constant times $4^l2^{-\alpha l}$. They are summable. Uniform convergence gives continuity on the binary space, and dyadic differentiation (or $L^1$ martingale convergence) gives the identification a.e. Passing to the uniform limit also shows that every row and every column of $U$ has integral zero with respect to the fair stream law.
+
+For fixed $x$ and $l\ge n$, the sign $\epsilon(x)$ and row $i$ are fixed. Within a level-$n$ cylinder in the second coordinate, the varying column $j$ runs through an aligned block of length $2^{l-n}$. Thus the contribution of the first term to the sum of oscillations is at most
+$2^n 4^{l-n}\epsilon_l$.
+
+For the second term, bound oscillation by twice the largest absolute value on each block. Bound each of these maxima by the sum of the full row bounds for the corresponding $j$'s. The blocks are disjoint, so the total is at most $2\cdot7^l\epsilon_l$. The mixed term contributes at most $2^{n+1}E_l$. The starting function $U_n$ is constant on each of the cylinders being considered. Summing the increment bounds for $l\ge n$ gives
+\[
+ \sum_J\osc_J U(x,\cdot)
+   \le C'\sum_{l\ge n}2^{-\alpha l}
+                    (2^n4^{l-n}+7^l+2^n)\longrightarrow0 ,
+\]
+using $\alpha>\log_2 7$. The bounds are uniform in $x$. The other coordinate is identical.
+\end{proof}
+
+Vanishing of \eqref{osc} alone allows jumps at dyadics. We handle those using all representations at the boundary.
+
+\begin{lemma}[Double jumps]\label{jump}
+At any two interior dyadic numbers, write $x^+,y^+$ for their terminating representations and $x^-,y^-$ for the alternative ones. Then
+\[
+ U(x^+,y^+)-U(x^+,y^-)-U(x^-,y^+)+U(x^-,y^-)=0.
+\]
+\end{lemma}
+\begin{proof}
+The order of an interior dyadic is the position of the last one in its terminating expansion, starting at one. The two expansions differ by the mask of all ones from that position onwards. Set $z^+=x^+\xor y^+$. In an active triple of streams the finite slacks tend to zero, for both optimizers, by Lemma~\ref{active}. This still holds on switching any \emph{one} coordinate to its alternate expansion, by Lemma~\ref{eight}.
+
+If the orders coincide, switching both $x,y$ leaves their XOR unchanged. Hence all four combinations of the two coordinates with fixed $z^+$ have vanishing limiting slacks.
+
+Suppose the order of $y$ is greater, interchanging the two names if necessary. Then $z^+$ is a terminating expansion of the same order as $y$. Use its other expansion $z^-$. The two sign triples $(+,+,+)$ and $(+,-,-)$ are active. They and their single-coordinate switches account for six of the eight triples. The two remaining triples are $(-,+,-)$ and $(-,-,+)$, of the same parity.
+
+At each sufficiently fine depth take the alternating sum of the eight cell slacks, for a single optimizer. All pair terms cancel. The eight cost averages converge to the same real number by continuity at the common point, so their alternating sum tends to zero. Six slacks already tend to zero. The two remaining slacks have the same sign in the alternating sum and are nonnegative. Thus each tends to zero as well. Apply the argument to both optimizers.
+
+At fixed $z^+$ the mixed difference over the four $x,y$ choices of $D_l$ is exactly that of the averages of $A$. Centering does not affect a mixed difference. All four values of $D_l$ tend to zero. Passing to the limit in $U_l$ proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{general} and \ref{main}]
+Fix a dyadic switch $x^+,x^-$. Its jump function
+\[
+                         J(y)=U(x^+,y)-U(x^-,y)
+\]
+takes the same values on both expansions of every dyadic $y$ by Lemma~\ref{jump}. It therefore descends to a continuous function on the ordinary unit interval, since binary evaluation is a continuous surjection from a compact space onto a Hausdorff space. Its oscillation there is bounded by the sum of its oscillations on the closed level-$n$ dyadic intervals, by chaining consecutive intervals at their shared endpoints. Each closed interval is precisely the image of the corresponding binary cylinder. Lemma~\ref{tails} makes this sum tend to zero. Thus $J$ is constant and the zero row means make the constant zero.
+
+Now for every $y$, the function $U(\cdot,y)$ has no dyadic jumps and the identical chaining argument with \eqref{osc} makes it constant. Its zero mean gives $U=0$. This proves $A^\circ=0$ almost everywhere. By permuting the coordinates the other pair differences have the same property.
+
+Consequently the difference of the two triple sums is of the form $u_0(x)+v_0(y)+w_0(z)$ almost everywhere. Its averages on all active dyadic cubes are zero. For fixed $i$ average the identity on $(i,j,i\xor j)$ over $j$. The averages of $u_0$ on all level-$n$ intervals are equal, since $j\mapsto i\xor j$ is a permutation. Thus $u_0$ is constant a.e., as are $v_0,w_0$, and the three constants sum to zero.
+
+To see the precise gauge, write $A=u(x)-v(y)$. From $A+B+C=0$ a.e., $B(x,z)+u(x)$ and $v(y)-C(y,z)$ agree on almost all triples. Integration in either independent coordinate makes their common value an integrable $w(z)$. This proves the asserted form. Apply the result to $xyz$ and the continuous triple of \cite[Theorem 2.15]{GKZ2}.
+\end{proof}
+
+\section{What the estimates use}
+There are three different resolution comparisons in this proof. Within an active parent cube the slack bound is uniform over all finer cubes, regardless of their activity. At a single adjacent seam only convergence to zero is required, and the seam resolution is sent to infinity with the parent fixed. Finally the row estimates are summed over intervals of a fixed level before passing to the continuous real interval. None of these steps assumes regularity of an individual optimizer. The exponent $\log_2 7$ is sufficient for the proof. Its necessity is not claimed.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{GKZ1}
+N. A. Gladkov, A. V. Kolesnikov and A. P. Zimin.
+\href{https://arxiv.org/abs/1803.10447}{On multistochastic Monge--Kantorovich problem, bitwise operations, and fractals}.
+The original construction of the XOR optimizer and its dual certificate.
+
+\bibitem{GKZ2}
+N. A. Gladkov, A. V. Kolesnikov and A. P. Zimin.
+\href{https://doi.org/10.1016/j.jmaa.2021.125666}{The multistochastic Monge--Kantorovich problem}.
+Journal of Mathematical Analysis and Applications 506 (2022), 125666.
+See the \href{https://math.ucla.edu/~gladkovna/Papers/Multistochastic.pdf\#page=15}{published Theorem 2.30 and Remark 2.31}.
+In \href{https://arxiv.org/pdf/2008.07926v1\#page=12}{arXiv:2008.07926v1} these are Theorem 2.29 and Remark 2.30.
+\end{thebibliography}
+\end{document}

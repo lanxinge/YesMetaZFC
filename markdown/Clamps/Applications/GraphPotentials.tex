@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\mix}{\partial_{xy}}
+\newcommand{\dist}{D_{xy}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lam}{\lambda}
+\newcommand{\cyc}{\operatorname{cyc}}
+\begin{document}
+\color{body}
+\startpaper{Recovering a graph by mixed derivatives}{Classical derivatives, singular corrections and a local obstruction in transport}
+
+\abshead
+In a transport problem with cost $xyz$ and three prescribed pair laws we give sufficient conditions for recovering the primal graph as the mixed derivative of a dual potential. A $C^1$ graph with both slopes nonzero admits a $C^1$ dual triple recovering \emph{all three} coordinates simultaneously, even for singular data. The construction integrates triangle inequalities against one singular measure chosen for the given law. On the plane $x+y+z=1$ we show that the distributional version is impossible. For every optimizer the defect of the distributional mixed derivative is a positive measure charging every interior square of side $h$ by at least $h^3/8$. The power is sharp. These results distinguish two readings of Open problem 2 of Gladkov, Kolesnikov and Zimin.
+
+\section{Which derivative?}
+
+All coordinates range over $[0,1]$. Given a probability $\pi$ on the cube, prescribe its three pair projections. The primal problem minimizes the integral of a cost $c$ among probabilities with those projections. A dual certificate is a triple of integrable pair potentials such that
+\begin{equation}\label{dual}
+   f(x,y)+g(x,z)+h(y,z)\le c(x,y,z)
+\end{equation}
+pointwise, with equality $\pi$-almost everywhere. Integrating proves optimality. Write $\mix f$ for the classical mixed derivative, specifying both orders when necessary. Write $\dist f$ for the distributional derivative. In \cite[Open problem 2]{GKZ} the question is for sufficient conditions yielding $z=\mix f(x,y)$ almost surely when $c=xyz$.
+
+\begin{theorem}[Three simultaneous reconstructions]\label{graph}
+Let $T$ be real valued and $C^1$ on a neighborhood of the unit square. Assume $T_x$ and $T_y$ never vanish on the square. Let $\pi$ be any probability carried by
+\[
+                    \Gamma=\{(x,y,z): z=T(x,y)\}
+\]
+in the cube. For $c=xyz$ there is a $C^1$ dual certificate, with strict inequality off $\Gamma$, satisfying
+\begin{equation}\label{recovery}
+        f_{xy}(x,y)=z,\qquad g_{xz}(x,z)=y,\qquad h_{yz}(y,z)=x
+\end{equation}
+simultaneously at $\pi$-almost every triple, in both orders of classical differentiation. The functions can be defined on a neighborhood for boundary derivatives.
+
+More generally, for a $C^2$ cost on a neighborhood of the cube, the same conclusion holds with right sides $c_{xy},c_{xz},c_{yz}$ evaluated at the triple. In either case $\pi$ is the unique optimizer.
+\end{theorem}
+
+The slopes need no uniform lower bound chosen in advance. Nonvanishing on the compact square supplies one. The graph may leave the cube. A measure on a subpatch or a finite set of points is allowed. The singular correction in the proof may depend on the measure. With constant cost the theorem also shows uniqueness among feasible laws under these hypotheses. Thus the class covers smooth graphs with rigid marginals. A separate construction in the companion note on smooth optimizers gives examples with many feasible laws.
+
+\begin{theorem}[The plane]\label{negative}
+Let $\pi$ be normalized area measure on the part of $x+y+z=1$ in the cube, and let $c=xyz$. For every integrable dual optimizer satisfying \eqref{dual}, on the open triangle $D=\{x,y>0,\ x+y<1\}$ the distribution
+\[
+                 \sigma=(1-x-y)\,dx\,dy-\dist f
+\]
+is a positive Radon measure. For every open axis-parallel square $Q$ of side $s$ with closure in $D$,
+\begin{equation}\label{lower}
+                            \sigma(Q)\ge s^3/8 .
+\end{equation}
+The same conclusion holds for each other pair. In particular no optimizer has $\dist f=(1-x-y)\,dx\,dy$ on even one open patch. There are optimizers with all three defects singular and with $\sigma(Q)=O(s^3)$ along a sequence of shrinking squares.
+\end{theorem}
+
+For a $C^2$ potential or one with an absolutely continuous mixed derivative understood distributionally, the distinction is essential. Theorem~\ref{negative} also precludes a nonnegative distributional mixed derivative with absolutely continuous density $1-x-y$, since in that case the defect would have to be nonpositive. This addresses the extra positivity condition suggested by the cumulative distribution functions in \cite[Section 2.4]{GKZ}.
+
+\section{A measure with small but unavoidable interval mass}
+
+We need an atomless singular measure which puts a quantitative amount of mass in \emph{every} small interval, and whose cumulative function is flat at almost every parameter seen by a specified law.
+
+\begin{lemma}\label{measure}
+Let $\omega$ be nonnegative, bounded and nondecreasing on $(0,1]$, positive there and tending to zero at zero. Given any probability $\tau$ on the line, there is a positive periodic singular Radon measure $\nu$, of period one and without atoms, such that
+\begin{align}
+ \nu(I)&\ge |I|\omega(|I|) &&(0<|I|\le1), \label{mass}\\
+ \nu([t-r,t+r])&=o(r) &&(r\downarrow0,\ \tau\text{-a.e. }t). \label{flat}
+\end{align}
+The flatness conclusion holds for Lebesgue-a.e.\ $t$ as well.
+\end{lemma}
+
+\begin{proof}
+For $n\ge1$, partition the line into half-open cells of length $2^{-n-2}$ and put a scaled copy of the same atomless Cantor measure in each, giving the cell its length in mass. Call this periodic measure $\nu_n$. If $|I|\ge2^{-n}$, entire cells in $I$ account for at least $|I|/2$. Use the sum
+\[
+ \nu_*=\sum_{n\ge1}2\big(\omega(2^{1-n})-\omega(2^{-n})\big)\nu_n.
+\]
+Its mass per period is finite and it is concentrated on a countable union of null sets. For $2^{-k}\le |I|\le2^{1-k}$ the terms $n\ge k$ give \eqref{mass}. Lebesgue differentiation gives \eqref{flat} for Lebesgue-a.e.\ parameter. Translate the whole measure by a uniform shift in $[0,1]$. For each fixed parameter the translated conclusion holds with probability one. Fubini gives one shift working for $\tau$-almost every parameter. All interval bounds survive the shift.
+\end{proof}
+
+For a power bound $\nu(I)\ge c|I|^2$ one can instead take a periodic repetition of the binary product law giving digit zero probability $1/4$ and digit one probability $3/4$. It is singular by the law of large numbers and has no atoms. Any interval of length at most one contains a dyadic interval at least a quarter as long, and every level-$n$ cell has mass at least $4^{-n}$. This will give the sharpness example.
+
+\section{A pair sum matching the graph to second order}
+
+By reflecting either of the first two coordinates as needed, work with $T$ strictly decreasing in both arguments. Pull back the cost by the same reflections. The chain rule restores the original mixed derivative identities upon returning to the original coordinates.
+
+Extend $T$ to the plane with both negative slopes in $[-L,-m]$ for some $0<m\le L$. Indeed take a slightly larger square on which these bounds hold. Choose a smooth nondecreasing $p$ into that square's coordinate interval, equal to the identity on $[0,1]$, constant at both ends of the line and with $0\le p'\le1$. Then
+\[
+            T(p(x),p(y))-m(x-p(x))-m(y-p(y))
+\]
+has the required bounds. Extend the cost by a smooth cutoff to a global $C^2$ cost. The extended graph admits global $C^1$ inverse functions
+\[
+       T(U(y,z),y)=z,\qquad T(x,V(x,z))=z .
+\]
+Only bounded ranges of these functions and of the variables occur in the estimates on the cube.
+
+\begin{lemma}\label{base}
+There is a sum $F_0$ of three $C^1$ pair potentials with continuous mixed derivatives such that $R=c-F_0$ and its first derivatives vanish on the extended graph. The three mixed derivatives of $R$ vanish there as well. For $\rho=|z-T(x,y)|$ on the cube,
+\begin{equation}\label{mod}
+                  |R(x,y,z)|\le m^{-1}\rho^2\,\Omega(\rho/m)
+\end{equation}
+where $\Omega$ is a bounded modulus of continuity of $c_{xz}$.
+\end{lemma}
+\begin{proof}
+Start with the pair function
+\[
+          f_0(x,y)=\int_0^x\int_0^y c_{xy}(s,t,T(s,t))\,dt\,ds
+\]
+and the two analogous integrals using $c_{xz}(s,V(s,t),t)$ and $c_{yz}(U(s,t),s,t)$. After subtracting their sum from $c$, call the residual $R_1$. Its three mixed derivatives vanish on the graph, in both orders.
+
+For fixed $x$, the derivative in $y$ of $R_{1,x}(x,y,T(x,y))$ is $R_{1,xy}+T_yR_{1,xz}=0$. Thus $R_{1,x}$ on the graph depends only on $x$. The same holds for the other first derivatives, using connected sections of the extended graph. Subtract from $R_1$ a primitive in each of the three single coordinates. The resulting gradient vanishes along the graph. Its value is constant there by connectedness, so subtract that constant as well. Absorb these adjustments into the pair potentials. Only mixed second derivatives were used.
+
+Now integrate $R_x$ from $U(y,z)$ to $x$. At an intermediate $s$ write
+\[
+   R_x(s,y,z)=\int_{T(s,y)}^z
+         \big[c_{xz}(s,y,t)-c_{xz}(s,V(s,t),t)\big]\,dt .
+\]
+The outer interval has length at most $\rho/m$ and the inner one at most $\rho$. In the latter $|y-V(s,t)|\le\rho/m$. This proves \eqref{mod}.
+\end{proof}
+
+\section{A positive correction invisible to classical mixed derivatives}
+
+For $t\in\R$ define $k_t(z)$ by $T(k_t(z),k_t(z)+t)=z$. For fixed $z$, both $k_t(z)$ and $k_t(z)+t$ are strictly monotone in $t$, the first decreasing and the second increasing. Indeed the absolute $t$-derivatives are $|T_y|/(|T_x|+|T_y|)$ and $|T_x|/(|T_x|+|T_y|)$. Both are bounded below by $m/(2L)$, and $|\partial_z k_t|\le1/(2m)$.
+
+Define the nonnegative quantity
+\begin{equation}\label{triangle}
+   J_t=|x-k_t(z)|+|y-t-k_t(z)|-|x-y+t|.
+\end{equation}
+This is twice the distance from $k_t(z)$ to the interval between $x$ and $y-t$. Each term depends on only two coordinates. On the graph $k_t(z)$ lies in that interval for every $t$, by monotonicity of $r\mapsto T(r,r+t)$ and comparison with $T(x,y)$. Thus $J_t=0$ there.
+
+Set $t_0=y-x$. At $t=t_0$ the endpoints coincide and $|x-k_{t_0}(z)|\ge\rho/(2L)$. Both $k_t(z)$ and the moving endpoint are $1$-Lipschitz in $t$. Choose a constant $a>0$ small enough that $a\le 1/(8L)$ and $2a\rho\le1$ throughout the cube. Then
+\[
+           J_t\ge \rho/(2L) \qquad (|t-t_0|\le a\rho).
+\]
+Choose $\nu$ from Lemma~\ref{measure} with $\tau$ the distribution of $y-x$ under $\pi$ and $\omega(r)=r+\Omega(r/(2am))$. For the finite integral
+\[
+                   J=\int_{[-2,2]} J_t\,d\nu(t)
+\]
+we have, for $\rho>0$,
+\begin{equation}\label{domination}
+       J\ge (a/L)\rho^2\big[2a\rho+\Omega(\rho/m)\big] .
+\end{equation}
+In particular $F_0-KJ$ satisfies \eqref{dual} with strict inequality off the graph as soon as $K>L/(am)$. Equality holds on the graph.
+
+\begin{lemma}\label{invisible}
+Each of the three integrated terms in \eqref{triangle} is $C^1$ in its pair of variables. Both orders of its mixed derivative exist and are zero at the corresponding pair projection of $\pi$-almost every graph point.
+\end{lemma}
+\begin{proof}
+For fixed arguments each expression inside the absolute values has at most one zero in $t$. Atomlessness allows differentiation under the integral for either first derivative. The resulting integrands are a sign times a continuous bounded factor on compact sets. Dominated convergence again gives continuity.
+
+On the graph the unique zero for all three terms is the same parameter $t_0=y-x$. For the first term, the first $x$-derivative integrates $\operatorname{sign}(x-k_t(z))$. Varying $z$ by $b$ can change that sign only for $|t-t_0|\le C|b|$, by the lower bound on the absolute $t$-derivative and the upper bound on $|\partial_z k_t|$.
+
+At every parameter satisfying \eqref{flat} the change of the integral is $o(|b|)$. Differentiating first in $z$ introduces the factor $-\partial_z k_t$, independent of $x$ and bounded. The same estimate applies to a change in $x$. For the second term use the lower derivative bound for $t+k_t(z)$, and for the third use the affine root. The single flatness condition holds simultaneously with $\pi$-probability one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{graph}]
+Take the pair summands of $F_0-KJ$. Lemmas~\ref{base} and \ref{invisible} give the asserted classical derivatives. Inequality \eqref{domination} gives contact exactly on $\Gamma$. Any other optimizer must give full mass to that graph and must have the same $(x,y)$-law. This determines the law of the triple.
+\end{proof}
+
+\section{The plane forces a measure in every square}
+
+In this section the pair laws have density $2$ on $D$. Put $S=x+y+z$ and define a polynomial pair sum by
+\[
+                     F_*= xyz-(S-1)^3/6.
+\]
+The three-variable monomial cancels. In any pair decomposition its $xy$ summand $f_*$ has mixed derivative $1-x-y$. This pair sum is tight on the plane, but its slack changes sign. A feasible tight polynomial is obtained instead by taking slack $(S-1)^2(S+A)/6$ with $A>0$. In particular the optimum equals the plane integral. Every dual optimizer has equality at area-almost every point of the plane.
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{negative}]
+Let $D_f=f_*-f$, which is locally integrable in $D$. For $b>0$ take the two plane contacts
+\[
+           (x+b,y,z),\ (x,y+b,z),\qquad z=1-x-y-b .
+\]
+For fixed $b$ these are contacts for almost every $(x,y)$ with the square inside $D$. Compare them to $(x,y,z)$ and $(x+b,y+b,z)$. The $xz$ and $yz$ terms cancel. The two new polynomial slacks are $-b^3/6$ and $b^3/6$, so their sum vanishes. Thus
+\begin{equation}\label{positive}
+     \Delta_{b,b}D_f(x,y)
+      :=D_f(x+b,y+b)-D_f(x+b,y)-D_f(x,y+b)+D_f(x,y)\ge0 .
+\end{equation}
+After division by $b^2$ and passage to distributions this proves that $\dist D_f$ is a positive distribution, hence a positive Radon measure $\sigma$.
+
+Two contacts give the sign. Use three to get the mass. Write $x_i=x+ib$, $y_j=y+jb$ for $0\le i,j\le2$, and $z=1-x-y-2b$. At fixed $z$ compare the contact pairs
+\[
+              (0,2),(1,1),(2,0)
+       \quad\text{with}\quad
+              (0,0),(1,2),(2,1)
+\]
+in these indices. The second list has offsets $S-1$ equal to $-2b,b,b$ and total polynomial slack $-b^3$. Subtract the contact equalities from the three feasible inequalities. All other pair terms cancel. Writing $D_{ij}=D_f(x_i,y_j)$, we obtain
+\begin{align}
+ b^3&\le D_{00}+D_{12}+D_{21}-D_{02}-D_{11}-D_{20}\notag\\
+    &=(D_{12}-D_{02}-D_{10}+D_{00})
+            +(D_{21}-D_{11}-D_{20}+D_{10}). \label{three}
+\end{align}
+These are mixed differences on two rectangles with disjoint interiors in the square of side $2b$. For each fixed $b$ the inequality holds for almost every translate contained in $D$.
+
+To pass to a given open square $Q$ of side $s$, take a concentric closed square of side $2b<s$. Convolve \eqref{three} in $(x,y)$ with a nonnegative smooth approximate identity of integral one, supported so near zero that all shifted squares stay in $Q$. For the smooth function, the sum of the two differences is the integral of the convolved measure over the two rectangles. It is at most $\sigma(Q)$. Thus $\sigma(Q)\ge b^3$, and $2b\uparrow s$ gives \eqref{lower}.
+\end{proof}
+
+\begin{proof}[Sharpness and singularity]
+Take $F_*$ itself as the initial pair sum. In \eqref{triangle} put $k_t(z)=(1-z-t)/2$ and take the unshifted periodic binary measure described after Lemma~\ref{measure}. It is flat at Lebesgue-a.e.\ parameter, sufficient since $y-x$ under the plane law has a density. The interval lower bound of order length squared gives $J\ge c_0|S-1|^3$ on the cube, using the same small interval about $t_0$. Hence $F_*-KJ$ works for a sufficiently large constant $K$.
+
+Here $D_f=-K\int_{[-2,2]}|x-y+t|\,d\nu(t)$ up to single-coordinate terms, so for Borel $B\subset D$
+\[
+                \sigma(B)=2K\int_{[-2,2]}\int
+                           \ind_B(x,x+t)\,dx\,d\nu(t).
+\]
+It is singular since $y-x$ belongs $\sigma$-almost everywhere to a fixed Lebesgue null set. For the other two pairs use the affine roots $1-z-2x$ and $2y+z-1$ in the same way.
+
+Take $s=2^{-n-1}$ and $Q=(u,u+s)\times(u+s,u+2s)$ with $u=1/4$ and $n$ large. Then $0<y-x<2s$ on $Q$, so
+\[
+                 \sigma(Q)\le 2Ks\,\nu([0,2s])=2Ks\,4^{-n}.
+\]
+This is of order at most $s^3$ and proves sharpness.
+\end{proof}
+
+\section{More smooth solutions in the plane example}
+
+The preprint \cite[Example 2.20]{pre} expresses a belief that a displayed one-parameter family exhausts the solutions for the plane. The corresponding sentence does not appear in the published Example 2.20 of \cite{GKZ}. We record a direct counterexample to the earlier assertion, even with identical symmetric potentials on all pairs and after quotienting by all changes that preserve their sum.
+
+Let $G$ be differentiable and convex on a neighborhood of $[0,2]$. Set
+\[
+       B_G=\sum_{\cyc}
+          \big[G(y+z)-G(1-x)-G'(1-x)(S-1)\big],
+\]
+summing over the three cyclic permutations. Every summand is nonnegative by convexity and vanishes when $S=1$. The whole expression is a sum of pair functions, since $G'(1-x)(S-1)$ splits into one-variable and two-variable terms. Thus for any $A>0$ and $b\ge0$,
+\[
+         xyz-\frac{(S-1)^2(S+A)}6-bB_G
+\]
+is a feasible optimal pair sum. It admits the same symmetric function on each pair by averaging a decomposition over permutations.
+
+For $G(t)=t^{2k}$ with $k\ge2$, the monomial $y^2z^{2k-2}$ in $B_G$ has nonzero coefficient. Terms involving $G'$ have degree at most one in the other variable. Distinct $k$ give linearly independent directions modulo the original parameter by inspecting the top degrees. These polynomial differences remain nontrivial on the open cube $(0,1/4)^3$, where all pair laws have positive density. Consequently even changes on marginal null sets cannot identify the new solutions with the old family.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{GKZ}
+N. A. Gladkov, A. V. Kolesnikov and A. P. Zimin.
+\href{https://doi.org/10.1016/j.jmaa.2021.125666}{The multistochastic Monge--Kantorovich problem}.
+Journal of Mathematical Analysis and Applications 506 (2022), 125666.
+See \href{https://math.ucla.edu/~gladkovna/Papers/Multistochastic.pdf\#page=10}{Example 2.20 and Open problem 2} and the discussion of mixed derivatives on pp.~8--9.
+\bibitem{pre}
+Same authors and title.
+\href{https://arxiv.org/pdf/2008.07926v1\#page=8}{arXiv:2008.07926v1, Example 2.20}.
+\end{thebibliography}
+\end{document}

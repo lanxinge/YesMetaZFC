@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,fontspec,xcolor,hyperref}
+\setmainfont{Cambria}
+\setsansfont{Segoe UI}
+\definecolor{body}{HTML}{1D2936}
+\definecolor{navy}{HTML}{102B48}
+\definecolor{sea}{HTML}{006560}
+\definecolor{brick}{HTML}{984122}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus 1pt}
+\linespread{1.07}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.8ex plus -1ex minus -.2ex}{1.3ex plus .2ex}{\normalfont\large\sffamily\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.3ex plus -.7ex minus -.2ex}{.95ex plus .15ex}{\normalfont\normalsize\sffamily\bfseries\color{sea}}}
+\makeatother
+\newtheoremstyle{result}{8pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\startpaper}[2]{%
+\hypersetup{pdftitle={#1},pdfsubject={Research draft}}
+\noindent{\raggedright\sffamily\bfseries\color{navy}\fontsize{21}{25}\selectfont\hyphenpenalty=10000 #1\par}
+\vspace{5pt}\noindent{\sffamily\small\color{sea}#2\par}\vspace{9pt}
+}
+\newcommand{\abshead}{\noindent{\sffamily\bfseries\color{brick}Abstract.\enspace}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Sig}{\boldsymbol{\Sigma}}
+\newcommand{\Pie}{\boldsymbol{\Pi}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\rng}{\operatorname{ran}}
+\newcommand{\ssm}{\smallsetminus}
+\newcommand{\proofstep}[1]{\par\noindent{\color{sea}\sffamily\bfseries #1.}\enspace}
+\newcommand{\refurl}[2]{\href{#1}{#2}}
+\newcommand{\st}{\operatorname{st}}
+\newcommand{\II}{\mathcal I}
+\newcommand{\AAa}{\mathcal A}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\PV}{\mathcal P}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\hl}[1]{\{1,\ldots,#1\}}
+\newcommand{\Ex}{\mathbb E}
+\begin{document}
+\color{body}
+\startpaper{Which probabilities have internal lifts?}{A dichotomy for Loeb measures and extensions invisible on all proper faces}
+
+\abshead
+We give a negative answer to Question 7 of Duanmu, Schrittesser and Weiss in a countably saturated universe. Every law on the generated $\sigma$-algebra has an internal lift exactly when the internal algebra is externally finite. For infinite algebras we characterize the representable part of a law and compute the distance to the set of lifts. On a hyperfinite grid, even exact agreement with counting probability on the joint $\sigma$-algebra of all proper coordinate faces and any prescribed countable family of further events does not suffice. We construct atomless counterexamples at total variation distance one from every lift, with a sharp order estimate for the finite partition used in the construction.
+
+\section{The question}
+
+Work in a countably saturated nonstandard universe with the usual transfer principle, and use ordinary choice in the surrounding universe. Let $\Omega$ be a nonempty internal set and $\FF$ an internal algebra of its internal subsets. Write $\AAa=\sigma(\FF)$ for the \emph{ordinary} generated $\sigma$-algebra. We work on this fixed domain, without completing it separately for different measures. For a hyperfinite space $D$ let $\II(D)$ be the internal algebra of all internal subsets, and write $\AAa_D=\sigma(\II(D))$.
+
+A finite nonnegative law $P$ on $\AAa$ is called liftable if there is an internal nonnegative finitely additive measure $m$ on $\FF$, of limited total mass, such that
+\[
+                          P(A)=\st m(A)\qquad(A\in\FF).
+\]
+A lift of a probability can be normalized to have internal mass exactly one. This is equivalent to agreement on $\AAa$ with the Loeb measure of $m$, by uniqueness. Denote the cone of such laws by $\LL_+$.
+
+Question 7 of \cite{DSW} asks whether every probability on $\AAa$ can be obtained this way, allowing also an internal almost probability. Our first obstruction rules out even an arbitrary internal table with the requested standard parts. This is a different question from joining two Loeb equivalent internal spaces, resolved in \cite{DLS}.
+
+\begin{theorem}\label{finite}
+For an internal algebra $\FF$ as above the following are equivalent.
+\begin{enumerate}
+\item Every probability on $\sigma(\FF)$ is liftable.
+\item For each such $P$ some internal function $f:\FF\to{}^*[0,1]$ satisfies $\st f(A)=P(A)$ at all $A\in\FF$.
+\item $\FF$ has standard finite cardinality.
+\end{enumerate}
+If $\FF$ is externally infinite, there is a probability $P$ for which every internal function in (2) has uniform standard error at least $1/2$. The constant function $1/2$ attains that error.
+\end{theorem}
+
+We will also show that an individual probability has a largest liftable submeasure. On a product grid we can preserve every event determined by proper coordinate faces and a prescribed countable family of observations, while letting this submeasure be zero. In particular the obstruction does not require the observed variables to have atoms.
+
+\section{The obstruction and what finite tests can see}
+
+\begin{lemma}\label{pre}
+Every ordinary finitely additive probability on the algebra $\FF$ has a unique countably additive extension to $\sigma(\FF)$.
+\end{lemma}
+\begin{proof}
+Suppose a sequence of pairwise disjoint members $A_i$ has union $A\in\FF$. If no finite subfamily covers $A$, the internal nonempty remainders $A\ssm\bigcup_{i\le n}A_i$ decrease to the empty set, contradicting countable saturation. Thus only finitely many $A_i$ are nonempty. This proves premeasure additivity in exactly the cases needed by the extension theorem. No internality of the given set function was used.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{finite}]
+If the algebra is finite, give each of its finitely many atoms its prescribed standard mass. This defines an internal probability by finite operations. Clearly (1) implies (2).
+
+First consider a hyperfinite set $D$ with infinite internal cardinality. On the Boolean algebra $\II(D)$ choose an ordinary ultrafilter $\mathcal V$ containing the complements of all singletons. Such complements have the finite intersection property. Its indicator defines a two-valued probability $P$ on $\AAa_D$ by Lemma~\ref{pre}. If an internal function $f$ had uniform standard error less than $1/2$, then
+\[
+                           \mathcal V=\{A:f(A)>1/2\}.
+\]
+In fact strict error below $1/2$ at each individual set would suffice. The right side is internal. The ordinary ultrafilter axioms for this internal family quantify over the very same internal subsets of $D$ as their transferred finite versions. By transfer every such internal ultrafilter on a hyperfinite set contains a singleton. This contradicts the choice of $\mathcal V$.
+
+For general externally infinite $\FF$, there are partitions into arbitrarily many nonempty members. Otherwise a partition of maximal finite size consists of atoms and generates the whole algebra. By countable saturation there is an internal partition $(C_j)_{j\in D}$ into an infinite hyperfinite number of nonempty members of $\FF$. Here one applies saturation to the internal set of internally finite partitions, imposing length at least $n$ for each standard $n$. Unions of internally many cells indexed by an internal subset of $D$ belong to $\FF$ by internal finite additivity of the algebra operations.
+
+Choose one point $y_j$ from each $C_j$ by internal choice. The internal map $j\mapsto y_j$ pulls back each $A\in\FF$ to an internal set and hence is measurable on the generated domains. Push the two-valued law forward by this map. Any internal approximating function on $\FF$ could be evaluated on the internal unions of the $C_j$, yielding the forbidden function on $\II(D)$. This proves the theorem.
+\end{proof}
+
+\begin{remark}[Almost probabilities]
+For near additivity one uses disjoint pairs of sets, as in \cite[Definition 4.1]{DLS}. The displayed condition in \cite[Definition 2.1, arXiv version]{DSW} omits disjointness. Taken literally at $A=B=\Omega$ it contradicts normalization. Theorem~\ref{finite} does not depend on that issue.
+\end{remark}
+
+\begin{proposition}\label{KR}
+For each fixed probability $P$, existence of an internal table with all the required standard parts is equivalent to liftability.
+\end{proposition}
+\begin{proof}
+The forward implication is the near-additivity argument used in \cite[Section 4]{DLS}. Adjust $f(\varnothing)$ to zero and $f(\Omega)$ to one. The internal supremum $\delta$ of the additive defects over disjoint pairs is infinitesimal. Otherwise a pair has positive standard defect. Transfer the Kalton--Roberts stability theorem \cite{KR} to obtain an internal additive real-valued $m$ with $\sup_A|m(A)-f(A)|\le45\delta$. Since $m(A)\ge-45\delta$ on the algebra, the negative part has total mass at most $45\delta$. Equivalently take $m^+(A)=\sup_{B\in\FF,\ B\subseteq A}m(B)$, which is additive by splitting subsets across a disjoint union. It differs from $m$ by at most $45\delta$. Normalize $m^+$ to obtain the lift. The reverse implication is immediate.
+\end{proof}
+
+The elementary obstruction in Theorem~\ref{finite} did not require Proposition~\ref{KR}. That proposition explains why allowing almost probabilities cannot enlarge the representable class.
+
+\begin{proposition}[Simultaneous countable tests]\label{countable}
+For any probability $P$ on $\AAa$ and any countable list of events in $\AAa$, some liftable probability agrees with $P$ on the whole $\sigma$-algebra they generate. One may also prescribe the joint law under $P$ of countably many measurable real functions.
+\end{proposition}
+\begin{proof}
+Every member of $\sigma(\FF)$ belongs to the $\sigma$-algebra of some countable subfamily of $\FF$, since the union of all those $\sigma$-algebras is itself a $\sigma$-algebra. Include inverse images of rational intervals when functions are specified. Close the combined countable list of internal generators under ordinary finite Boolean operations.
+
+On a finite part of this list take one point in every nonempty cell of its Boolean partition and place the prescribed standard probability mass of that cell at the point. These internal atomic laws are finite witnesses. By countable saturation on the space of internal probabilities, a single internal probability matches every listed internal event to within every positive standard tolerance. Uniqueness of extension gives the conclusion.
+\end{proof}
+
+\section{A largest liftable part and an exact distance}
+
+\begin{lemma}\label{band}
+The cone $\LL_+$ is closed under finite sums, total-variation limits and taking nonnegative finite measures absolutely continuous with respect to a member of the cone.
+\end{lemma}
+\begin{proof}
+The sum assertion is immediate. Suppose $P_j$ are liftable and converge in variation to $P$. Select lifts $m_j$ with $\sup_{A\in\AAa}|P_j(A)-P(A)|<2^{-j-3}$ for $j\ge1$, passing to a subsequence. For $k>j$, $\sup_{A\in\FF}|m_j(A)-m_k(A)|\le2^{-j-1}$ internally. Indeed, violation would give an internal set contradicting the standard bound. Impose $\sup_{A\in\FF}|m(A)-m_j(A)|\le2^{-j}$ for all $j$, together with a common standard bound on total mass. These are internal conditions on the single internal positive measure $m$. The later $m_k$ witness finite satisfiability. Saturation produces a lift of $P$.
+
+If $Q\ll P$ and $P\in\LL_+$, approximate $dQ/dP$ in $L^1(P)$ by nonnegative simple functions using sets in $\FF$. Such functions are dense by the monotone class theorem. Each resulting law is liftable by restricting and weighting the internal lift. Apply variation closure.
+\end{proof}
+
+\begin{theorem}\label{part}
+For every probability $P$ on $\AAa$ there is a unique decomposition $P=P_{\rm r}+P_{\rm s}$ with $P_{\rm r}\in\LL_+$ and $P_{\rm s}$ singular to every member of $\LL_+$. The first part is the largest liftable submeasure dominated by $P$. With $\tv(P,Q)=\sup_A|P(A)-Q(A)|$,
+\[
+           \min_{\substack{Q\in\LL_+\\Q(\Omega)=1}}\tv(P,Q)
+                                  =P_{\rm s}(\Omega).
+\]
+In particular $P$ is liftable precisely when it is absolutely continuous with respect to some liftable probability.
+\end{theorem}
+\begin{proof}
+Maximize the total mass of a liftable submeasure under $P$. Two such submeasures have a liftable join: take the pointwise maximum of their densities relative to $P$. This law is dominated by the sum of the two submeasures, so Lemma~\ref{band} applies. Replace a maximizing sequence by its successive joins. Its increasing limit converges in variation and is liftable. Maximal mass and the join property make it the greatest such measure $P_{\rm r}$.
+
+Any positive common part of $P-P_{\rm r}$ and a liftable law would be liftable by Lemma~\ref{band} and could be added, a contradiction. The usual common part is obtained by the minimum of densities relative to the sum. This proves singularity and also uniqueness. Against a liftable probability $Q$ a support of $P_{\rm s}$ null for $Q$ gives the lower bound. For an upper bound take $Q=P_{\rm r}+P_{\rm s}(\Omega)Q_0$ for any liftable probability $Q_0$.
+\end{proof}
+
+The two-valued law on $\AAa_D$ used in Theorem~\ref{finite} is singular to every liftable probability. Indeed an event of $\AAa_D$ still has mass zero or one, since these events form a $\sigma$-algebra containing $\II(D)$. Every nonzero submeasure is a positive multiple of this law and hence cannot be liftable.
+
+\section{A finite partition undetected by lower-dimensional observations}
+
+Let $N\ge2$ and $d\ge2$ be ordinary integers, with $d$ fixed, and put $G=\hl N^d$. Let $\lambda$ be uniform on $G$. A test of the following form is a cylinder intersection:
+\[
+       B=\{x:\ x_{-i}\in B_i,\quad 1\le i\le d\},
+        \qquad B_i\subseteq\hl N^{d-1}.
+\]
+Here $x_{-i}$ deletes coordinate $i$, and a trivial condition is allowed. In dimension two these tests are the rectangles. Denote their family by $\mathcal C_d$.
+
+\begin{theorem}\label{partition}
+Partition $G$ into $m$ nonempty cells, and let $\lambda_j$ be uniform on cell $j$. For $2\le m\le N$ the smallest possible value of
+\[
+              \max_{j\le m}\sup_{B\in\mathcal C_d}
+                               |\lambda_j(B)-\lambda(B)|
+\]
+has order $\sqrt{m/N}$ up to positive constants depending only on $d$. The lower bound, with $\sqrt{m/N}$ replaced by $\min(1,\sqrt{m/N})$, applies to all $2\le m\le N^d$, even with arbitrary laws carried by the cells. The upper bound for large $N$ holds simultaneously with $B$ replaced by $B\cap A$ for any fixed list of at most $2^{N^{d-1}}$ extra tests $A\subseteq G$.
+\end{theorem}
+\begin{proof}
+\proofstep{Upper bound}
+Color points independently and uniformly with $m$ colors. Let $L=N^d/m$. For a fixed test $T$ the number of points of color $j$ in $T$ is binomial of mean $|T|/m\le L$. For $0<\eps<1/2$, the probability of a deviation greater than $\eps L$ is at most $2\exp(-\eps^2 L/3)$ by the binomial exponential bound. This follows, for example, from $\mathbb E e^{s(X-\mathbb EX)}\le\exp(L(e^s-1-s))$ for that count and the two Chernoff tails.
+
+There are at most $2^{dN^{d-1}}$ cylinder intersections. Include the full grid among the extra tests as well. For $\eps=C_d\sqrt{m/N}$ take $C_d$ so large that the union bound over tests, extra tests and colors is below one whenever $\eps<1/2$. This yields simultaneously
+\[
+ \big||T\cap G_j|-L\lambda(T)\big|\le\eps L,\qquad
+                        \big||G_j|-L\big|\le\eps L
+\]
+for the color classes $G_j$. The normalized error is at most $4\eps$. When $\eps\ge1/2$ the bound with this constant is trivial for any nonempty partition.
+
+\proofstep{Lower bound}
+Choose a cell of size at most $N^d/m$ and let $\rho$ be any probability carried by it. Write the coordinates as $(x,z,y)$ with $x,y$ single coordinates and $z$ the middle $(d-2)$-tuple, empty if $d=2$. For each column $(z,y)$ let $k_{zy}$ count cell positions in that column. Put $J=N^{d-1}$, the number of columns.
+
+At least $J/3$ columns have $k_{zy}\le3N/(2m)\le3N/4$. If at least $J/6$ of those have $\rho$-mass below $7/(8J)$, their union gives discrepancy at least $1/48$ by a single proper-face test. Otherwise at least $J/6$ are sparse columns with mass at least $7/(8J)$. On the occupied positions of each such column the entries of
+\[
+                           D_{xzy}=\rho(x,z,y)-N^{-d}
+\]
+have sum at least $1/(8J)$. Hence
+\[
+               \left(\sum_x D_{xzy}^2\right)^{1/2}
+                     \ge \frac1{8J}\sqrt{\frac{2m}{3N}}
+\]
+by Cauchy--Schwarz. In this case each such column has at least one point.
+
+Use independent fair signs $\eps_{xz}$ on the rows. For $S=\sum_x\eps_{xz}D_{xzy}$, expansion gives $\mathbb E S^4\le3(\mathbb E S^2)^2$. Interpolating the first, second and fourth moments gives $\mathbb E|S|\ge(\sum_x D_{xzy}^2)^{1/2}/\sqrt3$. After summing over the columns, fix a choice of row signs achieving at least the mean and take column signs $\delta_{zy}$ to realize the absolute values. Thus
+\[
+                  \sum_{x,z,y} \eps_{xz}\delta_{zy}D_{xzy}
+                              \ \ge\ c\sqrt{m/N}
+\]
+for an absolute $c>0$. Splitting by the two signs gives four cylinder intersections, one with discrepancy at least a quarter of this bound. This proves the lower estimate in both cases.
+\end{proof}
+
+\section{Non-liftable extensions with prescribed observations}
+
+Now let $N$ be infinite hyperfinite, $G=\hl N^d$ internal, and let $\lambda$ denote the restriction of its Loeb counting law to $\AAa_G$. For each proper subset of coordinates include the inverse images of \emph{all} internal events on that subgrid. Let $\DD$ be the ordinary $\sigma$-algebra generated jointly by those events and any given countable family $\mathcal E\subseteq\AAa_G$.
+
+\begin{theorem}\label{hidden}
+Let $m$ be any infinite hyperinteger with $m/N$ infinitesimal, and $D=\hl m$. There is an internal surjection $\pi:G\to D$ and an affine assignment $P\mapsto\Phi(P)$ from all probabilities on $\AAa_D$ to probabilities on $\AAa_G$ with the following properties.
+\begin{enumerate}
+\item $\pi_*\Phi(P)=P$ and $\Phi(P)|_{\DD}=\lambda|_{\DD}$ for every $P$.
+\item The label $\pi$ is independent of $\DD$ under $\Phi(P)$.
+\item $\Phi$ preserves total variation distance, liftability in both directions and the mass of the singular part in Theorem~\ref{part}.
+\end{enumerate}
+The condition $m/N\approx0$ is necessary for a surjection with property (1) even without the extra observations.
+\end{theorem}
+
+\begin{proof}
+By the countable reduction in Proposition~\ref{countable}, enlarge the extra observations to the $\sigma$-algebra of a countable Boolean algebra of internal tests $\mathcal E_0$. We will arrange independence even for this enlargement. Apply Theorem~\ref{partition} by transfer and countable saturation. Indeed require the same internal coloring to have nonempty cells and, for each $A\in\mathcal E_0$, discrepancy on all $B\cap A$, $B$ an internal cylinder intersection, bounded by the same standard constant times $\sqrt{m/N}$. Each condition is internal, and each finite list is possible. Include the full grid among the tests. This gives $\pi$.
+
+For $U\in\II(G)$ set
+\[
+             f_U(j)=\frac{|U\cap \pi^{-1}(j)|}{|\pi^{-1}(j)|},
+                \qquad
+             \Phi(P)(U)=\int_D\st f_U(j)\,dP(j).
+\]
+The standard part is $\AAa_D$-measurable by rational threshold tests. This is a finitely additive probability on the internal algebra and has a unique extension by Lemma~\ref{pre}. For internal $V\subseteq D$, $f_{\pi^{-1}(V)}$ is its indicator. Also $\st f_{B\cap A}$ is the constant $\lambda(B\cap A)$ for every indicated test. The same calculation for $(B\cap A)\cap\pi^{-1}(V)$ gives the product of that constant with $P(V)$. The tests form a generating $\pi$-system. Two applications of uniqueness of finite measures yield (1) and (2) on the ordinary generated $\sigma$-algebras.
+
+For any two probabilities, integration against $[0,1]$-valued functions shows that their total variation cannot increase on internal tests. The supremum over the algebra equals that over the generated $\sigma$-algebra by approximation in the sum of the two probabilities. Pushforward by $\pi$ gives the reverse inequality.
+
+If $P$ has an internal lift, take the internal mixture of the cell uniforms with those weights. Its standard parts equal the displayed integrals by uniform approximation of $f_U$ with step functions on standard meshes. Conversely push an internal lift forward by $\pi$. Extend $\Phi$ linearly on finite nonnegative measures using the same integral formula. If $P$ is singular to every liftable law, its image is also singular to every liftable law: push the latter down to $D$, separate there, and pull the separating event back. Apply the two statements to the decomposition of $P$.
+
+Finally suppose (1) holds for all $P$. Taking point masses gives for each internal label a standard law carried by that cell agreeing with $\lambda$ on all face events and their finite intersections. To apply the finite lower bound one must allow that these laws are external. Here is a direct support argument avoiding such an application. If $m/N$ were bounded below by a positive standard constant, the smallest cell would have size at most $C N^{d-1}$ for some standard $C$. In the notation of the lower bound proof, at least half the columns have at most $2C$ occupied positions.
+
+Choose a random internal subset of the $(x,z)$ positions by independent fair bits. Let $B$ be the cylinder intersection requiring that $(x,z)$ be selected and that column $(z,y)$ have no selected occupied position. It misses the cell. For a column with $k\le2C$ occupied positions the expected number of included grid points is $(N-k)2^{-k-1}$. This is bounded below by a positive standard multiple of $N$. By transfer of finite averaging, some such $B$ has counting measure of positive standard part. This contradicts the required agreement on that cell. The argument proves necessity for arbitrary laws.
+\end{proof}
+
+\begin{corollary}\label{atomless}
+In the setting of Theorem~\ref{hidden} there are atomless probabilities agreeing on $\DD$ with counting probability, yet singular to \emph{every} liftable probability. In a countably indexed nonprincipal ultrapower there are $2^{\mathfrak c}$ such probabilities, pairwise mutually singular.
+\end{corollary}
+\begin{proof}
+Use $\Phi$ on the free ultrafilter laws of Section 2. Theorem~\ref{part} and the preservation statement give singularity. The first coordinate is uniform in the Loeb sense. Its partitions into arbitrarily many standard almost equal pieces rule out atoms.
+
+For the cardinality assertion, take an infinite hyperinteger $r$ with $2^r\le m$. Identify the first $2^r$ labels with all internal bit strings of length $r$. For each internal position use the internal subset where that bit is one. There are at least $\mathfrak c$ distinct positions, for one may encode the prefixes of distinct standard reals at an infinite length $l$ with $2^l\le r$. Every ordinary finite pattern on these positions is realized by infinitely many labels. Each of the $2^{\mathfrak c}$ assignments therefore extends to a free ultrafilter after adjoining all cofinite sets. Different ultrafilters disagree on an internal set, giving mutual singularity. The internal algebra in this ultrapower has cardinal at most $\mathfrak c$, which also gives the matching upper bound on the number of laws.
+\end{proof}
+
+\section{Two forms of agreement}
+For $d=2$ the visible domain in Theorem~\ref{hidden}, before adding $\mathcal E$, is exactly $\AAa_{\hl N}\otimes\AAa_{\hl N}$. In particular the two coordinates really are independent and uniform there. The larger domain $\AAa_G$ includes all internal joint tests, among them the inverse images of the color sets. Standard independence on the product domain does not determine probabilities on this larger domain. Adding a countable list of arbitrary real-valued measurements does not resolve the ambiguity: take their rational cuts as extra tests.
+
+The quantifiers are important. For each prescribed countable list we construct a whole family agreeing on that list. We do not assert that two distinct laws agree on every possible countable list at once. Conversely Proposition~\ref{countable} gives, for each countable restriction of an arbitrary law, a lift that can depend on the restriction. Theorem~\ref{finite} is precisely the obstruction to selecting a common lift for all events.
+
+The counterexample uses external laws on an ordinary generated $\sigma$-algebra. The internal tables in the question must live in the same nonstandard universe. Allowing a further enlargement and requiring agreement only on embedded old events would be another lifting problem.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{DSW}
+H. Duanmu, D. Schrittesser and W. Weiss.
+\href{https://doi.org/10.4064/fm163-1-2023}{Loeb extension and Loeb equivalence II}.
+Fundamenta Mathematicae 262 (2023), 71--83.
+Numbering refers to \href{https://arxiv.org/pdf/2112.13955v1\#page=7}{Question 7 in arXiv:2112.13955v1}.
+
+\bibitem{DLS}
+H. Duanmu, X. Liu and D. Schrittesser.
+\href{https://arxiv.org/abs/2608.08581}{Loeb equivalence for general internal probability spaces}.
+arXiv:2608.08581v1, 2026. See Definition 4.1 and the proof of Theorem 4.8.
+
+\bibitem{KR}
+N. J. Kalton and J. W. Roberts.
+\href{https://kaltonmemorial.missouri.edu/assets/docs/tams1983.pdf}{Uniformly exhaustive submeasures and nearly additive set functions}.
+Transactions of the American Mathematical Society 278 (1983). The stability theorem for real set functions is also stated in \cite[Theorem 4.7]{DLS}.
+\end{thebibliography}
+\end{document}
