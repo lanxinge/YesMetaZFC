@@ -1,0 +1,223 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=181mm,paperheight=250mm,left=18.5mm,right=18.5mm,top=23mm,bottom=20.5mm,headheight=23pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C43}
+\definecolor{teal}{HTML}{00695C}
+\definecolor{mist}{HTML}{C2DBD8}
+\definecolor{faint}{HTML}{53677B}
+\hypersetup{pdftitle={Y-properness at a splitting node},pdfsubject={Full Miller forcing, ideal trees, and the nowhere dense ideal},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\newcommand{\B}{\mathbb B}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ii}{\mathcal I}
+\newcommand{\jj}{\mathcal J}
+\newcommand{\LaI}{\mathbb L(\ii)}
+\newcommand{\MiI}{\mathbb M(\ii)}
+\newcommand{\UF}{\mathcal U}
+\newcommand{\ro}{\operatorname{RO}}
+\newcommand{\suc}{\operatorname{succ}}
+\newcommand{\NWD}{\mathrm{NWD}}
+\newcommand{\restr}{\mathord{\upharpoonright}}
+\newcommand{\child}[2]{#1^\frown\langle #2\rangle}
+\newcommand{\w}{\omega}
+\newcommand{\lab}[1]{\par\medskip{\sffamily\bfseries\color{teal}#1}\par\nobreak\smallskip}
+\newcommand{\page}[2]{\clearpage\pdfbookmark[0]{#2}{p#1}\noindent{\sffamily\bfseries\color{ink}\fontsize{17}{21}\selectfont #1\enspace #2\par}\vspace{1pt}}
+\newcommand{\src}[2]{\hyperlink{ref#1}{\textcolor{teal}{[#1#2]}}}
+\newcommand{\prop}[1]{\textbf{\color{teal}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}SET THEORY\quad / \quad TREE FORCING}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}Y-properness at a splitting node}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint}Research draft\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\rule{10mm}{1.1pt}\color{mist}\rule{\dimexpr\headwidth-10mm\relax}{.55pt}\hss}}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.25}{15.3}\selectfont
+\abovedisplayskip=5pt\belowdisplayskip=5pt\abovedisplayshortskip=3pt\belowdisplayshortskip=3pt
+\pdfbookmark[0]{Y-properness at a splitting node}{start}
+{\sffamily\bfseries\fontsize{23}{28}\selectfont Y-properness at a splitting node\par}
+{\sffamily\large\color{teal}Full Miller forcing and trees defined by arbitrary ideals\par}
+\medskip
+
+Given a tree condition, one can reserve successors for Boolean tests. A stronger tree can erase some of these successors. The question is whether some ultrafilter in the countable model still describes all the Boolean decisions made by that tree. We give a direct proof for full Miller forcing, then characterize the possible erasures on trees defined by ideals.
+
+\lab{Results in ZFC}
+\prop{Theorem A.} Full Miller forcing is Y-proper. This gives an affirmative answer to Question 7.16 in the version of Fischer, Koelbing and Wohofsky cited in \src{1}{}. The proof on page 2 uses only full splitting and the freedom to strengthen each child independently.
+
+\prop{Theorem B.} For any proper ideal $\ii$ on $\w$ containing all finite sets, the following are equivalent.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item Ideal Laver forcing $\LaI$ is Y-proper.
+\item Ideal Miller forcing $\MiI$ is Y-proper.
+\item The successor condition $H_M(\ii)$ on page 3 holds for every relevant countable elementary submodel $M$.
+\end{enumerate}
+The equivalence holds model by model. There is no definability assumption on $\ii$. The test uses ultrafilters on the set of immediate successors alone.
+
+\prop{Applications.} Both tree forcings for the nowhere dense ideal on $2^{<\w}$ are Y-proper. This addresses the example following Theorem 4.8 of Chodounsk\'y and Zapletal \src{2}{}. At a fixed $M$, the test for a Fubini product is the disjunction of the two factor tests.
+
+\lab{Scope}
+The Laver argument uses the pure-decision construction of \src{2}{, Claim 4.10}. The converse adapts their finite exceptional trees to arbitrary ideals. We include the proofs to specify exactly where the model parameters enter. This draft makes no claim of priority.
+
+\page{1}{Full Miller forcing}
+Fix a sufficiently large regular $\theta$, a countable $M\prec H_\theta$ containing the poset $\PP$, and $p\in\PP\cap M$. Write $\B=\ro(\PP)$ and $[T]\in\B$ for a condition's Boolean value. We take $\theta$ large enough for all the Boolean algebras, families and functions used below. A master $q\le p$ makes $D\cap M$ predense below $q$ for each dense $D\in M$. It is a Y-master if also, for every $r\le q$, there is an ultrafilter $F\in M$ on $\B$ with
+\[
+                  \{b\in\B\cap M:[r]\le b\}\subseteq F.
+\]
+One can extend the proper filter in \src{2}{, Def.\ 1.2} to such an ultrafilter by elementarity. Conditions are ordered by subtree inclusion. Write $T_s$ for the cone of nodes comparable with $s$.
+
+\prop{Proof of Theorem A.} In full Miller forcing every node has an extension with all natural numbers as immediate successors. Enumerate the dense sets in $M$ externally as $D_d$, $d<\w$. Start with $T=p$. At stage $d$ handle each pending $T\in M$ separately. Choose a full split $s$ in $T$ above its entrance node and keep just the path to $s$ until this split. Put $b_n=[T_{\child{s}{n}}]$. The $b_n$ are disjoint and nonzero. In $M$ choose an ultrafilter $F_s$ containing all $\bigvee_{n\ge k}b_n$.
+
+List $F_s\cap M$ externally as $(a_j)_j$. For each $j$ choose a strictly increasing $n_j$ with $b_{n_j}\wedge\bigwedge_{i\le j}a_i>0$. Such a choice follows from the tail joins. Below each child choose a condition in $D_d\cap M$, requiring at $n_j$ that it lie below the indicated meet. This is possible by density and elementarity, since each finite list is in $M$. Pass all these conditions to the next stage.
+
+Take the tree of the selected paths and splits, closed under initial segments. Each retained child leads to its next full split, and all intervening paths are unary. Given a stronger tree $r$ and a stage $d$, follow one branch of $r$ through the stage-$d$ split of the constructed tree. The cone of $r$ at the next child lies below a member of $D_d\cap M$, even if $r$ kept only that one child. Thus the tree is master.
+
+At any full split $s$ of $r$, all reserved children survive. If $[r]\le b\in\B\cap M$ but $b\notin F_s$, then $\neg b=a_j$ for some $j$. The cone of $r$ at $\child{s}{n_j}$ is nonzero and below both $b$ and $\neg b$, a contradiction. \hfill$\square$
+
+\page{2}{A test on the immediate successors}
+A node $s$ in a tree $T$ is an $\ii$-split if $\suc_T(s)=\{n:\child{s}{n}\in T\}$ is in $\ii^+=\mathcal P(\w)\setminus\ii$. In $\LaI$ each node at or above the stem is an $\ii$-split. In $\MiI$ each node has an extension which is an $\ii$-split. In both cases the trees are nonempty and closed under initial segments. For either poset, $A\in\ii^+$ iff $A^{<\w}$ is a condition. Thus the ideal and the poset recover each other in $H_\theta$.
+
+An ultrafilter on $\w$ is \emph{free} if it contains all cofinite sets. Given $M$ and $C\subseteq\w$, write
+\[
+ C\longrightarrow_M U\quad\text{if}\quad
+ U\in M\text{ is a free ultrafilter on }\w
+ \quad\text{and}\quad
+ \forall X\in U\cap M\quad |C\cap X|=\aleph_0.
+\]
+This is a cluster point requirement on the countable algebra $\mathcal P(\w)\cap M$. Only types induced by full ultrafilters belonging to $M$ are eligible. The relation does not require $C\in U$. Nor do we require $U\cap\ii=\varnothing$.
+
+\lab{The successor condition}
+Let $H_M(\ii)$ be the assertion
+\[
+ \forall A\in\ii^+\cap M\ \exists B\in\ii^+\ (B\subseteq A\ \land\
+ \forall C\in\ii^+\ [C\subseteq B\ \Rightarrow\ \exists U\ (C\longrightarrow_M U)]) .
+\]
+Here $B,C$ are arbitrary sets in the ambient universe. The witness $U$ may depend on the surviving $C$. In particular one can use ultrafilters concentrated on different rows of a partition for different $C$.
+
+\lab{How a test on integers yields a filter on the completion}
+Suppose $(F_n)_{n\in\w}\in M$ is a sequence of ultrafilters on $\B$. For $U\in M$ as above let
+\[
+        F=\{b\in\B:X_b\in U\},\qquad X_b=\{n:b\in F_n\}.
+\]
+Then $F$ is an ultrafilter in $M$. Fix an external enumeration $(b_j)_j$ of $\B\cap M$. If $C\longrightarrow_M U$ and $b_j\in F$, some $n\in C$ satisfies $n\ge j$ and $b_j\in F_n$. This observation is the only convergence argument needed in the fusion.
+
+\page{3}{Two facts about ideal Laver trees}
+For a Laver tree $T$ with stem $s$, a pure refinement has the same stem. In this section let $\PP=\LaI$. A family of immediate child cones of a tree is predense below it if all its immediate choices are included. The same assertion holds for a front, an antichain of nodes met by every branch. Indeed any stronger tree has a branch and can be restricted at the corresponding node.
+
+\lab{A Boolean ultrafilter with pure witnesses}
+For every $T$ there is an ultrafilter $F_T$ on $\B$ such that each $b\in F_T$ has a pure refinement of $T$ below $b$ \src{2}{, Claim 4.10}. To see this, for each assignment of an $\ii$-small set to each node above or equal to $s$, prune those successors at all the assigned nodes. Finite unions of the assignments are still small at every node. The resulting trees form a centered family. Extend their Boolean values to an ultrafilter $F_T$.
+
+Fix $b\in F_T$. Call $t\supseteq s$ good if $T_t$ has a pure refinement below $b$. At a bad node the set of good immediate successors is small. Otherwise, joining one witness at every good successor gives a pure witness at the node by predensity. If $s$ is bad, erase the good successors at every bad node. The resulting tree still has value in $F_T$ and is compatible with $b$. A stronger tree below $b$ has a good stem in the pruned tree, a contradiction.
+
+\lab{A pure refinement meeting a dense set on a front}
+Given a dense $D\subseteq\PP$, first mark every $t\supseteq s$ with a pure subtree of $T_t$ in $D$. Close the marks transitively by marking a node once its marked immediate successors form a positive set. Use the least fixed point, with ranks given by the first stage of entry.
+
+An unmarked stem would allow a pure tree of unmarked nodes, by deleting the small set of marked successors at every unmarked node. Any $D$-extension would have a marked stem there. Thus the stem is marked. At a node of positive rank keep a positive set of successors of lower rank. At rank zero append its witness. Strict descent of ordinals gives a front of rank-zero nodes. The resulting refinement and a front with the corresponding $D$-witnesses may be chosen together in $M$ when $T,D\in M$. Each individual witness is then in $M$ because all nodes belong to $M$.
+
+\page{4}{From surviving successors to a Y-master}
+Assume $H_M(\ii)$, let $p\in\PP\cap M$, and use the enumerations $D_d$ and $b_j$ from pages 2 and 3. Build a tree with successive designated splits, starting with $p$. At each split the incoming condition belongs to $M$. The whole construction may lie outside $M$.
+
+\lab{Preparing one split at stage $d$}
+For Laver trees first take the pure front refinement of page 4 for $D_d$. Let $T$ be this refinement and $s$ its stem. For Miller trees choose an $\ii$-split $s$ in the incoming tree above its entrance, and let $T$ be the restriction to $s$. In both cases $A=\suc_T(s)\in\ii^+\cap M$. Apply $H_M(\ii)$ to get $B\subseteq A$.
+
+Choose a sequence $(F_n)_n\in M$ of ultrafilters on $\B$. For $n\in A$ let $F_n$ have pure witnesses for $T_{\child{s}{n}}$ in the Laver case. In the Miller case let $F_n$ contain $[T_{\child{s}{n}}]$. Fill in unused coordinates arbitrarily. The entire sequence exists by elementarity.
+
+For each $n\in B$, strengthen that child below the finite meet
+\[
+                  \bigwedge\{b_j:j\le n,\ b_j\in F_n\}.
+\]
+Choose the strengthening in $M$. In the Laver case choose it pure, using page 4. In the Miller case also extend it into $D_d\cap M$. These choices are the incoming trees of the next stage. Retain exactly the children in $B$.
+
+\lab{Verifying the fusion}
+The tree $q$ of paths to the designated splits and their children is a condition. In the Laver case each new split is the immediate child itself. In the Miller case the intervening paths are unary. Every branch passes through every stage. The Laver fronts still cover the branches below their respective splits, and the Miller choices already lie below the required dense sets. Restricting any $r\le q$ along one branch therefore gives compatibility with a member of $D_d\cap M$ for each $d$.
+
+Choose an $\ii$-split $s$ of $r$ at or above the entrance to $q$. It is designated, with $C=\suc_r(s)\subseteq B$. Take $C\longrightarrow_M U$ and form $F$ from the local sequence $(F_n)_n$ as on page 3. For any $b_j\in F\cap M$ a surviving child $n\ge j$ has $b_j\in F_n$. Its cone in $r$ is below $b_j$. Hence no complement of such a $b_j$ can be forced by $r$. This proves the Y-master property.
+
+\page{5}{Destroying all the old candidates at once}
+Suppose $H_M(\ii)$ fails at $A\in\ii^+\cap M$. We show that no $q\le A^{<\w}$ can be a Y-master, for either forcing. List all ultrafilters in $M$ on $\B$ as $(F_i)_{i<\w}$. The generic branch determines Boolean values $e_s$ for extending $s$ and $e_{s,X}$ for extending $s$ with next digit in $X$. For a fixed $s$ the map $X\mapsto e_{s,X}$ respects finite Boolean operations relative to $e_s$. These facts follow from the dense sets of trees with arbitrarily long stems.
+
+\lab{At a single split}
+Construct a subtree of $q$ by recursion. At a designated $\ii$-split $s$ of stage $d$, let $B$ be its available successor set in $q$. Since $B\subseteq A$ is positive, choose a positive $C\subseteq B$ with no $C\longrightarrow_M U$. For each $i$ choose $b_{s,i}\in F_i\cap M$ as follows.
+
+If $e_s\notin F_i$, use $\neg e_s$. Otherwise
+\[
+                 U_{s,i}=\{X\subseteq\w:e_{s,X}\in F_i\}
+\]
+is an ultrafilter in $M$. If it is principal take its singleton $X$. If it is free take $X\in U_{s,i}\cap M$ such that $C\cap X$ is finite. Use $b_{s,i}=e_{s,X}$. In all cases, among the successors in $C$ only a finite set $E_{s,i}$ can be compatible with $b_{s,i}$.
+
+Retain $C\setminus\bigcup_{i\le d}E_{s,i}$. This remains positive. In the Miller case connect each retained child to a chosen next split by a single path. In the Laver case the child itself is the next split. This gives a condition $r\le q$.
+
+\lab{The finite obstruction for $F_i$}
+Start at the first designated split. Follow only retained children in $E_{s,i}$ to the next designated splits. This produces a finite tree of splits $K_i$, since each step has finitely many choices and at stage $i$ none survives. The meet
+\[
+                    b_i=\bigwedge_{s\in K_i}b_{s,i}
+\]
+belongs to $F_i\cap M$ by closure under finite operations. Every branch of $r$ exits through a child forcing failure of one factor. These exits form a front, so $[r]\le\neg b_i$. Thus no $F_i$ works for $r$. This finishes Theorem B. \hfill$\square$
+
+\page{6}{The nowhere dense ideal}
+Put $D=2^{<\w}$ and $D_v=\{t\in D:v\subseteq t\}$. A set $A\subseteq D$ is positive for $\NWD$ if for some $u$ every $v\supseteq u$ has an extension in $A$. Identify $D$ with $\w$ by a fixed definable bijection. Fix such an $A\in M$ and $u$, and put $A'=A\cap D_u$. For a finite string $v$ let $[v]$ denote its Cantor cylinder in this section.
+
+\lab{A Boolean map chosen inside the model}
+There is in $M$ a Boolean homomorphism
+\[
+ h:\mathcal P(A')\longrightarrow\ro([u]),
+ \qquad h(A'\cap D_v)=[v]\quad(v\supseteq u),
+\]
+killing finite sets. Indeed, modulo finite sets each level partitions $A'$ into its cones, all infinite. These partitions satisfy precisely the clopen cylinder relations. This defines the map on the algebra generated by cones and finite sets. To extend a map on an algebra to one more set $X$, use the join of the images of old sets contained in $X$ as its value. This is below the image of every old superset of $X$. The two bounds make the map on $(Y\cap X)\cup(Z\setminus X)$ well defined by Boolean operations on the images. Iterate along a well-order. Completeness of the range and elementarity give the assertion.
+
+\lab{Approximating the map on a positive set}
+List $\mathcal P(A')\cap M$ as $(X_j)_j$ and all extensions of $u$ as $(v_k)_k$. At stage $k$ take a string $w_k\supseteq v_k$ of length at least $k$. Choose a cell $P_k$ of the partition by $X_0,\dots,X_k$ such that $h(P_k)$ meets $[w_k]$. Pick a fresh $t_k\in P_k\cap D_{w_k}$. This is possible since its source set has nonzero image. Then $B=\{t_k:k<\w\}$ is dense above $u$.
+
+Let $C\subseteq B$ be dense above $v\supseteq u$. Choose in $M$ an ultrafilter $W$ on $\ro([u])$ containing $[v]$. Pull it back by $h$ and extend from $A'$ to $D$ by intersection with $A'$. This gives a free $U\in M$. For $X\in U\cap M$ write $X\cap A'=X_j$. Some cylinder $[w]$ is contained in $[v]\cap h(X_j)$. Infinitely many $t_k\in C$ extend $w$. For such $k\ge\max(j,|w|)$, $w_k$ extends $w$. Since $h(P_k)$ meets $[w_k]$, the cell $P_k$ must be contained in $X_j$. Hence $C\longrightarrow_M U$. This proves $H_M(\NWD)$.
+
+\page{7}{Fubini products}
+Let $\ii,\jj\in M$ be proper ideals on $\w$ containing the finite sets. For $A\subseteq\w^2$ write $A_n=\{m:(n,m)\in A\}$ and $S_A=\{n:A_n\in\jj^+\}$. The Fubini product is $\ii\otimes\jj=\{A:S_A\in\ii\}$. Code pairs by a fixed bijection in $M$.
+
+\prop{Theorem C.} At this same model $M$,
+\[
+              H_M(\ii\otimes\jj)
+                 \quad\Longleftrightarrow\quad
+              H_M(\ii)\ \lor\ H_M(\jj).
+\]
+
+\lab{Using one good factor}
+Let $A\in M$ be positive. If $H_M(\jj)$ holds, thin each positive row $A_n$ to a witness $B_n$, taking empty rows elsewhere. Every positive $C\subseteq B$ has a positive row $C_n$. Transport the witnessing ultrafilter in $M$ to row $n$.
+
+Suppose $H_M(\ii)$ holds. Thin $S_A$ to a witness $S$. In $M$ choose a sequence $(V_n)_n$ of ultrafilters on $\w$ such that for $n\in S_A$, $A_n\in V_n$ and $V_n\cap\jj=\varnothing$. Enumerate $\mathcal P(\w^2)\cap M$ as $(X^j)_j$. For $n\in S$ put
+\[
+                  B_n=A_n\cap\bigcap\{X^j_n:j\le n,\ X^j_n\in V_n\}.
+\]
+These rows are positive. Use empty rows elsewhere. For positive $C\subseteq B$ take $S_C\longrightarrow_M U$. The sum $W=\{X:\{n:X_n\in V_n\}\in U\}$ belongs to $M$ and is free. For $X^j\in W\cap M$, infinitely many $n\in S_C$ with $n\ge j$ have $B_n\subseteq X^j_n$. Thus $C\longrightarrow_M W$.
+
+\lab{Defeating both types of projection}
+If both tests fail, let $A,D\in M$ witness the failures for $\ii,\jj$ respectively. Given positive $B\subseteq A\times D$, choose positive $S\subseteq S_B$ escaping every free ultrafilter in $M$. At $n\in S$ choose positive $C_n\subseteq B_n$ doing the same for the second test. Set $C_n=\varnothing$ elsewhere.
+
+For a free ultrafilter $W\in M$ on the product, a principal first projection at $n$ reduces to the free ultrafilter induced on row $n$, also in $M$. That row was either made empty or thinned to escape it. A free projection gives $X$ in the projected ultrafilter and in $M$ meeting $S$ only finitely. Remove these finitely many indices from $X$. The resulting cylinder belongs to $W\cap M$ and misses $C$. Thus $C$ escapes every $W$, as required. \hfill$\square$
+
+\page{8}{Boundary cases and references}
+\lab{An obstruction from limits of measures}
+Suppose $\mu_k$ are probability measures of finite support on $\w$, with $\mu_k(\{n\})\to0$ for each $n$. Let $\ii=\{A:\mu_k(A)\to0\}$. Assume that for each $\epsilon>0$ there is a finite partition of $\w$ into sets $R$ with $\limsup_k\mu_k(R)<\epsilon$. Then $H_M(\ii)$ fails whenever $M$ contains the data.
+
+Indeed let $\delta=\limsup_k\mu_k(B)>0$ and list the free ultrafilters in $M$ as $U_i$. For each $i$ take a partition in $M$ with bound below $\delta 2^{-i-3}$ and let $R_i$ be its unique cell in $U_i$. All these cells individually belong to $M$. For each $j$ there are arbitrarily large $k$ for which
+\[
+       \mu_k\left(B\setminus\bigcup_{i\le j}R_i\right)>\delta/2.
+\]
+Choose increasing such indices $k_j$ and take the union $C$ of the corresponding sets intersected with the finite supports of $\mu_{k_j}$. Then $C$ is positive, but every $C\cap R_i$ is finite. This works below every positive $B$. In particular the ideal of asymptotic density zero fails the test, using uniform measures on nonempty initial segments and partitions into residue classes. For the Laver case compare \src{2}{, Theorem 4.9}.
+
+\lab{Splits from a filter}
+The Miller proof on page 5 works with any prescribed family of infinite splitting sets in $M$, provided the corresponding successor test holds, with membership in that family replacing positivity. In particular, take a free filter $\mathcal F$ in $M$ and require a splitting set to belong to $\mathcal F$. An ultrafilter in $M$ extending $\mathcal F$ witnesses the test for every surviving split. The necessity proof uses closure under finite deletions. Full splitting itself was treated directly on page 2.
+
+\lab{References}
+\small
+\hypertarget{ref1}{[1]} V. Fischer, M. Koelbing and W. Wohofsky.
+\href{https://www.logic.univie.ac.at/~vfischer/fresh_function_spectra.pdf\#page=25}{Fresh function spectra}.
+\emph{Annals of Pure and Applied Logic} 174 (2023), 103300.
+See the linked manuscript, pp.\ 24--25, for the forcing convention and Question 7.16.
+\href{https://doi.org/10.1016/j.apal.2023.103300}{Published version}.
+
+\hypertarget{ref2}{[2]} D. Chodounsk\'y and J. Zapletal.
+\href{https://arxiv.org/pdf/1409.4596}{Why Y-c.c.}
+\emph{Annals of Pure and Applied Logic} 166 (2015), 1123--1149.
+See Definition 1.2, Theorems 4.8--4.9 and Claims 4.10--4.12 in the linked version.
+\end{document}

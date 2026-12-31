@@ -1,0 +1,216 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=181mm,paperheight=250mm,left=18.5mm,right=18.5mm,top=23mm,bottom=20.5mm,headheight=23pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C43}
+\definecolor{teal}{HTML}{00695C}
+\definecolor{mist}{HTML}{C2DBD8}
+\definecolor{faint}{HTML}{53677B}
+\hypersetup{pdftitle={Which refining matrices survive a dense presentation?},pdfsubject={Combinatorial distributivity and fresh functions},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\newcommand{\COM}{\operatorname{COM}}
+\newcommand{\FR}{\operatorname{FRESH}}
+\newcommand{\Dr}{\operatorname{Drop}_{\omega}}
+\newcommand{\cf}{\operatorname{cf}}
+\newcommand{\ro}{\operatorname{RO}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\Fn}{\operatorname{Fn}}
+\newcommand{\len}{\operatorname{lh}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\w}{\omega}
+\newcommand{\vv}{\Vdash}
+\newcommand{\restr}{\mathord{\upharpoonright}}
+\newcommand{\one}{1}
+\newcommand{\seg}[2]{#1^\frown\langle #2\rangle}
+\newcommand{\lab}[1]{\par\medskip{\sffamily\bfseries\color{teal}#1}\par\nobreak\smallskip}
+\newcommand{\page}[2]{\clearpage\pdfbookmark[0]{#2}{p#1}\noindent{\sffamily\bfseries\color{ink}\fontsize{17}{21}\selectfont #1\enspace #2\par}\vspace{1pt}}
+\newcommand{\src}[2]{\hyperlink{ref#1}{\textcolor{teal}{[#1#2]}}}
+\newcommand{\prop}[1]{\textbf{\color{teal}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}SET THEORY\quad / \quad DISTRIBUTIVITY}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}Refining matrices and dense presentations}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint}Research draft\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\rule{10mm}{1.1pt}\color{mist}\rule{\dimexpr\headwidth-10mm\relax}{.55pt}\hss}}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.25}{15.3}\selectfont
+\abovedisplayskip=5pt\belowdisplayskip=5pt\abovedisplayshortskip=3pt\belowdisplayshortskip=3pt
+\pdfbookmark[0]{Refining matrices and dense presentations}{start}
+{\sffamily\bfseries\fontsize{22.5}{26.5}\selectfont Which refining matrices survive\\a dense presentation?\par}
+{\sffamily\large\color{teal}On Question 8.4 of Fischer, Koelbing and Wohofsky\par}
+\medskip
+
+A generic filter can recover a long sequence of ground-model initial segments even when its conditions cannot trace them by successive refinements. We give a ZFC example with one Cohen real and one countably closed tree. Each condition can require the two next bits to agree. A strict refinement then has to lengthen the finite string.
+
+\lab{Main conclusions}
+\prop{Theorem A (ZFC).} An atomless separative poset $P$ has a dense suborder $D$ such that
+\[
+        \omega_1\in\COM(P),\qquad
+        \COM(D)=\{\w\},\qquad
+        \omega_1\in\FR(D)=\FR(P).
+\]
+This answers Question 8.4 of \src{1}{} negatively. The example and proof occupy pages 2 and 3.
+
+\prop{Theorem B (ZFC).} If strict strengthening in $D$ increases a natural-number rank, then for uncountable regular $\lambda$ a refining matrix of height $\lambda$ on $R\times D$ exists exactly when one exists on $R$ or some condition in $R\times D$ forces $\cf(\check\lambda)=\w$.
+
+\prop{Theorem C (GCH).} For any Easton-closed set $X$ of uncountable regular cardinals in the sense of \src{1}{, Def.\ 4.8}, a single poset has dense suborders $D_S$, one for each $S\subseteq X$, satisfying
+\[
+          \FR(D_S)=\{\w\}\cup X,\qquad
+          \COM(D_S)=\{\w\}\cup S.
+\]
+The family respects inclusions and nonempty unions and intersections. Even a non-Easton-closed $S$ can occur on the right.
+
+\lab{Conventions}
+All posets are sets and we use the stronger-is-smaller order. All cardinal indices are taken in the ground model. We give proofs for verification and make no priority claim.
+
+\page{1}{Refining matrices and a rank bound}
+A row is a maximal antichain of actual conditions. A row refines another if each of its elements lies below a member of the other. A condition meets a sequence of rows if it lies below some member of each row. A refining matrix of height $\lambda$ is a sequence $(A_\xi)_{\xi<\lambda}$ of rows, each refining all earlier rows, for which the conditions meeting the sequence are not dense. This is Definition 8.1 of \src{1}{}. Write $\COM(P)$ for the regular infinite heights of such matrices.
+
+The spectrum $\FR(P)$ consists of regular infinite $\lambda$ for which some condition forces a new function on $\lambda$ with ordinal values and with each proper initial segment in the ground model. This is a property of the generic extensions. By \src{1}{, Props.\ 8.2--8.3}, $\COM(P)\subseteq\FR(P)$, with equality on complete Boolean algebras, omitting zero as usual.
+
+\lab{A branch picked by the generic filter}
+Let $p$ have no extension meeting a proposed matrix. In a generic extension with $p\in G$, write $a_\xi$ for the unique member of $A_\xi\cap G$. Maximality and genericity give existence, and refinement gives $a_\eta\le a_\xi$ for $\xi<\eta$. This sequence cannot be eventually constant. A final constant value would be an actual condition below a member of every row, compatible with $p$. All those inequalities are absolute.
+
+Suppose $d:P\to\w$ satisfies $q<p\Rightarrow d(q)>d(p)$. Then the nondecreasing sequence $(d(a_\xi))_\xi$ cannot stabilize. Choosing the first index with value at least $n$ for each $n$ gives a countable cofinal set in $\lambda$. Thus, for uncountable regular $\lambda$,
+\[
+            \lambda\in\COM(P)
+             \ \Longrightarrow\
+             \exists p\in P\ \ p\vv\cf(\check\lambda)=\w.
+\]
+The conclusion concerns cofinality in the extension. Mere absence of a ground-model long branch would not give this argument.
+
+\lab{The countable height}
+If, in addition, conditions of arbitrarily high rank are dense, choose maximal antichains of rank at least $n$ by successive refinement. These give a matrix of height $\w$. This applies in particular to every atomless poset with such a rank.
+
+\page{2}{One equality between the next two bits}
+Let $s\in 2^{<\w}$ and $t\in 2^{<\omega_1}$. Use the space $2^\w\times 2^{\omega_1}$ with basic rectangles $R(s,t)$ given by these initial segments. The second topology allows countable initial segments. Define
+\[
+ E(s,t)= R(\seg{s}{0},\seg{t}{0})\ \cup\
+         R(\seg{s}{1},\seg{t}{1}).
+\]
+Let $P$ contain all the rectangles and all the $E(s,t)$, ordered by inclusion. Let $D$ consist of the $E(s,t)$ and the top element. Both the rectangles and $D$ are dense in $P$. Every nonempty difference of these clopen sets contains a rectangle and hence a member of $D$. Thus the orders are separative. Splitting a rectangle and shrinking both parts proves atomlessness.
+
+\lab{What a refinement must pay}
+The two projections of $E(s,t)$ are the full cylinders of $s$ and $t$. If $E(u,v)\subseteq E(s,t)$, then $u$ extends $s$ and $v$ extends $t$. If $u=s$ and $v$ properly extends $t$, the bit at $\len(t)$ is fixed by $v$ while both values at $\len(s)$ are still possible on $E(u,v)$. This contradicts inclusion. Thus
+\[
+             d(\one)=0,\qquad d(E(s,t))=1+\len(s)
+\]
+strictly increases on strengthening in $D$.
+
+\lab{Two spectra in one extension}
+Forcing with the rectangles factors as the countably closed $2^{<\omega_1}$ followed by the countable Cohen forcing. The first adds no countable sequences of ordinals, and the second is c.c.c. Thus no ordinal of uncountable ground-model cofinality acquires countable cofinality. Page 2 gives $\COM(D)=\{\w\}$.
+
+In $P$, take at row $\alpha$ all $R(\varnothing,t)$ for $t\in 2^\alpha$. The rows refine each other, and no condition meets them all. The union of the long generic strings is new since one can extend past each condition to disagree with any prescribed ground-model branch. Each of its countable initial segments is decided on a dense set of rectangles. Thus $\omega_1\in\FR(P)=\FR(D)$, finishing Theorem A. \hfill$\square$
+
+\page{3}{When cofinality falls to omega}
+Let $\Dr(P)$ be the set of ground-model uncountable regular $\lambda$ such that some condition in $P$ forces $\cf(\check\lambda)=\w$.
+
+\prop{Lemma.} For every separative poset $P$, $\Dr(P)\subseteq\COM(P)$.
+
+\textit{Proof.} Fix $p$ forcing that $\dot f:\w\to\check\lambda$ is strictly increasing and cofinal. Below $p$ build a tree of maximal antichains at finite levels. At level $n$, below each node of the previous level, take a maximal antichain deciding $\dot f(n)$. The previous level for $n=0$ consists of $p$. Label each node by the ordinal it decides. We may strictly refine at each step, since no cone below $p$ is atomic. Use the same fixed maximal antichain of conditions incompatible with $p$ to complete every row outside the cone.
+
+For $\alpha<\lambda$ take as the row inside the cone all nodes at which the label first reaches or exceeds $\alpha$. These nodes are pairwise incompatible. They are predense since a generic through $p$ follows a path with cofinal labels. The first crossing for a larger threshold descends from, or is identical to, the first crossing for a smaller one.
+
+If $q\le p$ met every row, all crossing nodes above $q$ would be compatible and hence comparable. Their labels would be cofinal in $\lambda$ already in the ground model, with at most one per finite level. This is impossible. \hfill$\square$
+
+\lab{Consequences}
+If $P$ is atomless and has a strictly increasing natural-number rank for strengthening, then
+\[
+                       \COM(P)=\{\w\}\cup\Dr(P).
+\]
+For general $P$ the lemma gives a part of the spectrum that survives every dense presentation. It accounts, for example, for the height corresponding to a measurable cardinal whose cofinality is changed to $\w$ by Prikry forcing. The argument concerns the old regular cardinal as an ordinal even if its cardinality also changes.
+
+The same crossing construction works whenever one has well-refining rows indexed by a shorter cofinality and the crossing times can be read on those rows. Our use of $\w$ ensures that there are no limit stages in building the deciding tree.
+
+\page{4}{A constant second coordinate}
+Here is the projection argument for Theorem B. Let $(A_\xi)_{\xi<\lambda}$ be a matrix on $R\times D$. Take $p$ with no stronger condition meeting the sequence. Suppose a strengthening of $p$ forces that the $D$-coordinates of the generic row elements are eventually constant. Strengthen again to $p_0=(r_0,d_0)$ deciding a starting row $\alpha$, a constant value $d_*$, and the row element $(r_*,d_*)\in A_\alpha$ above $p_0$.
+
+For $\beta\ge\alpha$ put
+\[
+ B_\beta=\{r\le r_*:(r,d_*)\in A_\beta\}.
+\]
+These antichains refine each other. Indeed the second coordinate of an intermediate ancestor is squeezed between $d_*$ and itself. Each $B_\beta$ is predense below $r_0$: given $r\le r_0$, take a row element compatible with $(r,d_0)$. Its second coordinate has to be $d_*$ and it must refine the specified element at $\alpha$.
+
+\lab{Completing partial rows without changing their old members}
+Recursively form rows $C_\beta=B_\beta\cup\bigcup_{\alpha\le\xi\le\beta} Z_\xi$. At step $\beta$ let $Z_\beta$ be a maximal antichain among conditions incompatible with $B_\beta$ and every earlier $Z_\xi$, and below some member of each earlier $C_\xi$. Old $Z$-members stay fixed. Refinement of the $B$'s ensures compatibility conflicts with old $Z$'s never arise.
+
+To see maximality, take $t$ incompatible with $B_\beta$ and all earlier $Z$'s. Then each earlier $B_\xi$ is predense below $t$. Choose $(u,e)\in A_\beta$ compatible with $(t,d_*)$ and $t'\le t,u$. At each earlier $\xi\ge\alpha$, pick $v\in B_\xi$ compatible with $t'$. Since $e$ is compatible with $d_*$, $(v,d_*)$ must be the unique row ancestor of $(u,e)$. Thus $t'\le v$ simultaneously at every such $\xi$. It was eligible for $Z_\beta$. This also handles limit stages.
+
+Every $Z_\xi$ is incompatible with $r_0$. A common refiner $r\le r_0$ of the completed rows would therefore yield $(r,d_0)$ meeting all original rows, a contradiction. The tail has order type $\lambda$. We conclude $\lambda\in\COM(R)$.
+
+\page{5}{Products and finite labels}
+\prop{Proof of Theorem B.} For $\lambda>\w$ regular with $\lambda\notin\Dr(R\times D)$, the ranks of the second coordinates along a generic matrix branch must stabilize. The previous page then applies. Conversely, any matrix on $R$ lifts to one on $R\times D$ by taking the product of every row with the same maximal antichain in $D$. A condition meeting all product rows would do so in its first coordinate. Page 4 handles every height in $\Dr(R\times D)$. This proves
+\[
+ \COM(R\times D)\setminus\{\w\}
+ =(\COM(R)\setminus\{\w\})\cup\Dr(R\times D).
+\]
+\hfill$\square$
+
+\lab{Making any factor depend on a finite label}
+Let $Q$ be any separative poset with top and let $J=Q\times\w$, ordered by its natural-number coordinate first and by a fixed well-order of $Q$ second. Let $F=\Fn(J,2,{<}\w)$ consist of finite partial functions, ordered by extension. For nonempty $s\in F$ let $c(s)$ be the first coordinate of $\max\dom(s)$ in $J$. Put $c(\varnothing)=\one_Q$ and take
+\[
+                   T_Q=\{(s,c(s)):s\in F\}\subseteq F\times Q.
+\]
+This suborder is dense. Below $(s,q)$ add a new largest coordinate $(q,n)$ to $s$, assigning either bit. Strict strengthening in $T_Q$ increases $|\dom(s)|$. The address carries the tag. The assigned bit remains free.
+
+Thus $\COM(T_Q)=\{\w\}\cup\Dr(F\times Q)$, regardless of the Boolean structure of $Q$. For a countably closed $Q$ this leaves only $\w$. In the original rectangular order, Theorem B with ranked factor $F$ gives $\COM(F\times Q)=\COM(Q)\cup\{\w\}$ for such $Q$.
+
+The same construction works for a map $c$ into a product, requiring agreement only on selected factors. If $Q=R\times U$ and only the $U$-part is prescribed, the resulting order is a product of $R$ and a ranked order. Prescribing more coordinates gives a smaller dense suborder.
+
+\page{6}{The threshold for rectangular conditions}
+The use of unions of two rectangles on page 3 has a precise explanation. Let $\lambda$ be an uncountable regular cardinal. Put $R=2^{<\lambda}$ with the end-extension order and let $F=\Fn(I,2,{<}\w)$.
+
+\prop{Proposition.} Every dense suborder of the rectangular order $F\times R$ has $\lambda$ in its combinatorial distributivity spectrum if and only if $|I|<\lambda$.
+
+\lab{Small first factor}
+Let $D\subseteq F\times R$ be dense. For each $s\in F$ put $D_s=\{t:(s,t)\in D\}$. Some $D_s$ is dense below a condition $t_0$ of $R$. Otherwise enumerate the fewer than $\lambda$ slices, successively extending a string to a cone missing each slice. At limits and at the end take unions. This gives a cone in $R$ missed by the projection of $D$, contrary to density.
+
+Choose $t_1\in D_s$ extending $t_0$. Below $(s,t_1)$ build rows with constant first coordinate $s$. At stage $\alpha<\lambda$ take a maximal antichain of $t\in D_s$ extending $t_1$, of length at least $\alpha$, and refining some member of every earlier second-coordinate row. The candidates are dense below $t_1$ in $R$. Indeed from any starting string there, meet the earlier rows one at a time, taking unions at limits, then lengthen and pass into $D_s$. Thus the new row is maximal below $(s,t_1)$ in $D$ as well.
+
+Complete the rows outside the cone by one fixed maximal antichain of incompatible conditions. Unbounded lengths prevent a common refiner below $(s,t_1)$. The argument for this direction works for any first factor of size below $\lambda$.
+
+\lab{Large first factor}
+If $|I|\ge\lambda$, distinguish $\lambda$ coordinates indexed by the ordinals below $\lambda$. Require $s$ to have a nonempty domain on these coordinates and its largest such index to equal $\len(t)$. This gives a dense order, since one can extend both parts to a fresh larger index. Strict strengthening increases $|\dom(s)|$. The full product factors as a countably closed forcing followed by a c.c.c.\ forcing, so no uncountable cofinality drops to $\w$. Page 2 now excludes $\lambda$. \hfill$\square$
+
+\page{7}{Choosing which heights to display}
+Assume GCH. Let $X$ be a nonempty Easton-closed set of uncountable regular cardinals. This means that a regular non-Mahlo limit point of $X$ belongs to $X$, and the successor of a singular limit point of $X$ belongs to $X$. Use the Easton product
+\[
+                 Q=\prod_{\gamma\in X}^{E}2^{<\gamma}.
+\]
+Supports are bounded below each inaccessible cardinal. The initial-segment presentation is dense in the usual product of Cohen forcings with these supports. By \src{1}{, Theorem 4.24}, $\FR(Q)=X$. The product is countably closed, as seen by taking coordinatewise unions.
+
+Let $F$ and $c$ be as on page 6 for $Q$. Put $P=F\times Q$. Then $\Dr(P)=\varnothing$ because the countably closed factor can be taken first, followed by the same finite-function forcing, which is c.c.c. in the intermediate extension.
+
+\lab{Why the extra factor introduces no new uncountable height}
+A poset whose square is c.c.c.\ cannot add a new function on an ordinal of uncountable cofinality with all proper initial segments old. Indeed below a condition forcing such a witness, choose a stronger condition deciding a prescribed initial segment. Below that condition choose two extensions forcing different values somewhere later. Repeat for $\omega_1$ steps, each time deciding a segment past all the earlier disagreements. The pairs form an uncountable antichain in the square.
+
+The square of $F$ is c.c.c.\ by the finite $\Delta$-system argument, also after $Q$. An uncountable regular ground-model index still has uncountable cofinality after $Q$. A fresh function on it over the ground therefore already belongs to the $Q$-extension. The reverse inclusion is immediate by persistence of the same witness. Thus $\FR(P)=X\cup\{\w\}$.
+
+\lab{One visible coordinate}
+For $\gamma\in X$ let $P_\gamma\subseteq P$ require equality of $q$ and $c(s)$ only off $\gamma$. Then $T_Q\subseteq P_\gamma$ and $P_\gamma$ factors exactly as on page 6. Its first factor $2^{<\gamma}$ has a matrix of height $\gamma$ by levels. It adds no shorter sequences by closure, and its size $\gamma$ under GCH excludes larger fresh heights by the same square argument at $\gamma^+$. Theorem B yields $\COM(P_\gamma)=\{\w,\gamma\}$. The countable height follows also by lifting rows of the ranked factor.
+
+\page{8}{Dense suborders in a fixed completion}
+Take a lottery sum $L$ of $X$-many copies of $P$ with a common top. In the summand indexed by $\gamma$, keep $P_\gamma$ when $\gamma\in S$, and keep $T_Q$ otherwise. Include the common top in every $D_S$. The resulting $D_S$ is dense in $L$.
+
+\lab{Spectra in a lottery sum}
+The initial choice of a summand selects a ground-model index. Every extension is an extension by the corresponding summand and every summand can be chosen. Thus the fresh spectrum is the union of the spectra of the summands.
+
+The same union rule holds for matrices in this presentation. For one direction, extend a matrix in a summand by the tops of the other summands. For the other, discard an initial segment of trivial rows consisting only of the common top. Each remaining row restricts to a maximal antichain in every summand and refinement persists. If the common refiners were dense in every summand, they would be dense in the sum. Therefore
+\[
+      \FR(D_S)=\{\w\}\cup X,\qquad \COM(D_S)=\{\w\}\cup S.
+\]
+Since $T_Q\subseteq P_\gamma$ at every coordinate, the construction preserves inclusions and nonempty unions and intersections of the parameter sets. Distinct parameters give distinct spectra. For $X=\varnothing$ just use ordinary Cohen forcing. This proves Theorem C. \hfill$\square$
+
+\lab{Size of the effect}
+For example take $X=\{\aleph_n:1\le n<\w\}\cup\{\aleph_{\w+1}\}$. The closure condition at the singular limit forces inclusion of $\aleph_{\w+1}$ in $X$. In the displayed dense suborders one may keep all the finite successor heights and omit that height from the matrix spectrum. Nothing changes in the generic extensions. This observation does not give the analogous omission from a fresh function spectrum.
+
+\lab{Reference}
+\hypertarget{ref1}{[1]} V. Fischer, M. Koelbing and W. Wohofsky.
+\href{https://www.logic.univie.ac.at/~vfischer/fresh_function_spectra.pdf\#page=30}{Fresh function spectra}.
+\emph{Annals of Pure and Applied Logic} 174 (2023), 103300.
+Numbering follows the linked manuscript, especially pp.\ 10, 13 and 28--30.
+\href{https://doi.org/10.1016/j.apal.2023.103300}{Published version}.
+\end{document}
