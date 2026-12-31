@@ -1,0 +1,304 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=181mm,paperheight=250mm,left=18.5mm,right=18.5mm,top=23mm,bottom=20.5mm,headheight=23pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C43}
+\definecolor{teal}{HTML}{00695C}
+\definecolor{mist}{HTML}{C2DBD8}
+\definecolor{faint}{HTML}{53677B}
+\hypersetup{pdftitle={What two cofinal sequences can read},pdfsubject={Product forcing, fresh sequences, and independent runs},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\newcommand{\w}{\omega}
+\newcommand{\la}{\lambda}
+\newcommand{\kk}{\kappa}
+\newcommand{\cf}{\operatorname{cf}}
+\newcommand{\lh}{\operatorname{lh}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\Coll}{\operatorname{Coll}}
+\newcommand{\COM}{\operatorname{COM}}
+\newcommand{\FR}{\operatorname{FRESH}}
+\newcommand{\cut}{\mathord{\upharpoonright}}
+\newcommand{\Fn}{\operatorname{Fn}}
+\newcommand{\RO}{\operatorname{RO}}
+\newcommand{\Coh}{\operatorname{Add}}
+\newcommand{\pr}{\mathsf{Pr}}
+\newcommand{\rect}{\mathsf{Rect}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\lab}[1]{\par\medskip{\sffamily\bfseries\color{teal}#1}\par\nobreak\smallskip}
+\newcommand{\page}[2]{\clearpage\pdfbookmark[0]{#2}{p#1}\noindent{\sffamily\bfseries\color{ink}\fontsize{17}{21}\selectfont #1\enspace #2\par}\vspace{1pt}}
+\newcommand{\src}[2]{\hyperlink{ref#1}{\textcolor{teal}{[#1#2]}}}
+\newcommand{\prop}[1]{\textbf{\color{teal}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}SET THEORY\quad / \quad COFINALITY}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}What two cofinal sequences can read}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint}Research draft\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\rule{10mm}{1.1pt}\color{mist}\rule{\dimexpr\headwidth-10mm\relax}{.55pt}\hss}}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.25}{15.3}\selectfont
+\abovedisplayskip=5pt\belowdisplayskip=5pt\abovedisplayshortskip=3pt\belowdisplayshortskip=3pt
+\pdfbookmark[0]{What two cofinal sequences can read}{start}
+{\sffamily\bfseries\fontsize{22}{27}\selectfont What two cofinal sequences\\can read\par}
+{\sffamily\large\color{teal}Products, fresh subsets, and the lengths of successive runs\par}
+\medskip
+
+Let $\kk>\la$ be infinite regular cardinals in a ZFC ground $V$. Suppose two set forcings independently supply strictly increasing cofinal sequences in the same $\kk$, of order type $\la$. What can the product read from their relative positions?
+
+\lab{Three conclusions}
+\prop{Comparison.} If both sequences have all proper initial segments in $V$, their cross-comparison table codes a fresh subset of $\la$ over $V$ and over each of the two individual extensions. No assumption on the cofinality of $\la$ in the product is needed.
+
+\prop{Cohen forcing.} At $\la=\w$ the product always adds a Cohen real over $V$. One fixed rule works for both names in any two such forcings. Merge the sequences in order, retaining the side labels. Compare the lengths of successive runs. Neither factor needs to have a tree presentation.
+
+There is also an uncountable version for fresh sequences. Assume $\mu^{<\la}<\kk$ for each cardinal $2\le\mu<\kk$, $2^{<\la}=\la$, and that $\la$ is a successor of a regular cardinal. Then the product adds an $\Coh(\la,1)^V$-generic subset of $\la$.
+
+\prop{Collapse.} A rectangular coloring on $\kk$ itself yields a separate conclusion, even without freshness. For example, the product of any two ground forcings changing the cofinality of $\w_2$ to $\w$ collapses the old $\w_2$ to countable size. Under GCH the square of the standard Namba forcing is equivalent to $\Coll(\w,\w_3^V)$.
+
+\lab{A distinction about single forcings}
+The last pages discuss Question 5.7 of Fischer, Koelbing and Wohofsky \src{1}{} and the difference between the coherent-sequence Magidor--Radin forcing and a change of cofinality with no new bounded subsets. The product results do not resolve the general single-forcing question. This draft makes no claim of priority.
+
+\page{1}{The first old upper bound}
+Take $G\times H$ generic for $\PP\times\QQ$, and let $f\in V[G]$, $g\in V[H]$ be the two cofinal sequences from the introduction, given by fixed ground names. Define
+\[
+ R(\alpha,\beta)\ \Longleftrightarrow\ f(\alpha)<g(\beta),\qquad
+ k(\beta)=\min\{\alpha:g(\beta)\le f(\alpha)\}.
+\]
+We first prove that no $h:\la\to\la$ in $V[G]$ bounds $k$ on a tail.
+
+Suppose otherwise. In $V[G]$ take a ground condition $q\in\QQ$ forcing this bound from an ordinal $\beta_0$ onward. Thus for each $\beta\ge\beta_0$ all possible ground values of $\dot g(\beta)$ below $q$ are at most $f(h(\beta))$. To see this, any old extension deciding a larger ordinal would still do so in the quotient computation. Equivalently apply the product lemma to the ground deciding antichain, which is still predense in the unchanged ground poset.
+
+In $V$ put
+\[
+      B_\beta=\{\xi<\kk:\exists q'\le q\
+                    (q'\Vdash_{\QQ}\dot g(\beta)=\check\xi)\}.
+\]
+Each $B_\beta$ for $\beta\ge\beta_0$ is bounded in $\kk$. Boundedness of a fixed set of ordinals is absolute. The union of these $\la$ ground sets is bounded in $V$ by regularity of $\kk$. This contradicts cofinality of the tail of $g$.
+
+Consequently $R\notin V[G]$, since it determines $k$. Likewise $R\notin V[H]$: its least $\beta$ with $f(\alpha)<g(\beta)$ gives the analogous strict upper index for $f$. This part uses no freshness.
+
+\lab{Getting a fresh subset}
+Assume now that each proper initial segment of each sequence belongs to $V$. Code the table by a fixed ground bijection $\la\to\la\times\la$. Each proper initial part of the code uses boundedly many positions on both sides, by ground regularity of $\la$. Hence it belongs to $V$. This proves the first assertion on page 1. The regularity of $\kk$ was used only for the final union of old bounds. The same argument works for any ordinal of ground cofinality greater than $\la$.
+
+\page{2}{Two consequences of the table}
+\lab{A club not containing an old unbounded set}
+Suppose the sequences are also continuous, and $\la$ still has uncountable cofinality in the product. Then
+\[
+                   E=\{\alpha<\la:f(\alpha)=g(\alpha)\}
+\]
+is a club in $\la$. Above any starting index, alternately pass both current values with larger opposite values. At the supremum of these countably many indices the two suprema agree. This proves unboundedness. Continuity gives closure.
+
+In fact $E$ has no unbounded subset in either individual extension. Suppose $U\in V[G]$ were such a subset. In that model take $q\in\QQ$ forcing the agreements on $U$. For each $\alpha\in U$ the ground set $B_\alpha$ on page 2 would be a singleton with value $f(\alpha)$. But in $V$ the set of values of \emph{all} the singleton $B_\alpha$ has size at most $\la$, so is bounded in $\kk$. This contradicts cofinality. The other factor is symmetric.
+
+\lab{Different kinds of independence}
+Two sequences which are merely individually generic can be identical, or one can be chosen as a subsequence of the other. The preceding proofs use the fact that after fixing one input, the second generic still ranges over the original ground poset. A second-step forcing recomputed in the intermediate model may have new conditions. In that case the sets $B_\beta$ need not constrain all such choices.
+
+For the countable case it suffices that the two forcings force $\cf(\check\kk)=\w$. One simply takes names for increasing cofinal sequences, since all finite prefixes are old. More generally one may first replace an ordinal of uncountable cofinality by its ground cofinality and use that same regular cardinal on both sides. No assertion that the two names are a priori the same, or that the two forcings preserve cardinals, is used.
+
+The new table need not be postulated as a third generic. It is read by comparing two ordinal sequences. We next extract from this comparison alone a generic object for a familiar forcing.
+
+\page{3}{Preparing a cut in one sequence}
+For the next three pages assume the proper initial segments of both names are old and
+\[
+                       \mu^{<\la}<\kk\quad(2\le\mu<\kk).
+                       \tag{1}
+\]
+This holds automatically for $\la=\w$ and regular uncountable $\kk$. Work in the positive parts of the regular open completions; products of the original posets are dense there.
+
+For one of the names, say $\dot f$, a condition is \emph{ready at $\alpha$} if it decides $\dot f\cut\alpha$ and the possible next values $\dot f(\alpha)$ are unbounded in $\kk$ below it. The cut $\alpha$ may be zero.
+
+\prop{Lemma 1.} Given any condition and any $\gamma<\la$, one can strengthen to a ready condition at some $\alpha\ge\gamma$.
+
+\textit{Proof.} First decide the initial segment of length $\gamma$. Let $\alpha$ be the least index whose possible values are unbounded below the resulting condition. One exists by cofinality and $\la<\kk=\cf(\kk)$. All preceding entries have a common ground bound below $\kk$ by the same regularity. By (1) there are fewer than $\kk$ possible old strings for the entire preceding segment. Taking the Boolean pieces specifying those strings, at least one piece retains unboundedly many possible next values. \hfill$\square$
+
+\prop{Lemma 2.} From a ready cut at $\alpha$ there is an unbounded ground set $L\subseteq\la$ of positive lengths with the following property. For each $\ell\in L$ and each $\rho<\kk$ there is a ready extension at $\alpha+\ell$ whose decided block on $[\alpha,\alpha+\ell)$ starts above $\rho$.
+
+\textit{Proof.} Prescribe an arbitrary lower bound on the desired length. For each threshold $\rho<\kk$ first force the next value above $\rho$, using readiness. Then use Lemma 1 beyond the prescribed length and beyond the original cut. The order type of the new interval is $<\la$. Since $\la<\cf(\kk)$, one length occurs for unboundedly many thresholds. It works for every threshold. The prescribed lower bound was arbitrary. \hfill$\square$
+
+Any ready cut can also be kept in place while requiring that its next value exceed any fixed ordinal below $\kk$, by intersecting with that Boolean event.
+
+\page{4}{Reading runs of the two labels}
+Merge the two sequences in increasing order, putting the second label first at a tie. Thus the order is determined by $R$. A run is a maximal convex segment of one label. Every run is bounded in the merge, because both sides are cofinal. Pair each first-label run with the immediately following second-label run. Such a successor exists by well-ordering and cofinality. A second-label run at a limit of earlier runs may have no predecessor. In that case it contributes nothing. Process pairs in order of their first runs.
+
+Every bounded initial segment of the merge is old. Indeed it is an interleaving of two old proper initial segments by the fixed ordering rule. Its order type is $<\la$, using ground cardinal arithmetic. The whole merge has order type $\la$. The number of pairs need not be assumed to have order type $\la$ in advance.
+
+\lab{Arranging a boundary}
+Start below any two conditions, take ready cuts and bound all entries decided to their left by a common $\rho<\kk$. Require both next entries to exceed this bound. This locks the entire merged prefix. If necessary append one second-label block from Lemma 2 above all its values. We may always append such a block to ensure that the prefix ends in a run of the second label. Its order type can be a limit. Require both next entries to be above the new bound as well.
+
+We will next prescribe a first-label block. This fixes the end of the preceding second-label run, so the output of all previous pairs is a fixed old string. If no more prescribed bits are needed, append a single ready first-label block to close that boundary.
+
+\lab{Writing one chosen pair}
+Use Lemma 2 separately at the two current cuts, obtaining unbounded $L_0,L_1\subseteq\la$. For any $\ell_0\in L_0$ and $\ell_1\in L_1$, first append the first block of length $\ell_0$ above both old prefixes. Now choose the second block of length $\ell_1$ above the entire first block. The uniformity in the threshold in Lemma 2 is essential here. Reset both lower bounds. The next first-label block closes the pair, with exactly those two run lengths.
+
+The construction only calls for finitely many successive choices of blocks below a condition. In particular, no lower bound in either forcing for a descending sequence of limit length has been assumed.
+
+\page{5}{A Cohen subset from relative positions}
+\prop{Theorem.} For $\la=\w$ the product adds a Cohen real via the comparison table. More generally assume (1), $2^{<\la}=\la$, and for uncountable $\la$ assume there is a map $d:\la\times\la\to\la$ taking all values on every product of two unbounded sets. The same conclusion holds with the ground forcing $2^{<\la}$.
+
+\lab{Countable length}
+Output a zero when the first run of the pair is shorter than the second, and a one otherwise. After arranging a boundary as on page 5, either bit can be written: the two unbounded sets of possible lengths allow either strict ordering. To meet any ground dense open set of finite binary strings, choose an extension of the old output in that set and write its remaining bits using finitely many pairs. Close the last pair by beginning a first-label run. The same procedure forces arbitrarily long output. This proves Cohen genericity.
+
+\lab{Uncountable length}
+The rectangular coloring theorem of Rinot and Todorcevic \src{2}{} supplies $d$ when $\la$ is a successor of an infinite regular cardinal. Their map on increasing pairs suffices, extended arbitrarily to the remaining pairs.
+
+Fix in $V$ a surjection $e:\la\to 2^{<\la}\setminus\{\varnothing\}$. For each pair of lengths output the entire word $e(d(\ell_0,\ell_1))$. Concatenate in order. At a prepared boundary the preceding output is an old string of length $<\la$: it comes from a bounded old merge and $\la$ is regular in $V$. Given a dense open subset of $2^{<\la}$ in $V$, extend this string into it with a nonempty suffix. The whole suffix can be written with one pair. Close the pair by beginning a new first-label run.
+
+Taking the dense sets demanding length above each $\gamma<\la$ gives output of length at least $\la$. Every proper segment ending at a pair is shorter than $\la$ by the same bounded-merge argument, so the length is exactly $\la$. This gives a generic for the original ground forcing. \hfill$\square$
+
+If a factor adds no subsets of $2^{<\la}$ as computed in $V$, the same output is generic for this ground forcing over that individual extension as well.
+
+\page{6}{Coloring the values instead of the lengths}
+Suppose $\kk$ carries a ground coloring $d:[\kk]^2\to\theta$ attaining every color between any two unbounded sets, taking the smaller argument from the first one. Let $\PP,\QQ$ each force a cofinal map into $\kk$ with domain of ground cardinality at most $\la<\kk$. There is no freshness assumption in this paragraph.
+
+\prop{Proposition.} In the product extension the ordered pairs from the two ranges realize every color. In particular $|\theta|\le|\la|$.
+
+\textit{Proof.} Below a product condition take all possible values of the first map, allowing any input index, and likewise for the second map. Both ground sets are unbounded. Pick a pair of the desired color and strengthen each side to realize its member of the pair. This is dense for each prescribed ground color. The table has at most $|\la|^2$ entries. \hfill$\square$
+
+If the maps are the original fresh sequences, the resulting table with a default color on reversed pairs has all bounded parts old. When $\theta>\la$ one thus obtains a fresh surjection onto $\theta$ from $\la$, after coding pairs with the ground bijection. A surjection onto an ordinal above $\la$ and a subset of $\la$ are different targets.
+
+\lab{Two Namba inputs}
+By \src{2}{} one may use $\theta=\kk$ at any successor of an infinite regular cardinal. Thus two posets independently giving countable cofinal sequences in the old $\w_2$ together make that ordinal countable. The conclusion includes different forcings, and does not require CH. It also applies to one Namba factor and a different factor supplying the same cofinality change. At a measurable cardinal there is no such blanket use of a rectangular coloring. The two-color partition property already prevents it.
+
+For the standard Namba square, the Cohen-real phenomenon has an early antecedent in the observation attributed to Hart in \src{3}{}. The run proof on pages 4--6 obtains a Cohen real without a simultaneous splitting-level hypothesis. The collapse here instead uses a coloring of values of size $\kk$.
+
+\page{7}{Identifying the whole Namba square}
+Use the usual Namba forcing on $\w_2$ in the convention of \src{1}{, Theorem 7.23}. Under GCH its square is equivalent to $\Coll(\w,\w_3^V)$, where $\Coll(\w,\theta)$ means the finite strings in $\theta$ ordered by end extension.
+
+\lab{Two separate losses of cardinality}
+By page 7 the square makes the old $\w_2$ countable. For the other step we use the single-factor collapse stated immediately after Theorem 7.23 of \src{1}{}, with reference there to Jech, Corollary 23.20. A single standard Namba factor already collapses the old $\w_3$. Thus that ordinal has size at most the size of the old $\w_2$ in the product and becomes countable as well. Under GCH the square has size at most $2^{\w_2}=\w_3$ since its conditions are coded by pairs of trees on $\w_2$.
+
+\lab{Why this determines the forcing}
+Let $\theta$ be regular uncountable and let a separative forcing of size at most $\theta$ force $\theta$ countable. Every cone has an antichain of size $\theta$, since otherwise the cone would be $\theta$-c.c.\ and preserve $\theta$. Pass to the separative quotient if needed, and adjoin a top.
+
+Fix a name enumerating the generic filter in $\w$ steps. Recursively below every node of a tree of conditions choose a maximal antichain of size $\theta$ deciding the next term of the enumeration. Start with a maximal deciding antichain and, if necessary, refine a member by a maximal antichain of size $\theta$. Every node assigned an entry $p$ is below $p$, by separativity.
+
+The tree is dense. Given $p$, strengthen it to force that $p$ is the $n$-th entry. A compatible node on the deciding level for $n$ must decide that same entry and hence is below $p$. Incomparable nodes are incompatible. This is a dense copy of $\theta^{<\w}$, proving the equivalence.
+
+Only the last size estimate and the cited single-factor application use the indicated cardinal arithmetic hypotheses. The two-input collapse on page 7 needs no estimate on the sizes of the posets.
+
+\page{8}{A restriction on a single-forcing counterexample}
+Work in a fixed extension $V\subseteq W$ and let $\la$ be regular uncountable in $V$. A function with domain $\la$ is fresh if it is new and all its proper initial segments are old. Assume there is such a function into the ordinals but no fresh subset of $\la$. In particular $\cf^W(\la)>\w$, since the range of a countable increasing cofinal sequence would be a fresh subset.
+
+Let $\kk$ be the least ground cardinal into which there is a fresh function $f$ with domain $\la$. Then
+\[
+       \forall\ \text{ground cardinals }2\le\mu<\kk
+                       \qquad (\mu^\la)^V<\kk .
+                       \tag{2}
+\]
+Indeed, if a ground injection of $\kk$ into the functions from $\la$ to $\mu$ exists, encode $f$ by a $\la$-by-$\la$ table of values in $\mu$. A fixed ground pairing produces a new sequence with all proper initial segments old, just as on page 2. For finite targets use binary coding. In particular $\kk>(2^\la)^V$.
+
+No ground set of size less than $\kk$ covers the range of $f$. In particular the range is unbounded in $\kk$. If $\kk$ is singular in $V$, its ground cofinality is at most $\la$. Otherwise project values to indices of a fixed ground cofinal sequence of length $\cf^V(\kk)$. The result would be fresh into that smaller cardinal, since no ground sequence of length $\la$ could be cofinal there.
+
+\lab{The covering restriction}
+In the absence of $0^\sharp$ apply Jensen covering in the extension as in \src{1}{, Theorem 5.5 and Proposition 5.6}. The range together with $\la$ is uncountable, so a constructible set covers it and has size $|\la|^W$ in $W$. In $V$ this set must have size at least $\kk$. Thus $W$ has collapsed $\kk$, and in particular the old successor of $2^\la$, to size $|\la|^W$.
+
+This proves the single-forcing implication in particular when the old successor of $2^\la$ stays larger than $|\la|$ and $0^\sharp$ does not exist. The restriction does not handle arbitrary collapses.
+
+\page{9}{The least target at a successor}
+Continue with the assumptions on page 9. If the least target $\kk$ is regular, the witness can be replaced by a strictly increasing continuous cofinal sequence $h:\la\to\kk$ with old proper initial segments. Start at zero, put
+\[
+              h(\alpha+1)=\max(h(\alpha)+1,f(\alpha)),
+\]
+and take suprema at limits. Every recursion up to a proper initial length is performed in $V$, so regularity there keeps its values below $\kk$. The new sequence is cofinal by unboundedness of $f$.
+
+\prop{Proposition.} If $\kk=\mu^+$ in $V$, there is a condition in the actual generic whose cone, squared, forces $\cf(\check\la)=\w$.
+
+\textit{Proof.} Fix ground injections $e_\gamma:\gamma\to\mu$ for $\gamma<\kk$. Form the triangular table
+\[
+              a(\xi,\eta)=e_{h(\eta)}(h(\xi))
+                         \qquad(\xi<\eta<\la).
+\]
+By coding pairs, the table is an old object. Otherwise it supplies a fresh sequence into $\mu$, contrary to minimality. Take a condition $p$ forcing the displayed table to be this particular ground object and the sequence to be continuous, increasing and cofinal with old proper initial segments.
+
+Take two independent generics below $p$. If $\la$ still had uncountable cofinality, the two sequences would agree at unboundedly many indices by page 3. At each agreement index $\eta$, the common value and column $\eta$ of the table recover all earlier values by injectivity of $e_{h(\eta)}$. Thus the sequences would be equal. This is impossible by the first-bound argument of page 2, or because the two individual extensions intersect in $V$ and $V$ has no such cofinal sequence. \hfill$\square$
+
+In particular, if the square preserves uncountable cofinality of $\la$, a counterexample cannot have a successor as its least target. For a regular least target (2) also supplies the small-power hypothesis (1). This connects the restriction to the product conclusions without asserting that a single copy adds what the product does.
+
+\page{10}{Ordinary Prikry and coherent Magidor--Radin}
+Let $V\subsetneq W$ be a nontrivial set-generic extension with the property
+\[
+ \text{every new set of ordinals $X$ with all bounded cuts old
+ has }\cf^W(\sup X)=\w.                         \tag{3}
+\]
+Here the cuts are $X\cap\gamma$ for $\gamma<\sup X$. Benhamou and Gitik state this conclusion for several forcings in \src{4}{, Theorem 1.5}, including the coherent-sequence forcing of their Theorem 6.1. We use their result for those exact hypotheses.
+
+\lab{What it says about functions}
+Given any fresh ordinal-valued function $h$ on a ground infinite regular $\la$, fix an infinite ordinal $\xi$ strictly bounding its range. Code it by
+\[
+                     \{\xi\cdot\alpha+h(\alpha):\alpha<\la\}.
+\]
+The set is new and cofinal in $\xi\cdot\la$. Every bounded cut is read from a proper initial segment of $h$. Thus (3) implies $\cf^W(\la)=\w$. Conversely if an old uncountable regular $\la$ has countable cofinality in $W$, the range of an increasing cofinal $\w$-sequence is itself a fresh subset of $\la$.
+
+Also $\w$ is a fresh function length. Take a new subset of the least possible ordinal. Such a set exists since an extension with no new ordinal sets is trivial. It has all bounded cuts old and must have supremum of countable cofinality by (3). If that cofinality is new we are done. Otherwise take an old countable cofinal sequence and code the successive old cuts by ground ordinals. The resulting sequence must be new.
+
+Therefore in this extension the fresh function spectrum is
+\[
+       \{\w\}\cup\{\la>\w:\la\text{ regular in }V,\ \cf^W(\la)=\w\}.
+\]
+This is a statement about the actual extension. For the existential forcing spectrum take the union over possible generics. In particular the single-forcing implication from fresh functions to fresh subsets at uncountable regular lengths holds here, without assuming absence of large cardinals.
+
+\page{11}{A change of cofinality with old bounded subsets}
+The remark following Question 5.7 in \src{1}{} refers to Magidor forcing and a fresh function of length $\w_1$ without a new subset of $\w_1$. One must distinguish hypotheses carefully. Property (3) precludes this combination for the coherent-sequence forcing of \src{4}{, Theorem 6.1}. Merely changing cofinality to $\w_1$ does not show that the countable initial segments of the resulting club are old.
+
+\lab{A sufficient construction}
+A different input giving the stated separation is Gitik's construction, described at the start of Section 3 of Hayut and Karagila \src{5}{}. In a suitable prepared model one has a regular $\kk$ and a forcing changing its cofinality to $\w_1$ while adding no bounded subsets of $\kk$. Read the ground for the last forcing as the prepared model. We make no identification of that forcing with the one in \src{4}{}.
+
+More generally suppose $\kk>\la$ are ground regulars and a forcing gives $\cf(\kk)=\la$ with no new bounded subsets of $\kk$. Each proper initial segment of an increasing cofinal enumeration of length $\la$ is bounded in $\kk$. Its range is old and uniquely determines the segment. The entire enumeration is new. There is no new subset of $\la$. Thus the first input really is a fresh function.
+
+\lab{Two copies}
+For two such forcings on the same $\kk$ the comparison table gives a fresh subset of $\la$. Under (1), $2^{<\la}=\la$, and the rectangular coloring at $\la$, the run construction gives an $\Coh(\la,1)^V$-generic object over \emph{each} single extension. Indeed all the dense sets of the ground Cohen poset are old, because its size in $V$ is $\la<\kk$.
+
+For example, the extra arithmetic conditions at $\la=\w_1$ hold if the prepared ground satisfies CH and $\kk$ is strongly inaccessible there. This is a conditional application of the product criterion. The simpler fresh-table statement requires neither of those extra assumptions.
+
+\lab{What remains}
+The upper-bound and least-target arguments do not rule out every collapse when $0^\sharp$ is absent. They leave Question 5.7 for arbitrary single forcings open in this analysis.
+
+\page{12}{Which heights survive every dense presentation?}
+A matrix here is a sequence of maximal antichains of the actual poset, each refining the preceding ones, such that the common refiners are not dense. Write $\COM$ for the possible infinite regular heights and $\FR$ for the existential fresh function spectrum as in \src{1}{, Section 8}. For a separative atomless poset one always has $\COM\subseteq\FR$ by reading the generic choices from successive rows. The converse can depend on the presentation.
+
+\lab{Crossing a threshold}
+If $p$ forces that a ground uncountable regular $\gamma$ has cofinality $\w$, work below $p$ with a name for a strictly increasing cofinal $\w$-sequence. Build finite-indexed levels of maximal antichains deciding the entries, refining each level into the next. Label each node by its decided value.
+
+For $\alpha<\gamma$ take the row of nodes where the label first reaches or exceeds $\alpha$. It is predense below $p$ by cofinality and is an antichain by the first-crossing rule. Use the same maximal antichain outside $p$ to complete every row, taking conditions incompatible with $p$. Later thresholds refine earlier ones. A common refiner below $p$ would already give in $V$ a chain of nodes whose countably many labels are cofinal in $\gamma$. Thus $\gamma\in\COM$, and the argument works in every separative dense presentation.
+
+If a forcing adds a new countable sequence of ordinals below some condition, the height $\w$ follows by successively deciding the entries and completing the rows outside the cone. A common refiner would decide the entire sequence.
+
+\lab{Applications}
+For atomless forcings with (3) in every generic extension, page 11 now yields $\COM=\FR$ in every separative presentation. Under GCH the Namba square also satisfies this equality, with both spectra exactly
+\[
+                              \{\w,\w_1,\w_2,\w_3\}.
+\]
+Indeed the indicated uncountable cardinals become countable. For any higher regular height a fresh name would produce an antichain of that size in the square of the forcing. Take pairs deciding an increasingly long common prefix and then disagreeing at a later position, with each new prefix past all earlier disagreements. The dense size bound on page 8 prevents this.
+
+\page{13}{Dependencies and references}
+\lab{What the calculations require}
+The comparison theorem uses a ground bound on all possible values below one fixed condition, followed by regularity. For the Cohen conclusion the additional step is to find a fixed prefix after which an arbitrarily high next value is possible. Hypothesis (1) is used precisely there. The ordinary countable-length result needs no extra cardinal arithmetic. The coloring on the shorter index in Section 5 writes long words. A coloring on the larger cardinal in Section 6 instead enumerates its colors.
+
+The product is the genuine forcing product throughout. The results do not concern an arbitrary pair of individually generic cofinal sequences. Likewise, for the single-copy consequences we keep the ground relative to which proper initial segments are old fixed throughout each argument.
+
+\lab{References}
+\small
+\hypertarget{ref1}{[1]} V. Fischer, M. Koelbing and W. Wohofsky.
+\href{https://www.logic.univie.ac.at/~vfischer/fresh_function_spectra.pdf}{Fresh function spectra}.
+\emph{Annals of Pure and Applied Logic} 174 (2023), 103300.
+See the linked manuscript, pp.\ 16--17 for coding and Question 5.7, pp.\ 27--28 for Namba forcing and pp.\ 28--30 for matrices.
+
+\hypertarget{ref2}{[2]} A. Rinot and S. Todorcevic.
+\href{https://www.impan.pl/shop/publication/transaction/download/product/89041}{Rectangular square-bracket operation for successor of regular cardinals}.
+\emph{Fundamenta Mathematicae} 220 (2013).
+\href{https://doi.org/10.4064/fm220-2-2}{Published version}.
+
+\hypertarget{ref3}{[3]} L. Bukovsk\'y and E. Copl\'akov\'a-Hartov\'a.
+\href{https://people.math.wisc.edu/~awmille1/old/m873-09/bib/bukovsky.pdf\#page=23}{Minimal collapsing extensions of models of ZFC}.
+\emph{Annals of Pure and Applied Logic} 46 (1990), 265--298. See the end of Section 4 for the Namba-square observation.
+
+\hypertarget{ref4}{[4]} T. Benhamou and M. Gitik.
+\href{https://arxiv.org/pdf/2105.11700\#page=64}{Intermediate models of Magidor--Radin forcing, Part II}.
+See Theorems 1.5 and 6.1, and Definition 4.5 for freshness.
+
+\hypertarget{ref5}{[5]} Y. Hayut and A. Karagila.
+\href{https://arxiv.org/pdf/1502.02165\#page=2}{Restrictions on forcings that change cofinalities}. Section 3 summarizes the input from M. Gitik, \emph{Changing cofinalities and the nonstationary ideal}, Israel Journal of Mathematics 56 (1986), Section 3.
+\end{document}

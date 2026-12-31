@@ -1,0 +1,311 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=181mm,paperheight=250mm,left=18.5mm,right=18.5mm,top=23mm,bottom=20.5mm,headheight=23pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C43}
+\definecolor{teal}{HTML}{00695C}
+\definecolor{mist}{HTML}{C2DBD8}
+\definecolor{faint}{HTML}{53677B}
+\hypersetup{pdftitle={Club shooting and independent specialization},pdfsubject={Preserving comparisons on stationary levels},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\newcommand{\w}{\omega}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\DD}{\mathbb D}
+\newcommand{\spc}{\operatorname{Sp}}
+\newcommand{\CU}{\operatorname{CU}}
+\newcommand{\htn}{\operatorname{ht}}
+\newcommand{\cut}{\mathord{\upharpoonright}}
+\newcommand{\cfg}{\vec S}
+\newcommand{\hits}{\mathrel{\pitchfork}}
+\newcommand{\stat}{\mathrm{NS}_{\w_1}}
+\newcommand{\del}{\delta}
+\newcommand{\dotg}{\dot G}
+\newcommand{\gen}{\mathsf{G}}
+\newcommand{\sop}{\subseteq^{*}}
+\newcommand{\lab}[1]{\par\medskip{\sffamily\bfseries\color{teal}#1}\par\nobreak\smallskip}
+\newcommand{\page}[2]{\clearpage\pdfbookmark[0]{#2}{p#1}\noindent{\sffamily\bfseries\color{ink}\fontsize{17}{21}\selectfont #1\enspace #2\par}\vspace{1pt}}
+\newcommand{\src}[2]{\hyperlink{ref#1}{\textcolor{teal}{[#1#2]}}}
+\newcommand{\prop}[1]{\textbf{\color{teal}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}SET THEORY\quad / \quad SIDE CONDITIONS}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}Clubs and independent specialization}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint}Research draft\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\rule{10mm}{1.1pt}\color{mist}\rule{\dimexpr\headwidth-10mm\relax}{.55pt}\hss}}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.25}{15.3}\selectfont
+\abovedisplayskip=5pt\belowdisplayskip=5pt\abovedisplayshortskip=3pt\belowdisplayshortskip=3pt
+\pdfbookmark[0]{Club shooting and independent specialization}{start}
+{\sffamily\bfseries\fontsize{22.3}{27}\selectfont Club shooting and independent\\specialization\par}
+{\sffamily\large\color{teal}Comparisons on stationary levels of coherent trees\par}
+\medskip
+
+A tree can have no stationary antichain even though some forcing with finite conditions can specialize it. We ask which trees in a large family can be specialized while protecting all the others, and how much of this information survives when we also change which sets of ordinals are stationary.
+
+\lab{A family with separate choices}
+\prop{Theorem A.} Starting from CH there is a cardinal-preserving extension satisfying CH with $2^{\w_1}$ normal coherent $\w_1$-Aronszajn trees $U_i$ such that
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item each $U_i$ is $\mathbb R$-embeddable and has no stationary antichain,
+\item for any subfamily, the finite-support product specializing exactly those trees is c.c.c.\ and leaves every omitted tree without a stationary antichain,
+\item the trees are pairwise far. In fact, for distinct $i,j$, no strictly increasing, height-preserving map into $U_j$ can be defined even on a subset of $U_i$ meeting stationarily many levels.
+\end{enumerate}
+The tree construction uses the companion paper \src{1}{}. The tests for stationarity, the side-condition forcing and the iteration argument are independent of its construction.
+
+\lab{Changing stationarity}
+For a ground list of club requirements we give the same exact ground stationarity test for a countably distributive forcing and a finite side-condition forcing. The latter preserves the stronger stationary-level conclusions above and adds a Cohen real. The former preserves the obstruction on clubs. We also give the corresponding countable-support iteration test and contrast it with finite support.
+
+The first construction uses only ZFC and CH. The preservation arguments below are in ZFC. This is a research draft for verification, without a priority claim.
+
+\page{1}{What will be protected}
+An $\w_1$-tree has countable levels, written $T_\alpha$. A stationary antichain is one whose set of heights is stationary in $\w_1$. A tree with no such antichain is almost Suslin. It cannot be a union of countably many antichains. As in \src{2}{}, $\mathbb R$-embeddable means admitting a map into $\mathbb R$ strictly increasing on chains. Two trees are far if there are no downward closed subtrees of height $\w_1$ which are isomorphic on a club of levels.
+
+\lab{A test using just one relation}
+Take disjoint countable levels $X_\alpha$, $\alpha<\w_1$, and a relation $R$ on their union $X$ pointing from lower to higher levels. A set $Y$ avoids $R$ if no two of its points satisfy $R$. We shall use the hypothesis
+\[
+       \text{every set avoiding $R$ meets only nonstationarily many levels.}
+       \tag{*}
+\]
+Countable levels are important for the iteration argument. The following choices will be useful.
+
+\textbf{Antichains.} Put $X_\alpha=T_\alpha$ and let $R$ be the strict tree order $<_T$. Then $(*)$ is exactly the almost Suslin property.
+
+\textbf{Comparisons.} Put $X_\alpha=T_\alpha\times U_\alpha$ and
+\[
+           R((s,u),(t,v))\quad\Longleftrightarrow\quad
+                   s<_T t\ \text{ and }\ u\not<_U v.
+\]
+The graph of any strictly increasing height-preserving map avoids $R$. A club isomorphism as above would provide such a graph on club many levels. A set avoiding $R$ need not be a graph, which makes the test a little stronger.
+
+\textbf{Branches.} On the levels of $T$ take as $R$ the incomparable pairs in increasing order of height. A set avoiding $R$ on unboundedly many levels gives a cofinal branch, by picking one point on each represented level. This choice is coherent between distinct levels.
+
+We work with these explicit relations so that the same argument applies to all three questions.
+
+\page{2}{Building all the trees with one common factor}
+Start in $V\models\mathsf{ZFC}+\mathsf{CH}$ and let $\theta=(2^{\w_1})^V$. Use one alphabet $A_0=[\w]^{<\w}$ and $\theta$ additional binary alphabets, indexed separately by $i<\theta$. For each alphabet $A$, force with countable ordinal strings from $A$ taken modulo finite changes at a fixed height, ordered by end extension modulo finite changes. Use the countable-support product of all these quotient posets. Call the resulting model $W$.
+
+\lab{Size and closure}
+Each quotient is countably closed. Along a descending sequence of length $\w$, choose representatives extending one another exactly, correcting only finitely many entries at each step. Their union gives a lower bound. Countable-support products preserve this closure. Each factor has size at most $\w_1$ by CH. The product is $\w_2$-c.c.\ by the $\Delta$-system lemma for countable supports under CH, thinning on the root to fixed conditions. The product has size at most $\theta$, since $\theta^{\w_1}=\theta$. Thus cardinals, CH and $2^{\w_1}=\theta$ are preserved. For the last assertion count nice names using antichains of size at most $\w_1$.
+
+\lab{The trees in $W$}
+A generic quotient supplies at height $\alpha$ a class of length-$\alpha$ words up to finite changes. These classes are the levels of a coherent tree. On the common alphabet take the membership columns
+\[
+                    p_n(u)=1_{\{n\in u\}}\qquad(n<\w).
+\]
+Write $T_{p_n}$ for the resulting trees obtained by applying these columns. Let $T_0$ denote the entire common alphabet tree and $S_i$ the tree of the $i$-th binary factor. Form
+\[
+                      U_i=T_0\otimes S_i .
+\]
+The symbol $\otimes$ denotes pairs of nodes at equal heights, ordered coordinatewise. Thus $U_i$ records the pair $(u,v_i)$ of the common letter and its own binary letter. All these trees are normal with countable levels and with finite disagreement on a common level. The trees and their nodes remain the same sets in subsequent extensions.
+
+\page{3}{One countable product after the preparation}
+Force over $W$ with $\PP=\prod_{n<\w}^{\mathrm{fin}} T_{p_n}$. Write $g_n$ for the resulting branches. We explain carefully why the single-alphabet theorems of \src{1}{} apply to the needed subfamilies.
+
+Fix a finite set $J\subseteq\theta$. Put the other quotient factors first. They add no countable sequences of ordinals, so the quotient posets on the remaining alphabets have not changed. Synchronizing the lengths of a finite tuple of classes gives a dense order isomorphic to the one quotient for the countable alphabet
+\[
+                     [\w]^{<\w}\times 2^J .
+\]
+Agreement up to finitely many errors in every component is agreement up to finitely many errors in that tuple. The tree and column computations of the companion paper therefore hold in $W$ for this list, which still includes all the $p_n$.
+
+Every finite pattern of the $p_n$ is realized by some finite $u$. Hence $\PP$ is c.c.c.\ by \src{1}{, Theorem 1}. It has size $\w_1$. Nice names and CH show it preserves CH and $2^{\w_1}=\theta$, and it preserves all cardinals. Let $M=W[\langle g_n:n<\w\rangle]$.
+
+\lab{Independent specialization}
+In $M$ write $\spc(U)$ for finite partial functions from $U$ to $\w$ injective on chains. For every finite $J$, the product of $\spc(U_j)$ for $j\in J$ is c.c.c.\ and leaves each $U_i$ with $i\notin J$ without a stationary antichain. Apply \src{1}{, Sections 11--12} using $J\cup\{i\}$ in the alphabet. No negative column $(u,v_j)$ is determined by finitely many $p_n$ together with $(u,v_i)$: the bit $v_j$ is still free.
+
+For an arbitrary subfamily in $M$ the finite-support product is c.c.c.\ by thinning to a common finite root. If a stationary antichain were added to an omitted tree, the stationary root argument of \src{1}{, Section 6} would already give one on a finite subproduct. This proves the second conclusion of Theorem A even for subfamilies chosen after the positive forcing.
+
+\page{4}{The real map and the separation argument}
+For every $\xi<\w_1$ the set $\{n:g_n(\xi)=1\}$ is infinite. Given a finite support and a bound on $n$, choose an unused larger $n$ and prescribe the value at $\xi$, possible by a finite adjustment. This observation produces the same real map for the common factor of all the $U_i$.
+
+\lab{Color just the successors}
+For $t\in T_0$ of height $\alpha$ define
+\[
+             E_n(t)=\{\xi<\alpha:p_n(t(\xi))\ne g_n(\xi)\}.
+\]
+This is finite, since the two bounded strings belong to the same finite-change class. For a node $t$ of height $\xi+1$, let $n$ be least with $\xi\in E_n(t)$. Such an $n$ exists since $t(\xi)$ is finite whereas the generic set of ones there is infinite. Color this successor node by
+\[
+                     \big(n,\ |E_n(t)\cap\xi|\big).
+\]
+Comparable successor nodes have distinct colors. If they use the same $n$, the later count includes the earlier discrepancy.
+
+Fix an injection of the colors into $\w$. For any node sum $2^{-k-1}$ over the color indices $k$ of the successor nodes on the path up to and including it. This increases strictly along the tree. Projection to $T_0$ gives the same conclusion for each $U_i$. In particular none can acquire a cofinal branch in an outer ZFC model preserving $\w_1$, since the reals have no strictly increasing sequence of that order type.
+
+\lab{Separating any two trees}
+Suppose a set of pairs on $U_i,U_j$, $i\ne j$, avoids the comparison relation of page 2 and meets stationarily many levels. Specialize $U_j$ alone. The forcing is c.c.c.\ and preserves that stationary set. Choose one pair at each such level and thin to a stationary subset with constant target color. The source nodes there form a stationary antichain, which is impossible by page 4. Thus $(*)$ holds in both directions. This proves Theorem A. \hfill$\square$
+
+This proof uses a change in the target tree to certify a separation which already holds before that change.
+
+\page{5}{Which clubs can be added simultaneously?}
+Start again in an arbitrary ZFC ground. Let $\cfg=(S_i:i\in I)$ be a nonempty ground family of subsets of $\w_1$, with $I$ an ordinal for convenience. We require a club contained in each $S_i$. For a ground $B\subseteq\w_1$ write $B\hits\cfg$ if for every ground $e:\w_1\to I$,
+\[
+               B\cap D_e\text{ is stationary},\qquad
+               D_e=\{\delta<\w_1:\forall\xi<\delta\ \delta\in S_{e(\xi)}\}.
+\]
+Call a countable elementary model $N$ eligible if $\delta_N=N\cap\w_1$ lies in $S_i$ for every $i\in N\cap I$.
+
+\prop{Lemma.} $B\hits\cfg$ holds exactly when stationarily many countable elementary models of any sufficiently large $H_\chi$, with any fixed countable list of parameters, are eligible and satisfy $\delta_N\in B$.
+
+\textit{Proof.} For necessity of the diagonal test, include $e$ and any given club in the model. Then its height belongs to that club and to $D_e$. For sufficiency fix Skolem functions, including any desired closure functions. The hull of all countable ordinals together has size $\w_1$. Enumerate its indices from $I$ by $e$, with repetitions as needed. On a club of $\delta$, the hull of the ordinals below $\delta$ has height $\delta$ and its indices from $I$ are contained in $e[\delta]$. This follows from continuity and the countably many finitary terms. Take $\delta$ also in $B\cap D_e$. \hfill$\square$
+
+\lab{An absolute upper bound}
+In any extension preserving $\w_1$ with clubs $C_i\subseteq S_i$, the diagonal intersection of $(C_{e(\xi)}:\xi<\w_1)$ is club and contained in $D_e$. Every ground club remains club. Thus if $B\hits\cfg$ fails, $B$ must become nonstationary. In particular the requirements are impossible with $\w_1$ preserved unless $\w_1\hits\cfg$.
+
+For the rest of the construction assume $\w_1\hits\cfg$. This implies stationarity of each $S_i$ by constant enumerations.
+
+\page{6}{A test at a countable height}
+Fix a level relation $(X,R)$ satisfying $(*)$ in the ground model. Take an elementary $N$ as on page 6 containing it. Write $\delta=\delta_N$. Each $x\in X_\delta$ has the following property:
+\[
+       B\in N,\quad B\subseteq X,\quad x\in B
+       \quad\Longrightarrow\quad
+       \exists y\in B\cap N\quad R(y,x).
+       \tag{2}
+\]
+Indeed, the points of $B$ without an earlier witness in $B$ form a set avoiding $R$. Take a club in $N$ missing its levels. The height $\delta$ is on that club. All lower levels lie inside $N$ by countability, giving (2).
+
+Call a condition good for this test if it is an $N$-master and forces (2) for $N[G]$ at the same height. Ordinary masterhood ensures $N[G]\cap\w_1=\delta$ and that old objects of $N[G]$ of the relevant ground structure are in $N$. As usual use sufficiently large structures with the forcing relation and the necessary names.
+
+\lab{Strong masters}
+A strong $N$-master $q$ has a reduction for every $r\le q$: some $s\in N\cap\PP$ such that every $v\in N\cap\PP$ below $s$ is compatible with $r$. This implies ordinary masterhood. It also makes $q$ good for (2). Given a name $\dot B\in N$, suppose $r\le q$ forces $x\in\dot B$. Form in $N$
+\[
+          E=\{z\in X:\exists v\le s\ (v\Vdash z\in\dot B)\}.
+\]
+We have $x\in E$ by compatibility of $s,r$. Take $y$ as in (2) and a witnessing $v$ in $N$. A common extension with $r$ puts $y$ into $\dot B$. This works densely.
+
+\lab{A consequence on clubs}
+If for stationarily many $N$ every $p\in N\cap\PP$ has such a good extension, no set avoiding $R$ can be forced to meet a club of levels. A named club in $N$ must contain $\delta$ below the master, where (2) prohibits every point of a named avoiding set. This argument alone does not exclude a new stationary set of such levels.
+
+\page{7}{A countably distributive realization}
+Let $\CU(S)$ consist of countable closed bounded subsets of $S$, including the empty condition, with the end-extension order. Take the countable-support product
+\[
+                        P=\prod_{i\in I}^{\rm cs}\CU(S_i).
+\]
+A union at each coordinate is forced to be unbounded, since one can always append a larger point. It is closed, since end extension settles every bounded part once the condition passes it.
+
+\lab{Fusion inside an eligible model}
+Let $N$ be eligible. Any descending sequence in $P\cap N$ meeting all dense open sets in $N$ has a lower bound. Its combined support is contained in $I\cap N$. At every such coordinate the maxima are cofinal in $\delta_N$ by the dense requirements for that index. Take the union there and append $\delta_N$, which is allowed by eligibility. The only new limit point to supply is the supremum, since the earlier sets were end extensions.
+
+It follows that $P$ is countably distributive: given countably many dense open sets take an eligible $N$ containing the list and the starting condition, and include the list in the fusion. It also preserves every $B\hits\cfg$. In the presence of a name for a club, choose $N$ with $\delta_N\in B$ and take such a lower bound, an ordinary master forcing $\delta_N$ into that club.
+
+\lab{Including the relation test}
+In the same construction interleave all pairs $x\in X_{\delta_N}$ and names $\dot B\in N$ for subsets of $X$. At the current condition $s\in N$ use the set $E$ on page 7. If $x\notin E$, $s$ already forces absence. Otherwise choose $y$ by (2) and strengthen inside $N$ to put that witness into $\dot B$. The lower bound is good. Hence every relation satisfying $(*)$ retains the obstruction on clubs. In particular a pairwise far family obtained on page 5 stays far.
+
+These arguments require generic lower bounds inside the indicated models only. For an arbitrary stationary $S$, a countable increasing union of end extensions in $\CU(S)$ need not have its supremum in $S$.
+
+\page{8}{Finite conditions with a continuous chain}
+Fix $H=H_\tau$ for a regular $\tau\ge\w_1$ containing all indices as elements. Choose a well-order of $H$. Use as nodes all countable elementary submodels $L$ of that structure with
+\[
+                    \delta_L\in\bigcap_{i\in I\cap L} S_i .
+\]
+They are cofinal for adding any prescribed finite list of parameters by page 6, taking traces on $H$. We use the countable-model version of decorated side conditions, compare Neeman \src{3}{}.
+
+A condition of $\DD$ is a finite membership chain of nodes together with a finite set $d(L)\subseteq H$ for each node and for a formal bottom symbol. Require $d(L)\subseteq L'$ for every higher node $L'$. Extend by adding nodes and enlarging the finite sets. Use a fixed coding in $H$. If $L\in L'$ then $L\subseteq L'$ by countability, and $\delta_L<\delta_{L'}$. The latter follows by computing the supremum of the countable ordinals in $L$ inside $L'$.
+
+\lab{The barrier supplied by one node}
+Let $N\prec H_\chi$ be eligible with the parameters of the forcing, and $L=N\cap H$. Append $L$ to any $p\in N\cap\DD$, with empty decoration on $L$. This is legal since the prior finite data belong to $L$. In fact every condition containing $L$ is a strong master for $N$. For a strengthening $r$ keep just the chain below $L$ and its decorations, including the bottom decoration. This restriction belongs to $N$.
+
+Any further strengthening of the restriction in $N$ can be combined with $r$ by keeping the upper part from $L$ onwards. All new lower data belong to $L$, and hence to higher nodes. This proves the reduction property.
+
+Thus $\DD$ preserves $\w_1$ and all $B\hits\cfg$, using the same club argument as on page 8. Each index eventually belongs to a node and remains in all higher nodes. The heights will give a club with a tail in every $S_i$. We verify closure and continuity next.
+
+\page{9}{Why a whole club of tests works}
+Let $\mathcal L$ be the chain in the $\DD$-extension. It covers $H$ by density of adding a new top node containing any given element, and its heights are unbounded.
+
+\lab{What the finite marks accomplish}
+For each $\beta<\w_1$ it is dense either to have a node of that height or to bound the heights strictly below $\beta$ away from it, when $\beta$ is a limit. If there is no node of height $\beta$, take the last node below $\beta$, using the formal bottom if necessary. Put $\beta$ in its decoration. Every already higher node contains $\beta$, so the move is legal and blocks all insertions in the gap up to and including $\beta$. The heights form a club.
+
+At every limit point of this club the corresponding node $L$ is the union of the earlier nodes. For any $x\in L$ and any condition containing $L$, put $x$ in the decoration of the immediate predecessor of $L$ in the finite chain, possibly the bottom symbol. All nodes subsequently inserted in this gap contain $x$. At a limit point such an insertion occurs in the generic chain. This proves continuity.
+
+\lab{Preserving the full stationary obstruction}
+Fix names for a set avoiding $R$ and the relevant parameters in a sufficiently large ground structure. The traces on $H$ of elementary hulls with these parameters include all countable subsets of $H$ closed under a fixed countable collection of ground finitary functions into $H$. Use the Skolem terms whose values lie in $H$, supplying a default elsewhere.
+
+Club many nodes of the continuous covering chain are closed under those functions. Indeed the chain has length $\w_1$ and each set of values on a countable node is captured later. Each closed node $L$ is an old set. Taking its ground hull gives $N$ with $N\cap H=L$. A generic condition containing $L$ is a strong $N$-master as on page 9. Thus (2) rules out any member of the named avoiding set at that height. The set misses a club.
+
+Consequently $\DD$ preserves $(*)$ itself for every old relation satisfying it. This argument uses the actual continuous chain supplied by the forcing, in addition to the availability of masters.
+
+\page{10}{Further effects of finite side conditions}
+\lab{A real is added}
+Every condition has incompatible extensions. One can add a top node $L$, or put $\delta_L$ in the last old decoration to block it. Given a strong master for $N$, the trace of the generic filter on $\DD\cap N$ is generic over the whole ground model for that countable atomless order. Indeed, every ground dense set there is predense below the master by the reduction property. Directedness follows by meeting the dense set of common refinements or incompatibilities for each pair. A countable atomless separative quotient gives a Cohen real. Such masters exist densely as $N$ varies.
+
+In contrast, the product on page 8 adds no reals. Both realizations kill exactly the same old stationary sets. Moreover the covering chain of page 10 gives $|H|\le\aleph_1$ in the extension. This may collapse large cardinals. When $\tau=\w_1$ and CH holds, $\DD$ has size at most $\w_1$ and preserves all cardinals. It then preserves CH as well. Densely, a real name is read by countably many ground conditions: take a master over a model containing the name and a sequence of deciding antichains, and use their intersections with the model. There are only $\w_1$ such countable codes under CH.
+
+\lab{Preserving old c.c.c.\ posets}
+A forcing strongly proper on a stationary set preserves the c.c.c.\ of every fixed ground c.c.c.\ poset $R_0$. Suppose an antichain sequence of length $\w_1$ is forced. Choose a strong master over a suitable $N$ and strengthen to decide the entry at $\delta_N$ as $u$. Take a reduction $s$ in $N$. The set of possible entries below $s$ belongs to $N$ and contains $u$. A maximal pairwise incompatible subset of that set in $N$ is countable and therefore contained in $N$.
+
+Some member is compatible with $u$. It can be forced as an earlier entry by a strengthening of $s$ in $N$, which is compatible with the condition deciding $u$. This contradicts the name for an antichain. In particular the side-condition experiment preserves the chain conditions and the ground c.c.c.\ branch witnesses in the companion paper.
+
+\page{11}{Specialization after changing stationarity}
+Return to the family of Theorem A in the model $M$ on page 4. Force with $\DD$ from that model for any list passing the diagonal test. The trees remain $\mathbb R$-embeddable, and $(*)$ persists for their antichain and comparison relations. In particular they are still pairwise far. We claim that the independent specialization conclusion also persists, including for subfamilies first selected in the new extension.
+
+\lab{A reversal of the order of forcing}
+Fix $i$ and let $R_0$ be the ground finite-support product specializing all $U_j$ with $j\ne i$. It is c.c.c.\ and leaves $U_i$ without a stationary antichain. By page 11, $\DD$ preserves the c.c.c.\ of $R_0$. Hence $\DD\times R_0$ preserves $\w_1$. Take the product in the opposite order, first $R_0$, then the original ground poset $\DD$.
+
+The second forcing still gives a continuous chain covering the original $H$. The density proofs for coverage, closure and continuity use only ground nodes and finite data and so still apply. This second forcing preserves $\w_1$ by the product calculation, so the chain is still indexed by $\w_1$.
+
+In the $R_0$-extension take a large structure with the original $H$ as a parameter. Club many nodes of this same chain are closed under its Skolem terms on $H$. For each such $L$, take the hull $N$ in the $R_0$-extension. The strong reduction on page 9 uses only that $N\cap H=L$ and that the conditions are finite objects in $H$. It still works. Page 10 now applies to the antichain relation on $U_i$ in that extension. Thus the product leaves $U_i$ without a stationary antichain.
+
+\lab{Newly selected subfamilies}
+In the $\DD$-extension the full specializing product is still c.c.c.\ by page 11. Every subproduct omitting $i$ is a factor of $R_0$. The finite conditions and their order are unchanged. The complementary factor is c.c.c., so any stationary antichain appearing at the subproduct stage would persist to the full product. This proves the claim. If CH holds and $\tau=\w_1$ the cardinality conclusion of Theorem A also persists, by the size bound of page 11.
+
+\page{12}{Countable support and the actual iteration}
+Take a countable-support iteration in index order. At stage $i$ use either $\CU(S_i)$ or the single-set finite decoration forcing for $S_i$, computed in the current extension. In the latter case take the current $H_{\w_1}$. Both choices add a club contained in $S_i$ whenever that set is stationary. For the decorated forcing take a suitable tail of the height club. We allow a ground list selecting the method at each stage.
+
+\prop{Theorem B.} If $\w_1\hits\cfg$, the iteration preserves $\w_1$ and a ground $B$ remains stationary exactly when $B\hits\cfg$. For any old relation satisfying $(*)$, no set avoiding it in the final extension meets a club of levels. In particular the family in Theorem A remains pairwise far. In the all-end-extension case the iteration has the product of page 8 as a dense suborder.
+
+\lab{The local induction}
+Fix an eligible countable $N$ in the ground with all data, and $\delta=N\cap\w_1$. Suppose the intermediate model $N[G_i]$ has height $\delta$ and satisfies (2) for every $x\in X_\delta$. If $i\in N$ then $\delta\in S_i$. At the one-step forcing every condition in the model has a master extension preserving (2). For the finite forcing use the strong reduction. For end extension take a descending sequence in the model as on page 8, interleaving all tests and dense sets, and append $\delta$.
+
+This argument at a successor only uses the local property (2), even when $(*)$ in the intermediate universe has not been established. Stationarity of each next $S_i$ follows inductively from the preservation assertion for earlier stages, since adding that one index to the diagonal list still passes the test. Explicitly, include $i$ as a constant requirement and all the earlier enumerated indices via an interleaving enumeration, restricting to a club of closure points.
+
+Use the standard proper-iteration induction with this extra test. Its limit step is detailed next. The ordinary master obtained from the induction forces $\delta$ into every club named in $N$. Choosing $N$ with $\delta\in B$ proves sufficiency. Page 6 proves necessity. The extra test gives the assertion about club many levels.
+
+\page{13}{The limit step with one extra test}
+Write $P_\eta$ for the iteration up to $\eta$. Use the usual strengthened induction for $\alpha\le\eta$ in $N$. Given a good master $q$ up to $\alpha$ and a name below it for a condition of the remaining iteration in $N[G_\alpha]$, extend $q$ to a good master up to $\eta$ respecting that tail. The base is immediate. At a successor use page 13 after applying the induction for the earlier segment. Work in sufficiently large structures expanded by the iteration, its factor maps and the requisite names.
+
+At a limit $\eta$ choose $\alpha=\alpha_0<\alpha_1<\cdots$ in $N\cap\eta$ cofinal in $N\cap\eta$. Enumerate the dense open sets in $N$ for $P_\eta$ and all pairs $(x,\dot B)$ with $x\in X_\delta$ and $\dot B\in N$ a name for a subset of $X$.
+
+Given $q_n$ good up to $\alpha_n$, work under it in the intermediate extension with the promised residual condition $r_n\in N[G_{\alpha_n}]$. For the next pair, form in that model the set of points which some strengthening of $r_n$ in the remaining forcing can put in the interpretation of $\dot B$. If $x$ is impossible, keep that decision. Otherwise (2) provides an earlier $y$ in the model with $R(y,x)$, and one can strengthen inside the model to put $y$ into $\dot B$.
+
+Also strengthen in the residual forcing to meet the next dense set. In the quotient presentation use a condition $d$ from the named ground dense set whose initial restriction lies in $G_{\alpha_n}$. Such conditions are dense by factorization, and the witness can be taken in $N$ since it is an old object of $N[G_{\alpha_n}]$. Choose names for the refinements below $q_n$ by the maximum principle.
+
+Apply induction up to $\alpha_{n+1}$ with this strengthened tail, keeping $q_n$ on the earlier coordinates and passing the residual part to the next step. Taking the union of the $q_n$'s gives a countable-support condition. All ground conditions just selected in $N$ have support in $N\cap\eta$. Hence every coordinate of each required tail is eventually covered and respected, even if $\sup(N\cap\eta)<\eta$. The union witnesses ordinary masterhood and every instance of (2).
+
+\page{14}{Two checks on the role of support}
+\lab{When the end-extension product is dense}
+Map each product condition to the corresponding coordinatewise check names in the all-end-extension iteration. Order and incompatibility are preserved. We prove density inductively. At a successor the earlier product adds no countable sequence of ordinals, so the next countable closed condition is old and its name can be decided after strengthening. At limits of uncountable cofinality each countable support is bounded.
+
+At a limit $\eta$ of cofinality $\w$ take an eligible $N$ containing the starting condition and a sequence $\eta_n\in N$ cofinal in $\eta$. Inside $N$ use density at the shorter stages to find successively stronger product conditions on $\eta_n$ below the corresponding restrictions of the starting condition. When advancing, concatenate the previous strengthening with the originally prescribed tail before applying density. At each stage also extend at finitely many coordinates, by a diagonal enumeration of $N\cap\eta$, to make their maxima cofinal in $\delta_N$. This scheduling is external, but each finite extension can be taken in $N$.
+
+Their coordinatewise unions with $\delta_N$ appended on $N\cap\eta$ form a product condition. Each restriction to $\eta_n$ is below the required one, so its image is below the original condition. Appending the ordinal is valid precisely because the model is eligible.
+
+\lab{The finite-support failure}
+At a limit of $\w$ many steps with finite support, both methods give a different result. If any earlier step has collapsed the original $\w_1$ there is nothing to prove. Otherwise, assuming preservation to the limit, all the coordinate clubs are still clubs. For each $\beta<\w_1$ it is dense to force that some one of the clubs omits $\beta$. Take a fresh stage above the finite support. In the closed-set forcing put the first point above $\beta$. In the decorated version place $\beta$ in the bottom decoration.
+
+The countably many clubs would therefore have empty intersection, contradicting regularity of the preserved $\w_1$. This even happens for the constant list $S_i=\w_1$. The argument uses only the freedom of an untouched stage to put the beginning of its club above a prescribed bound.
+
+\page{15}{Prescribing the old nonstationary sets}
+\prop{Corollary.} Let $\mathcal J$ be any proper normal ideal on $\w_1$ extending the nonstationary ideal. There are $\w_1$-preserving extensions in which
+\[
+              \mathrm{NS}_{\w_1}^{\rm extension}\cap
+                         \mathcal P(\w_1)^V=\mathcal J .
+\]
+One realization adds no reals and preserves the obstruction to club maps on page 2. Another adds a Cohen real and preserves every instance of $(*)$ from the ground.
+
+\textit{Proof.} List the complements of all members of $\mathcal J$ as the requirements. Every diagonal intersection in the test on page 6 has complement in $\mathcal J$, by normality. Thus every $\mathcal J$-positive set passes the test. A member of $\mathcal J$ fails by the constant enumeration of its complement. Use pages 8 and 9--11 respectively. \hfill$\square$
+
+This statement prescribes only the trace on old sets. It says nothing about saturation, about a lift of a generic embedding, or about preservation of all larger cardinals. The side-condition method covers the entire chosen $H$ by an $\w_1$-chain and must be budgeted accordingly.
+
+\lab{Background and references}
+The side conditions use a one-type variant of a standard decorated sequence. The local test and iteration argument are related to the tree preservation methods in \src{4}{}. Here the relation between \emph{two} trees lets us test club maps without demanding preservation of every stationary subset of $\w_1$.
+
+\small
+\hypertarget{ref1}{[1]} \emph{Branching and specializing coherent trees}, companion research draft, Sections 2--7 and 11--13. The family construction is conditional on the proofs in that draft.
+
+\hypertarget{ref2}{[2]} J. Krueger. \href{https://arxiv.org/pdf/2101.01814}{A large pairwise far family of Aronszajn trees}. See Section 1 for conventions and Theorem 3.1 for a construction separating trees by different stationary sets.
+
+\hypertarget{ref3}{[3]} I. Neeman. \href{https://math.ucla.edu/~ineeman/ttms.pdf}{Forcing with sequences of models of two types}. See Definition 2.35, Claim 4.2 and Lemma 5.2.
+
+\hypertarget{ref4}{[4]} J. Krueger. \href{https://johnkruegermath.com/paper33.pdf}{A forcing axiom for a non-special Aronszajn tree}. See Sections 1--3 for local genericity, countable support and strong properness.
+\end{document}

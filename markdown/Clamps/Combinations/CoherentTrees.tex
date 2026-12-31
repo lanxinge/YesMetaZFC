@@ -1,0 +1,346 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=181mm,paperheight=250mm,left=18.5mm,right=18.5mm,top=23mm,bottom=20.5mm,headheight=23pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C43}
+\definecolor{teal}{HTML}{00695C}
+\definecolor{mist}{HTML}{C2DBD8}
+\definecolor{faint}{HTML}{53677B}
+\hypersetup{pdftitle={Branching and specializing coherent trees},pdfsubject={A finite table test and an obstruction at the support limit},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\newcommand{\w}{\omega}
+\newcommand{\kk}{\kappa}
+\newcommand{\la}{\lambda}
+\newcommand{\cof}{\operatorname{cf}}
+\newcommand{\htn}{\operatorname{ht}}
+\newcommand{\cut}{\mathord{\upharpoonright}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\spc}{\operatorname{Sp}}
+\newcommand{\smallset}[1]{[#1]^{<\kk}}
+\newcommand{\PC}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\eqs}{=^{<\kk}}
+\newcommand{\sym}{\mathbin{\triangle}}
+\newcommand{\full}{\mathsf{Full}}
+\newcommand{\comp}{\mathsf{Dep}}
+\newcommand{\ctl}{\mathsf{Ctrl}}
+\newcommand{\fm}{\mathcal F}
+\newcommand{\sml}{\mathcal K}
+\newcommand{\ts}{\mathsf T}
+\newcommand{\lab}[1]{\par\medskip{\sffamily\bfseries\color{teal}#1}\par\nobreak\smallskip}
+\newcommand{\page}[2]{\clearpage\pdfbookmark[0]{#2}{p#1}\noindent{\sffamily\bfseries\color{ink}\fontsize{17}{21}\selectfont #1\enspace #2\par}\vspace{1pt}}
+\newcommand{\src}[2]{\hyperlink{ref#1}{\textcolor{teal}{[#1#2]}}}
+\newcommand{\prop}[1]{\textbf{\color{teal}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}SET THEORY\quad / \quad TREE FORCING}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}Branching and specializing coherent trees}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint}Research draft\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\rule{10mm}{1.1pt}\color{mist}\rule{\dimexpr\headwidth-10mm\relax}{.55pt}\hss}}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.25}{15.3}\selectfont
+\abovedisplayskip=5pt\belowdisplayskip=5pt\abovedisplayshortskip=3pt\belowdisplayshortskip=3pt
+\pdfbookmark[0]{Branching and specializing coherent trees}{start}
+{\sffamily\bfseries\fontsize{22.7}{27}\selectfont Branching and specializing\\coherent trees\par}
+{\sffamily\large\color{teal}A test on tuples of letters and a limit obstruction\par}
+\medskip
+
+Start with a countable set of possible letters. Each column of a table records a function of the letter. We construct a forcing extension with a coherent Suslin tree for each nonconstant column. Three different questions about the table have exact forcing interpretations.
+
+\lab{At height $\w_1$}
+Force with a finite-support product adding branches through selected trees. This product is c.c.c.\ precisely when every finite selection of the corresponding columns realizes all tuples. Failure collapses $\w_1$. Assume the product is c.c.c.\ and consider another column $b$.
+
+\begin{enumerate}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\item The target tree has a cofinal branch in the extension exactly when finitely many selected columns determine $b$.
+\item A further c.c.c.\ forcing can supply a branch exactly when finitely many selected columns determine the \emph{set of possible values} of $b$ in all finite tests.
+\item When the second condition fails, every further ZFC forcing extension preserving $\w_1$ leaves the tree branchless. Yet it has no stationary antichain and in particular is nonspecial in the current model.
+\end{enumerate}
+
+One can also specialize selected trees in the same product. We give criteria for the product to be c.c.c., and for any remaining tree to be special, Suslin, or to admit a branch in a cardinal-preserving extension.
+
+\lab{Higher successors}
+For every infinite regular $\kk$ with $\kk^{<\kk}=\kk$, the branch results hold at $\la=\kk^+$ with supports of size $<\kk$. The stationary conclusion concerns levels of cofinality $\kk$. The mixed specialization results here are at $\w_1$.
+
+All constructions are relative to the stated ZFC grounds. No large cardinal is needed for the countable case. This is a proof proposal without a priority claim.
+
+\page{1}{Three different tests on a table}
+Fix $\kk,\la$ as on page 1. In a ground model $V$, let $A$ be an alphabet with $2\le |A|\le\kk$. A column $i$ is a surjection $f_i:A\to B_i$, where $|B_i|\ge2$. Distinct labels may carry identical functions. For $K$ a set of labels write $f_K(a)=(f_i(a))_{i\in K}$, with just one empty tuple. We use a separate letter $b$ also for a target column function.
+
+Let $F$ be the set of labels selected for branching. A set is small if it has size $<\kk$. Write $\sml(F)=[F]^{<\kk}$. The following tests are applied in the model containing the trees, before taking the product. All small subtuples and their ranges are ground data.
+
+\lab{1. Can all the values coexist?}
+Write $\full(F)$ if $f_K$ maps onto $\prod_{i\in K} B_i$ for every $K\in\sml(F)$. When adding a target as a further factor, give it a fresh label, even if its function is repeated.
+
+\lab{2. Does a small part determine the value?}
+Write $\comp(F,b)$ if $b=h\circ f_K$ for some $K\in\sml(F)$ and $h$ on the image of $f_K$. A constant-on-fibers test suffices. We also use this notation when $\full(F)$ fails.
+
+\lab{3. Does a small part determine the possible values?}
+For a tuple $u$ on $H$ put
+\[
+       R_b(H,u)=\{b(a):a\in A,\ f_H(a)=u\}.
+\]
+Assuming $\full(F)$, write $\ctl(F,b)$ if some $K\in\sml(F)$ satisfies, for every small $H$ between $K$ and $F$ and every tuple $u$ on $H$,
+\[
+                 R_b(H,u)=R_b(K,u\cut K).
+\]
+Knowing the $K$-coordinates then leaves no further pruning of the possible answers by any small test. Both $\comp(F,b)$ and $\full(F\cup\{b\})$ imply $\ctl(F,b)$. In the second case the empty set works.
+
+\page{2}{The first forcing and the missing branch}
+Let $\PC=A^{<\la}$ consist of strings ordered by end extension. Identify strings of the same length if they agree except on a set of size $<\kk$. Let $\QQ$ consist of the classes, ordered by end extension modulo these errors. The map taking a string to its class is a projection. A longer class extending the projected string has a representative extending the original string, by correcting its initial part. In these orders the empty string or its class is the top.
+
+Let $c:\la\to A$ be $\PC$-generic, $H$ its projected filter and $W=V[H]$. Both $W$ and $V[c]$ have the same sequences of ordinals of length $<\la$ as $V$, by closure of $\PC$. In particular $\la$ stays regular and $\kk^{<\kk}=\kk$. There is no requirement that the preparatory forcing preserve larger cardinals.
+
+For any ground surjection $f:A\to B$ with at least two values put
+\[
+ T_f(\alpha)=\{t\in B^\alpha:t\eqs (f\circ c)\cut\alpha\},
+ \qquad T_f=\bigcup_{\alpha<\la}T_f(\alpha).
+\]
+Here $\eqs$ means fewer than $\kk$ disagreements. These levels are determined by $H$. Each has size at most $\kk$, since $|\alpha|\le\kk$. They form a normal tree with all possible immediate successors. Use the extension order as forcing. We write $T$ for the identity column tree and $T_i$ for $T_{f_i}$.
+
+\lab{The quotient}
+Over $W$, the quotient for $c$ is exactly $T$. A string occurs in it precisely when its class is in $H$ at the corresponding height. Equivalently $\PC$ maps densely into $\QQ*T$ by $t\mapsto([t],\check t)$. Given a pair, first decide its second component, which is an old string. Lengthen the first component to cover it, then choose a representative extending that string.
+
+Every column map $T\to T_f$ is a projection. Given a node and a longer target extending its image, start with a full node at the required height extending the given one. Change fewer than $\kk$ new positions to obtain the desired image. This argument applies also when a tuple of columns is viewed as one column with its actual image as alphabet.
+
+\page{3}{Bounding every maximal antichain}
+\prop{Lemma.} The tree $T$ is $\la$-Suslin in $W$. Consequently so is every $T_f$ with a nonconstant column.
+
+\textit{Proof.} Take a $\QQ$-name for a maximal antichain $U$ of $T$ and work in $\PC$, below any string whose projection forces the hypothesis. A permutation of the letters at each of fewer than $\kk$ fixed positions leaves every projected condition unchanged. It sends the canonical branch to a $T$-generic branch over the same $W$. In particular that branch meets $U$.
+
+Construct $\kk$ successive stages of extensions of the current string. At a stage with current length $\alpha$, handle every change by transpositions at fewer than $\kk$ positions below $\alpha$. There are at most $\kk$ such changes, because the letters, positions and ordered pairs of letters each have size at most $\kk$ there. For each change strengthen the string to force that the changed branch passes through a specified member of $U$. Extend past its height. Complete this whole stage by unions and increase the length strictly. At limit stages take unions. All these unions are allowed in $\PC$.
+
+Let $\delta$ be the final length. It has cofinality $\kk$. Every node at height $\delta$ agrees with the final string except on a bounded set of fewer than $\kk$ positions. Its errors are covered by transpositions handled at some earlier stage. Hence every node at height $\delta$ extends a member of $U$ of smaller height. No member of $U$ can have height $\ge\delta$. The assertion is forced densely, and the antichain itself and its members belong to $W$, proving the chain condition there.
+
+A projection transfers the chain condition to $T_f$. Any cofinal branch in one of these trees yields an antichain of size $\la$ by taking a different immediate successor at each height. Thus there is no such branch. \hfill$\square$
+
+\lab{Short chains}
+All the trees are $<\kk$-closed. For a chain of length $<\kk$, compare the union with any reference string at the supremum height. It differs on a union of fewer than $\kk$ sets of size $<\kk$. This also shows closure of their $<\kk$-support products.
+
+\page{4}{Independent choices or collapse}
+Work in $W$. For a set $F$ of labels write
+\[
+              \PP_F=\prod_{i\in F}^{<\kk} T_i ,
+\]
+with the empty product trivial. The labels range over a ground set, but $F$ may belong just to $W$.
+
+\prop{Theorem 1.} The product is $\la$-c.c.\ exactly when $\full(F)$ holds. If the test fails it collapses $\la$ to cardinality $\kk$.
+
+\lab{Positive direction}
+For a nonempty small $K\subseteq F$, the product on $K$ has a dense set of tuples of the same height. If $f_K$ is onto, these synchronized tuples are exactly $T_{f_K}$. Indeed, discrepancies in all the columns together have size $<\kk$ by regularity. Thus this product is $\la$-c.c.
+
+For the full product take $\la$ conditions. Thin their supports to a $\Delta$-system of size $\la$ with small root. The root product gives two compatible restrictions, and their petals are disjoint. The needed $\Delta$-system argument is recorded on page 7.
+
+\lab{Failure}
+If a tuple $u$ on a small $K$ is missing, write $g_i$ for the new generic branches and put
+\[
+                  E=\{\xi<\la:(g_i(\xi))_{i\in K}=u\}.
+\]
+Above any prescribed bound one can extend the conditions to arrange a common occurrence of $u$. Do this at a fresh height and use the full immediate splitting in each coordinate. Thus $E$ is unbounded. Yet $|E\cap\alpha|<\kk$ for each $\alpha<\la$. Indeed the generic branches restricted to $\alpha$ are nodes. Compare them with the projections of one full node at level $\alpha$. All errors together have size $<\kk$ and the full node cannot realize $u$.
+
+The order type of $E$ is at most $\kk$, since all its proper initial segments are smaller. As every ordinal below $\la$ has size at most $\kk$ in $W$, this collapses $\la$ to size at most $\kk$. Closure preserves $\kk$, so the collapse is exact. \hfill$\square$
+
+\page{5}{What actually has a branch?}
+Assume $\full(F)$ throughout the next four sections. Let $b$ be any nonconstant target column. A branch means a cofinal branch.
+
+\prop{Theorem 2.} The product $\PP_F$ forces that $T_b$ has a branch if and only if $\comp(F,b)$ holds. When the test fails it forces that there is no branch.
+
+\lab{Small subproducts}
+If $b=h\circ f_K$ with $K$ small, apply $h$ to the selected branches at every position. On a bounded interval the joint tuple disagrees with the projections of a reference node on fewer than $\kk$ positions. The result therefore gives a branch. Each bounded prefix used here is an old node: the tuple of fewer than $\kk$ old nodes is old by closure.
+
+Conversely suppose the columns of a small $K$ do not determine $b$. Choose two letters $a_0,a_1$ agreeing on $K$ and differing on $b$. Suppose a condition of $\PP_K$ forced a branch. Lift it, using page 3, to the full tree $T$ and hence to the original string forcing. For $K=\varnothing$ the projection is just the constant map. In $V[c]$ any such branch through $T_b$ differs from $b\circ c$ in fewer than $\kk$ positions in total. Otherwise $\kk$ disagreements would already lie in a bounded interval by regularity of $\la$.
+
+These errors are ground data by closure of $\PC$. Thus one can strengthen a string, decide the error set and pass its supremum. Now take a fresh position and transpose $a_0,a_1$ just there. This fixes the string, the whole $\QQ$-generic and the selected branches. In particular it fixes the interpreted $\PP_K$-name for the branch, which comes from a $\QQ$-name. On a further extension putting $a_0$ at this position, the original and transposed equalities give contradictory values.
+
+\lab{Why larger products add no other branches}
+The small subproduct argument applies in $W$ because each small tuple of labels is in $V$. If the entire product added a branch, the first reduction on page 7 would give a small root product with a condition adding one, contrary to the preceding paragraph. \hfill$\square$
+
+\page{6}{Two reductions to a small root}
+The following arguments hold in $W$. For any sequence of $\la$ supports of size $<\kk$ we may relabel their union by ordinals below $\la$. Given even a stationary set of indices in $S^\la_\kk=\{\alpha<\la:\cof(\alpha)=\kk\}$, pass to a club of indices $\alpha$ closed under the preceding supports. On this stationary set the part of the $\alpha$-th support below $\alpha$ is bounded there. Press down the bounds, then make the actual parts constant using $\kk^{<\kk}=\kk$. This gives a stationary $\Delta$-system. For arbitrary $\la$-sized lists first index them by $S^\la_\kk$.
+
+\lab{Branch reduction}
+Suppose a condition of $\PP_F$ forces a branch through a fixed ground tree of height $\la$. For each $\alpha<\la$ take a strengthening $p_\alpha$ deciding the node $t_\alpha$ at that level. Thin the supports as above, with root $K$. In the root extension there is a condition forcing that the indices with $p_\alpha\cut K$ in the generic are unbounded. Otherwise the $\la$-c.c.\ bounds them by one ground ordinal, impossible since each of the corresponding conditions can enter a generic.
+
+For any two such indices, compatibility on the root gives compatibility in the product, so the decided nodes are comparable. The root extension already has a branch. This suffices for Theorem 2.
+
+\lab{Stationarity reduction}
+Suppose a condition forces an antichain meeting stationarily many levels of cofinality $\kk$. There are stationarily many possible such ground levels. Indeed, cofinalities below $\kk$ cannot increase and $\PP_F$ preserves $\kk,\la$. Choose a strengthening and a decided node at each possible level. Repeat the stationary thinning. In the root forcing some condition forces stationarily many surviving indices. Otherwise a name for a club avoiding them contains a ground club, a contradiction.
+
+Here we used that for a $\la$-c.c.\ forcing a name for a club in $\la$ contains a ground club on the condition forcing clubness. Bound the possible next club point above each ordinal using maximal antichains, then take limit points closed under these bounds. On the surviving indices the chosen nodes are pairwise incomparable by the same compatibility argument. Hence a small product already gives such a stationary antichain.
+
+\page{7}{Why stationarily many levels are protected}
+\prop{Theorem 3.} In the $\PP_F$-extension no antichain of $T_b$ meets stationarily many levels of cofinality $\kk$. In particular $T_b$ is not a union of $\kk$ antichains there, even if it is no longer Suslin.
+
+\textit{Proof.} By the stationarity reduction it suffices to consider small $K\subseteq F$. Over $W$ the whole tree $T$ is $\la$-c.c.\ and projects to the product on $K$. Thus any stationary antichain as above forced by this small product would survive in some full-tree extension. For clarity, the quotient of a $\la$-c.c.\ forcing by a projection is forced to be $\la$-c.c.: a name for a $\la$-sized antichain below one first-step condition gives an antichain of that size in the iteration.
+
+In the full-tree extension $T_b$ has a branch $z$. At each level $\alpha$ in the stationary set, a chosen antichain node agrees with $z\cut\alpha$ except on fewer than $\kk$ positions. The full-tree extension is $V[c]$, so the cofinalities and small-sequence arithmetic used here are preserved. Press down a strict bound for the exceptions. There are at most $\kk$ ways to specify the changed positions and values below that bound. Make those data constant on a stationary subset. The nodes there are comparable, a contradiction.
+
+The levels of cofinality $\kk$ form a stationary set. If $\kk$ antichains covered the tree, one of them would meet stationarily many of those levels. \hfill$\square$
+
+\lab{A separate test for the chain condition}
+Treat $b$ as a new label. By Theorem 1 the product $\PP_F\times T_b$ is $\la$-c.c.\ if $\full(F\cup\{b\})$. In this case $\PP_F$ forces $T_b$ to be Suslin. If fullness fails, the product forces collapse of $\la$. In particular no condition of $\PP_F$ can force that $T_b$ is $\la$-c.c., since the corresponding two-step iteration would preserve $\la$ there.
+
+Thus absence of a stationary antichain survives even in cases where an antichain of size $\la$ appears. At $\kk=\w$ the conclusion is absence of stationary antichains without a cofinality restriction, since the countable limit ordinals form a club.
+
+\page{8}{When a later forcing can supply a branch}
+\prop{Theorem 4.} Assume $\full(F)$. In the $\PP_F$-extension the following conditions are equivalent.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item $\ctl(F,b)$ holds in $W$.
+\item There is a further $\la$-c.c.\ forcing supplying a branch through $T_b$.
+\item There is a further forcing extension preserving $\la$ as a cardinal in which $T_b$ has a branch.
+\end{enumerate}
+The trivial forcing is allowed. Failure of (1) gives the stronger obstruction on the next page.
+
+\lab{Combining a small subtuple with the target}
+Suppose $K$ witnesses control. Use one column $d=(f_K,b)$ with alphabet its actual image. Keep the other columns $i\in F\setminus K$ unchanged. This family passes the fullness test. Indeed take any small list of other coordinates and prescribe any of their values together with a possible pair $(u,v)$ for $d$. Since $v$ is possible at $u$, by control it is still possible at the extended tuple.
+
+Consequently
+\[
+                        T_d\times\PP_{F\setminus K}
+\]
+is $\la$-c.c. It projects onto $\PP_F$ by dropping the $b$-component on the first factor. To verify the projection, take any requested extension on $K$ and synchronize the heights. The new tuple belongs to $T_{f_K}$, and the alphabet map from the image of $d$ onto the image of $f_K$ lifts it as on page 3. The second factor is unchanged. For empty $K$ just drop the whole first factor.
+
+The quotient is $\la$-c.c.\ by the argument on page 8. Its new joint branch projects to a branch of $T_b$. Thus (1) implies (2), and (2) implies (3).
+
+\lab{A distinction}
+The product with the unmodified target tree may itself collapse $\la$ even when this quotient exists. The quotient requires the new branch to respect relations with branches already present. Full independence of the new choices is a stronger demand.
+
+\page{9}{The obstruction at the support limit}
+Suppose no small $K$ controls $b$. Within $F$ choose $F_0$ of size at most $\kk$ such that for every small $K\subseteq F_0$ there exist small $H$ with $K\subseteq H\subseteq F_0$, a tuple $u$ on $H$ and a letter $a\in A$ satisfying
+\[
+                  f_K(a)=u\cut K,\qquad b(a)\notin R_b(H,u).
+\]
+Start with the empty set and include witnesses for all small subsets of the current set at each of $\kk$ stages. This works by $\kk^{<\kk}=\kk$ and regularity. The choices $H$ needed can all be taken from one family of size at most $\kk$.
+
+\lab{A bounded interval which defeats every proposed node}
+Above every $\beta<\la$ choose $\delta<\la$ and $t\in T(\delta)$ in $W$ such that in $[\beta,\delta)$ each letter occurs $\kk$ times. To see existence, take a sufficiently long prefix of $c$ in $V[c]$. It already belongs to $W$ and the occurrence assertion is absolute. Unboundedly many occurrences of each letter are forced by end extension.
+
+For each $v\in T_b(\delta)$, densely in $\PP_F$ one can force
+\[
+        v(\xi)\notin R_b\big(H,(g_i(\xi))_{i\in H}\big)
+        \quad\text{for some }\beta\le\xi<\delta
+        \text{ and some chosen }H .
+\]
+Given a condition, take $K$ equal to its support intersected with $F_0$. Extend its $K$-entries to at least $\delta$ and choose $H,u,a$ as above. On all but fewer than $\kk$ rows of the interval the $K$-entries and $v$ match their projections of $t$. Pick such a row with letter $a$. Assign the requested values from $u$ at this row in the still unused coordinates $H\setminus K$. This is legal in the product.
+
+\lab{Passing to an outer model}
+A branch in any further ZFC model preserving $\la$ would, for each chosen $H$, satisfy the displayed compatibility test in the opposite direction eventually. Indeed the positions of violations are bounded: any $\kk$ distinct violations would be bounded in $\la$, whereas on each bounded interval all discrepancies are covered by fewer than $\kk$ positions in $W[\langle g_i\rangle]$. The next page gives the precise argument, including possible changes to $\kk$.
+
+\page{10}{Why changing smaller cardinals does not help}
+Here are details for the last step of Theorem 4. Write $M=W[G_F]$ and let $M'$ be an outer ZFC model with the same ordinals preserving the cardinal $\la$. In $M'$ the ordinal $\la$ is regular: every smaller ordinal still has cardinality at most $|\kk|^{M'}$, so $\la$ is the successor of that cardinal. No assumption that $\kk$ is still a cardinal in $M'$ is needed.
+
+Fix a chosen $H$. Let $z$ be a proposed branch of $T_b$ in $M'$. Each of its prefixes is an actual node, hence belongs to $W$. For every $\alpha<\la$ the set
+\[
+          E_\alpha=\{\xi<\alpha:
+          z(\xi)\notin R_b(H,(g_i(\xi))_{i\in H})\}
+\]
+belongs to $M$ and has size $<\kk$ there. Compare $z\cut\alpha$ and the small tuple of projected branches with a single node of $T(\alpha)$, all in $M$. On the complement of their combined exceptional set the letter at that position certifies compatibility.
+
+Thus $E_\alpha$ has \emph{order type} less than the ordinal $\kk$ in $M$, a statement absolute to $M'$. An unbounded set of violations in $M'$ would have order type $\la$ and its first $\kk$ elements would be bounded, contradicting the order type bound. There are at most $|\kk|^{M'}$ chosen $H$'s, so a single $\beta<\la$ bounds all violations. The node $z\cut\delta$ now contradicts the dense requirement on page 10 for the interval chosen above $\beta$. This finishes Theorem 4. \hfill$\square$
+
+\lab{Why all the tests on an interval are available}
+The witnesses and intervals can be chosen in $W$ once and for all. For each such interval and each old target node there is a dense set. Genericity meets all these sets individually. There is no need for a common condition handling all nodes, and no need for the final branch to have a name in the first forcing.
+
+\page{11}{Branching together with specialization}
+For this section and the next two take $\kk=\w$. Give each negative label $j\in N$ a tree to specialize. Write $\spc(T_j)$ for finite partial colorings of $T_j$ by natural numbers, injective on chains, ordered by extension. Put
+\[
+         \RR(F,N)=\PP_F\times\prod_{j\in N}^{\mathrm{fin}}\spc(T_j).
+\]
+Use distinct copies of the labels for the two sorts of factors. A tree is special if it is a countable union of antichains.
+
+\prop{Theorem 5.} This product is c.c.c.\ exactly when
+\[
+              \full(F)\qquad\text{and}\qquad
+              \forall j\in N\quad\neg\comp(F,f_j).
+              \tag{1}
+\]
+Otherwise it collapses $\w_1$.
+
+\textit{Proof.} Failure of fullness collapses $\w_1$ by Theorem 1. In the second failure case the branch factors give a cofinal branch in a tree for which the specializing factor produces a function into $\w$ injective along that branch. This collapses $\w_1$.
+
+Conversely, after forcing with the positive factors each negative tree is Aronszajn by Theorem 2. Its finite specializing forcing is c.c.c.\ by Baumgartner's theorem \src{3}{}. Each finite product is likewise c.c.c.\ by applying the same theorem to a finite disjoint union with a root added. The forest colorings are the conditions omitting the new root, and compatibility between them is unchanged. The whole finite-support product is c.c.c.\ by a $\Delta$-system argument. Its finite conditions are the same as in $W$, so the two-step iteration has the displayed product as a dense presentation. \hfill$\square$
+
+\lab{Do the negative factors add branches?}
+They cannot add a branch through any tree which is still Aronszajn at the positive stage. One can append another finite specializing factor for that tree, and the resulting product is still c.c.c. A new branch together with that coloring would contradict preservation of $\w_1$. Thus $\comp(F,b)$ is still the exact test for a branch in the mixed extension.
+
+\page{12}{The remaining trees after a mixed product}
+Assume (1). Let $b$ be a test column. There are three exhaustive cases.
+
+\lab{A branch}
+If $\comp(F,b)$ holds, the branch is present. The tree cannot be special.
+
+\lab{A specialization}
+Suppose some $j\in N$ satisfies $\comp(F\cup\{b\},f_j)$. Use a witnessing finite $K\subseteq F$ and a function $h$ of the positive tuple and the target, extended arbitrarily off its domain. In the extension map each $t\in T_b$ to the string of the same length with values
+\[
+                 h\big((g_i(\xi))_{i\in K},t(\xi)\big).
+\]
+This is a node of $T_j$. Indeed it differs only finitely from an old reference node on the same level. All bounded prefixes of the branches used here are old, and the list is finite. The map preserves strict extension. Composing it with the generic coloring of $T_j$ specializes $T_b$. By (1) this case cannot overlap the branch case.
+
+\lab{No stationary antichain}
+If no negative label is so determined, the mixed forcing leaves $T_b$ without a stationary antichain. For if one were forced, apply the stationarity reduction of page 7 to the entire product with finite supports. A root with finitely many positive labels $K$ and finitely many negative labels $L$ would suffice.
+
+Consider $d=(f_K,b)$ with its actual image as alphabet. The product of $T_d$ and the specializing factors for $L$ is c.c.c.\ by Theorem 5, since no $j\in L$ is determined by $d$. It projects to the root product and supplies a branch through $T_b$. A stationary antichain would survive this c.c.c.\ lift and contradict coherence by the pressing-down argument of page 8. Thus the target is nonspecial.
+
+This proves necessity as well as sufficiency of the specialization test. In the last case the tree is Suslin precisely when $\full(F\cup\{b\})$ holds, by applying Theorem 5 again to one more positive factor. In the branch case the same no-stationary-antichain argument applies, but the tree is of course not Suslin.
+
+\page{13}{Five outcomes in one model}
+In the third case on page 13 the criterion for a possible future branch is still $\ctl(F,b)$. If it holds, use the joint column on page 9 and keep all negative factors. The enlarged product is c.c.c.\ by Theorem 5 because determination of a negative label by finitely many of the enlarged columns would imply its determination by $b$ and finitely many old columns. The projection lifts unchanged. If control fails, the obstruction on pages 10--11 already rules out a further branch, since the mixed model preserves $\w_1$.
+
+\lab{A single countable table}
+Let $A$ consist of triples $(u,v,w)$ with $u$ a finite subset of $\w$ and $v,w$ arbitrary bits. Use positive columns $p_n=1_{\{n\in u\}}$ for all $n$, and one negative column $w$. Every finite positive pattern occurs, and no positive tuple determines $w$. Thus the mixed forcing is c.c.c. Consider the following five target columns.
+
+\smallskip
+\begingroup\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{.27\linewidth}p{.68\linewidth}@{}}
+\prop{Target}&\prop{Status after the mixed forcing}\\
+$p_0\oplus p_1$ & Has a branch, by pointwise addition modulo two.\\
+$w\oplus p_0$ & Special, since it recovers the negative column with $p_0$.\\
+$v$ & Suslin, by fullness with every finite positive tuple.\\
+$v(1-p_0)$ & Nonspecial and not Suslin. A further c.c.c.\ forcing can supply a branch.\\
+$v\,1_{\{u=\varnothing\}}$ & Nonspecial, with no branch in any further $\w_1$-preserving ZFC extension.\\
+\end{tabular}\endgroup
+
+\medskip
+For the fourth column $p_0$ determines which target values remain possible. The fifth column can still take either value after any finite list of zero answers, but another positive answer equal to one rules out target value one. Thus no finite list controls it. Both targets leave $w$ unrestricted.
+
+With just finitely many of the positive factors, the fifth tree can always be threaded by a further c.c.c.\ forcing. The obstruction appears only at the finite-support limit. In both nonspecial Aronszajn cases one can still force a specialization by the usual c.c.c.\ poset.
+
+\page{14}{Applications to supports and patterns}
+\lab{The first new short sequence}
+Assume $\full(F)$. For $|F|<\kk$, forcing with $\PP_F$ adds no ordinal sequences of length $<\la$. It is a projection of $T$ over $W$, and the full extension $V[c]$ adds no such sequences over $V$. This assertion includes the trivial empty product.
+
+If $|F|\ge\kk$, select $\kk$ distinct factors and map the first letter on each active factor to a bit using a fixed surjection. Ignore inactive factors and trivial nodes. This projects the product onto the forcing of partial binary functions on $\kk$ of size $<\kk$. Any requested new bits can be assigned by extending the unused coordinates. Hence the product adds a Cohen subset of $\kk$. It remains $<\kk$-closed and $\la$-c.c. In particular, for $\kk=\w$ the real first appears at the infinite finite-support product.
+
+At any $\kk$ as above, take $A=[\kk]^{<\kk}\times 2$ with coordinates $(u,v)$. Branch through the membership columns $1_{\{i\in u\}}$ for $i<\kk$ and test $b=v\,1_{\{u=\varnothing\}}$. Every small product admits a further $\la$-c.c.\ extension with a target branch, while the full $<\kk$-support product rules out all future branches preserving $\la$.
+
+\lab{Realizing a prescribed collection of simultaneous choices}
+Let $|I|\le\kk$. Let $\mathcal H\subseteq[I]^{<\kk}$ be downward closed and contain every singleton, with $I$ nonempty. Use $A=\mathcal H$ and the membership columns of its elements. For small $K\subseteq I$, every bit pattern on $K$ occurs if and only if $K\in\mathcal H$. This realizes the prescribed family exactly as the small products satisfying the chain condition. When a pattern is forbidden, the product collapses $\la$, although a single $\la$-c.c.\ forcing, the full tree $T$, adds correlated branches to all the trees.
+
+For a linear example take the finite vector space over a finite field and use nonzero linear functionals. Fullness of a finite selection means linear independence. Determination of a target means membership in the linear span. The five cases on page 14 explain why a nonlinear table can give further distinctions.
+
+\page{15}{Relation to existing work}
+\lab{Which choices are being compared?}
+In $W$, the full tree adds one branch whose images automatically respect the table. Independent products require genericity for all factors together. Correlated branches can exist through all the trees even when an independent product collapses their height. After a product, the test for another correlated branch must also respect all the chosen branches.
+
+The argument concerns this particular forcing construction and its specified support. An arbitrary family of coherent trees need not arise from one ground table. At $\w_1$ the finite-support products of ground tree and specializing posets can equivalently be presented as finite-support iterations of their check names. A condition of such an iteration can be strengthened to decide the last active coordinate, then the next lower one, and so on. Strict descent of the last unresolved ordinal terminates. Replacing a check name by a newly computed forcing in the intermediate extension requires a separate argument.
+
+\lab{Background}
+The decomposition of a Cohen subset into a tree and a branch has a classical precedent in Kunen's factorization at an inaccessible cardinal \src{1}{}. Pages 3--4 give the particular small-error quotient at a successor directly. Abraham and Shelah \src{2}{} use patterns of Suslin and special products. Our tests address independent branching, determination and future branchability, with a common lift even for forbidden independent tuples. For terminology and the finite-condition theorem on specializing we use \src{3}{}. See also \src{4}{} for preservation of the absence of stationary antichains.
+
+\lab{References}
+\small
+\hypertarget{ref1}{[1]} B. Cody, M. Gitik, J. D. Hamkins and J. Schanker.
+\href{https://arxiv.org/pdf/1305.5961\#page=4}{The least weakly compact cardinal can be unfoldable, weakly measurable and nearly $\theta$-supercompact}. See Lemma 2 and the preceding discussion of Kunen's construction.
+
+\hypertarget{ref2}{[2]} U. Abraham and S. Shelah.
+\href{https://arxiv.org/abs/math/9812115}{A $\Delta^2_2$ well-order of the reals and incompactness of $L(Q^{MM})$}.
+\emph{Annals of Pure and Applied Logic} 59 (1993), 1--32.
+
+\hypertarget{ref3}{[3]} J. Krueger. \href{https://johnkruegermath.com/Krueger_YSTW.pdf\#page=163}{Tutorial on Suslin trees and related topics}. See slides 51, 163--164 and 181 (2022).
+
+\hypertarget{ref4}{[4]} J. Krueger. \href{https://johnkruegermath.com/paper33.pdf}{A forcing axiom for a non-special Aronszajn tree}. See Section 1 on stationary antichains.
+\end{document}

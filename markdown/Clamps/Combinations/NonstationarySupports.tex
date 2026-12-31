@@ -1,0 +1,307 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=181mm,paperheight=250mm,left=18.5mm,right=18.5mm,top=23mm,bottom=20.5mm,headheight=23pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C43}
+\definecolor{teal}{HTML}{00695C}
+\definecolor{mist}{HTML}{C2DBD8}
+\definecolor{faint}{HTML}{53677B}
+\hypersetup{pdftitle={An Ord-cc extension with a non-simple intermediate KM model},pdfsubject={A proof proposal for the intermediate model problem with Class Choice},colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\newcommand{\w}{\omega}
+\newcommand{\kk}{\kappa}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\KM}{\mathsf{KM}}
+\newcommand{\CC}{\mathsf{CC}}
+\newcommand{\DC}{\mathsf{DC}}
+\newcommand{\Ord}{\mathrm{Ord}}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\YY}{\mathcal Y}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\II}{\mathcal I}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\CCP}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\sg}{\mathrel{\subseteq^{*}}}
+\newcommand{\cut}{\mathord{\upharpoonright}}
+\newcommand{\lh}{\operatorname{lh}}
+\newcommand{\pow}{\mathcal P}
+\newcommand{\vv}{\Vdash}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\lab}[1]{\par\medskip{\sffamily\bfseries\color{teal}#1}\par\nobreak\smallskip}
+\newcommand{\page}[2]{\clearpage\pdfbookmark[0]{#2}{p#1}\noindent{\sffamily\bfseries\color{ink}\fontsize{17}{21}\selectfont #1\enspace #2\par}\vspace{1pt}}
+\newcommand{\src}[2]{\hyperlink{ref#1}{\textcolor{teal}{[#1#2]}}}
+\newcommand{\prop}[1]{\textbf{\color{teal}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}SET THEORY\quad / \quad CLASS FORCING}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}An Ord-cc intermediate model}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint}Research draft\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\rule{10mm}{1.1pt}\color{mist}\rule{\dimexpr\headwidth-10mm\relax}{.55pt}\hss}}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.25}{15.3}\selectfont
+\abovedisplayskip=5pt\belowdisplayskip=5pt\abovedisplayshortskip=3pt\belowdisplayshortskip=3pt
+\pdfbookmark[0]{An Ord-cc intermediate model}{start}
+{\sffamily\bfseries\fontsize{21.5}{26.5}\selectfont An Ord-cc extension with a non-simple\\intermediate Kelley--Morse model\par}
+{\sffamily\large\color{teal}Class choice from nonstationary supports\par}
+\medskip
+
+Antos, Friedman and Gitman ask in \src{1}{, Question 5.8} whether the intermediate model theorem for Kelley--Morse theory with Class Choice holds for $\Ord$-c.c.\ forcing. See also Antos and Gitman \src{2}{, Question 8.6}. We present a relative counterexample. The proof takes place in ordinary ZFC set forcing at an inaccessible cardinal.
+
+\lab{Main theorem}
+\prop{Theorem A.} Starting with a strongly inaccessible cardinal, in a forcing extension there are two-sorted models
+\[
+             \MM\ \subsetneq\ \WW\ \subsetneq\ \MM[G]
+\]
+with the same sets, all satisfying $\KM+\CC+\DC_{\Ord}$. Here $G$ is generic over $\MM$ for a class forcing satisfying the $\Ord$-chain condition in $\MM$. No single class of $\WW$ generates its classes over those of $\MM$. In particular $\WW$ is not a class-forcing extension of $\MM$.
+
+The chain condition is computed in the lower model. The assertion is a relative consistency result, with an inaccessible as a sufficient assumption. No optimality of this assumption is asserted.
+
+\lab{The argument}
+One coherent tree supplies branches on many restrictions of its coordinates. A bounded part of the branch is old. An unbounded set of positions omitted by a restriction can be detected by flipping one bit beyond any proposed deciding condition.
+
+Keep exactly the classes readable on ground nonstationary supports. A fixed second-order formula with parameters can be evaluated using one common support, even though its quantifiers range over the entire intermediate class part. At step $\alpha$ of a dependent construction, discard the initial $\alpha+1$ positions from the newly requested support and choose the witness again. The diagonal union of the resulting supports is still nonstationary.
+
+Pages 2--9 give the counterexample. Pages 10--13 treat general support ideals. The final page lists dependencies and related work. This is a proof proposal for verification, without a priority claim.
+
+\page{1}{The two levels of the construction}
+Work first in an ordinary ZFC universe $V$ with a strongly inaccessible $\kk$ and a tree $T$ as on page 3. An initial set forcing, described there, supplies this situation. Write $U=V_\kk$ and let $x$ be a branch generic for $T$ over $V$. We use exterior set models and interior two-sorted structures:
+\[
+ \begin{array}{c|c}
+  \text{exterior universe}&\text{interior sets and classes}\\ \hline
+  V & \MM=(U,\in,\pow(U)^V)\\
+  V[x] & \MM[G]=(U,\in,\pow(U)^{V[x]}).
+ \end{array}
+\]
+The equality for the upper model is proved on page 4. In the interior, $\Ord$ has exterior length $\kk$. Each class of the interior structure is a set in the exterior universe. We use the usual two-sorted first-order semantics, quantifying over exactly the indicated class domain.
+
+\lab{Schemes and simplicity}
+Class Choice is the scheme saying that if every set $u$ admits a class $Y$ satisfying a given second-order formula, a single class can code a suitable witness on its $u$-th slice for each $u$. Class and set parameters are allowed.
+
+For $\DC_{\Ord}$ we use the history formulation in \src{1}{, Section 2}. A serial rule on class histories has a solution coded by a class $Z$ with
+\[
+              \varphi(Z\cut\alpha,Z_\alpha,\vec A)
+                      \qquad(\alpha<\kk).
+\]
+The initial history consists of pairs with first entry below $\alpha$. We also allow the stage as an explicit argument when seriality is assumed at every stage for every history of that length. Use a fixed definable pairing of sets. Pairs of elements of $U$ belong to $U$.
+
+With the sets unchanged, simplicity over $\MM$ requires a class $A$ in the intermediate model such that every intermediate class is first-order definable over the sets, with $A$, ground classes and set parameters. See \src{1}{, Section 5}. The non-simplicity argument will even exclude direct generation by name evaluation using any candidate generic class.
+
+\page{2}{Preparing one coherent tree}
+Start in $V_0$ with a strongly inaccessible $\kk$. Force with $\CCP=2^{<\kk}$, ordered by end extension. Project to $\QQ$, the strings at each fixed length modulo finite differences, with end extension modulo finite errors. To lift an extension of a class, correct its longer representative on the finitely many errors at the old height. This is a projection, allowing the separative quotient when needed.
+
+Write $x$ for the $\CCP$-generic bit string and $H$ for the projected filter. Take $V=V_0[H]$. In $V$ let $T$ have at height $\alpha<\kk$ all the representatives of the class selected there. Equivalently its nodes at $\alpha$ are the finite changes of $x\cut\alpha$. The quotient for $x$ over $V$ is $T$: a string occurs precisely when its class is in $H$. To see the dense identification with $\QQ*T$, decide any named node, lengthen the first condition to cover it, and use a representative extending the node.
+
+Both $V$ and $V[x]$ have no new sequences of ordinals of length $<\kk$ over $V_0$ by closure of $\CCP$. Hence $\kk$ remains strongly inaccessible. Every level of $T$ has size $<\kk$. Every node extends to all higher levels and the finite bit flips on $\kk$ act by automorphisms.
+
+\lab{The chain condition}
+Given a $\QQ$-name for a maximal antichain of $T$, work in $\CCP$ below any condition forcing this hypothesis. Every finite change of $x$ is $T$-generic over the same $V$ and therefore meets this antichain. At a string of length $\alpha$ handle all finite flips supported below $\alpha$. For each, strengthen to decide a node of the antichain on the changed branch and extend past its height. There are fewer than $\kk$ tasks, so take unions. Increase the current length strictly and repeat for $\w$ stages.
+
+At the final supremum $\delta<\kk$ every representative is a finite change already covered at some stage. Thus every node of height $\delta$ extends an antichain node of smaller height. The whole antichain is bounded. This bound is forced densely and concerns the tree and antichain in the projected extension. Consequently $T$ is $\kk$-c.c.\ in $V$. All arguments from this point use $V$ as the exterior ground.
+
+\page{3}{From an exterior forcing to an interior one}
+We record the needed preservation facts in $V$. Forcing with $T$ adds no sequences of ordinals of length $<\kk$. Besides the factorization, one can see this directly. Fewer than $\kk$ maximal deciding antichains together have bounded heights. Any node sufficiently high decides one entry from each. The same applies to short sequences from any fixed ground set by a ground well-order.
+
+It follows that $V_\kk$ is unchanged. Indeed each ground rank level below $\kk$ has size $<\kk$ and no new subsets, so induction applies. Moreover $|U|=\kk$ in $V$ and in $V[x]$.
+
+\lab{The interior class forcing}
+The tree and its order are classes of $\MM$ since all nodes and pairs of nodes belong to $U$. Every antichain which is a class of $\MM$ is a set in $V$ of size $<\kk$, and its nodes have bounded heights. It therefore belongs to $U$. This is precisely the $\Ord$-chain condition. The filter $G$ of prefixes of $x$ meets every dense class of this ground structure.
+
+Every class name in $\MM$ evaluates in the exterior $V[x]$ to a subset of $U$. Conversely, let $A\subseteq U$ in $V[x]$ have an exterior name $\tau$. In $V$ form
+\[
+               \{(\check u,t):u\in U,\ t\in T,\
+                            t\vv_T \check u\in\tau\}.
+\]
+The check names have rank below $\kk$ by inaccessibility. This set of pairs is a class name in $\MM$ and its value is $A$. No new sets below $\kk$ need be named. This proves the identification on page 2.
+
+\lab{Endpoints}
+Both endpoints satisfy $\KM+\CC+\DC_{\Ord}$. Full second-order comprehension follows by exterior separation on $U$, and class replacement follows from regularity and inaccessibility of $\kk$. The exterior well-order of the powerset of $U$ permits recursion for $\kk$ steps to choose successive witnesses. Each coded history is still a subset of $U$. We will not assume that such a well-order of the intermediate classes is available internally.
+
+\page{4}{Restriction and one-bit tests}
+For $S\subseteq\kk$ in $V$, write $x_S=x\cut S$ with domain retained. Define $T_S$ by projecting a node $t$ to $(\lh(t),t\cut(S\cap\lh(t)))$. An extension in $T_S$ lifts above $t$ by taking a longer representative and correcting finitely many bits off $S$ on the old interval. Thus the projection gives a set-forcing extension $V[x_S]$ in the exterior. All its subsets of $U$ have projected names of the form $L\subseteq U\times T_S$ in $V$, recording positive membership decisions. We call these lists codes.
+
+\lab{Localization}
+Let $D$ be any ground set. Suppose a name $\dot Z$ for a subset of $D$ is invariant in value under finite flips off $S$, in the sense that $T$ forces $\pi\dot Z=\dot Z$ for every such flip $\pi$. Then there is one projected code reading $\dot Z$. The same conclusion holds below a node $p$ when the invariance is forced there and $S$ contains all positions below $\lh(p)$.
+
+Indeed, for each $d\in D$ take the projections of all conditions below $p$ forcing membership, using the root in the global case. If two nodes below $p$ have compatible projections, their common portions differ at only finitely many positions, all outside $S$. Flip those positions in one of them. The resulting nodes are comparable, while the membership verdict is unchanged. Thus a positive and a negative decision cannot have compatible projections. Density of decisions proves that the code works below $p$.
+
+\lab{The exact role of bounded errors}
+Write $R\sg S$ if $R\setminus S$ is bounded in $\kk$. Then
+\[
+                       x_R\in V[x_S]\quad\Longleftrightarrow\quad R\sg S.
+\]
+Bounded pieces of $x$ are in $V$. Conversely, if $R\setminus S$ is unbounded and membership holds, some $p$ forces equality with a projected name. Flipping one point of $R\setminus S$ above $p$ fixes $p$ and the projected name but changes $x_R$. This is impossible. The same test gives inclusion of the corresponding exterior subextensions.
+
+\page{5}{Full comprehension on a family of supports}
+Let $\II\in V$ be an ideal on $\kk$ containing all bounded sets. The main example is the ground nonstationary ideal. In $V[x]$ put
+\[
+ \YY_S=\pow(U)^{V[x_S]},\qquad
+ \YY_{\II}=\bigcup_{S\in\II}\YY_S,\qquad
+ \WW_{\II}=(U,\in,\YY_{\II}).
+\]
+The subscript $\II$ here always refers to a ground set of supports. We do not enlarge it by reinterpreting its definition after forcing.
+
+\lab{Quantification over the entire intermediate class domain}
+The assignment $x\mapsto\YY_{\II}$ has a single exterior $T$-name. Take all values of the ground lists $L\subseteq U\times T_S$ for all $S\in\II$. These form a ground set of codes, regardless of its cardinality. Finite flips preserve the value of this name because they leave each subextension $V[x_S]$ unchanged. This is invariance of a set of possible classes. An individual projected code can have a different value after the same flip.
+
+Fix a second-order formula with a finite list of class parameters in $\YY_{\II}$. Take projected codes for the parameters and let $S\in\II$ contain their finitely many supports. Set parameters are old. In the exterior form the subset of $U$ defined by that formula, evaluating class quantifiers over the set $\YY_{\II}$. The satisfaction computation is an ordinary set-theoretic one for a set-sized two-sorted structure.
+
+This definition, applied to the chosen names for the parameters, is invariant under every finite flip off $S$. Indeed those flips fix each parameter value and the whole domain of the class quantifiers. Localization on page 5 puts the resulting subset in $\YY_S$. Thus every instance of full comprehension holds in $\WW_{\II}$.
+
+The inherited global well-order of sets is a ground class. Replacement for any intermediate class function on a set follows in $V[x]$ by regularity of $\kk$, since the domain has size $<\kk$ and all values have rank $<\kk$. Consequently $\WW_{\II}\models\KM$. This proof applies to every such ideal, without a choice hypothesis on the intermediate structure.
+
+\page{6}{Choosing a witness again on a smaller support}
+Now take $\II=\NS_\kk^V$. We isolate the step which allows the supports to be combined without retaining a bounded amount of new information at every stage.
+
+Let $p\in T$ force that a fixed instance of a second-order formula has a witness $Y$ in $\WW_{\II}$. All parameters, including a possible previous history, are given by projected codes on $B\in\II$. Enlarge $B$ to contain the positions below $\lh(p)$. It is enough that the codes represent the intended parameters below $p$.
+
+\prop{Witness lemma.} There is a ground $D\in\II$ such that for every $\xi<\kk$ a witness below $p$ can be given by a single projected code on
+\[
+                            C=B\cup(D\setminus\xi).
+\]
+The condition $p$ need not be strengthened. The witness chosen for a new cutoff may change.
+
+\textit{Proof.} Take a maximal antichain below $p$ assigning to each member a ground support and a code for a valid witness. Such choices are dense since the class domain consists exactly of values from a ground set of codes. There are fewer than $\kk$ members. The union $D$ of their supports is nonstationary by $\kk$-completeness of the ground ideal.
+
+Fix $\xi$. In any extension through $p$, the assigned witness belongs to $V[x_C]$ since its support is contained in $C$ modulo a bounded set. Thus $p$ forces existence of a valid witness among the ground $T_C$-codes. Well-order those codes in $V$.
+
+Consider in the exterior the set of indices of the codes satisfying the formula in $\WW_{\II}$ with the given parameters. This set of indices is invariant under flips off $C$ below $p$. The parameters, the class domain and every candidate value are fixed. By page 5 this index set has a projected code on $C$. Take the value of its first valid index, defaulting to the empty class if none exists. Equivalently localize the name for this selected subset of $U$ directly. This gives one $T_C$-code working below $p$. \hfill$\square$
+
+Simply forgetting the bounded part of a fixed witness \emph{name} would be unjustified. The bounded part is old at each realization. Repeating the choice among all projected codes turns this fact into a uniform name.
+
+\page{7}{Dependent choice through all the ordinals}
+Fix an instance of the history rule from page 2 which is serial in the actual $\WW_{\II}$. Choose ground codes for its parameters. By the exterior truth lemma take $p$ in the actual generic forcing seriality in this two-sorted structure. Let $B_0\in\II$ contain the parameter supports and the positions of $p$.
+
+\lab{One recursion in the exterior ground}
+At stage $\alpha<\kk$ use the previous witness codes to form the history name. Its support is contained in
+\[
+                B_\alpha=B_0\cup
+                  \bigcup_{\beta<\alpha}(D_\beta\setminus(\beta+1)).
+\]
+This is a member of $\II$ by completeness for fewer than $\kk$ sets. More explicitly, with $x_{B_\alpha}$ one evaluates all earlier codes using their ground list and takes the set of pairs coding their values. Thus the history itself is an intermediate class, uniformly below $p$.
+
+Apply the witness lemma to this history, obtain $D_\alpha$, and choose the next witness on $B_\alpha\cup(D_\alpha\setminus(\alpha+1))$. All choices in the recursion can be made in $V$ by well-ordering the ground sets of supports and codes. For each fixed scheme instance the assertion used by the recursion is a set-forcing assertion in $V$. No history of names from outside $V$ is required.
+
+\lab{The single final class}
+The final support is contained in
+\[
+                B_0\cup\nabla_{\alpha<\kk}D_\alpha,\qquad
+   \nabla_{\alpha<\kk}D_\alpha
+          =\{\eta<\kk:\exists\alpha<\eta\ \eta\in D_\alpha\}.
+\]
+This is nonstationary. Choose a ground club avoiding each $D_\alpha$ and take the diagonal intersection of the clubs. The entire exterior list of codes can therefore be evaluated in one projected extension. Its coded $\kk$-sequence belongs to $\YY_{\II}$ and solves the history rule. This proves $\DC_{\Ord}$.
+
+For $\CC$ enumerate $U$ by a ground bijection from $\kk$, available as a ground class. At stage $\alpha$ ask for a witness for the $\alpha$-th set independently of earlier answers. Recoding the resulting sequence by the bijection proves the full Class Choice scheme.
+
+\page{8}{Why no single class generates the model}
+Still take $\II=\NS_\kk^V$. For any $S\in\II$ there is an unbounded $R\in\II$ disjoint from $S$. Indeed choose a ground club disjoint from $S$. In its increasing continuous enumeration take the points at successor indices. This is unbounded and misses the club of points at nonzero limit indices.
+
+Let $A\in\YY_{\II}$ and take $S\in\II$ with $A\in V[x_S]$. Every class first-order definable over $U$ from $A$, ground classes and set parameters belongs to $V[x_S]$. This follows just by separation there, since all those parameters are exterior sets in that universe. But $x_R$ coded by its domain and one-bits is in $\YY_{\II}$ and is not in $V[x_S]$ by the single-flip test. No proposed $A$ generates the class part.
+
+\lab{Excluding any other forcing presentation}
+Suppose some class forcing of $\MM$ with generic class $J$ produced $\WW_{\II}$. Then $J$ belongs to the class part of $\WW_{\II}$, so $J\in V[x_S]$ for some $S\in\II$. All class names of $\MM$ are exterior sets in $V$. Evaluation of each such name from $J$ is computed by ordinary well-founded recursion in $V[x_S]$ and agrees with the exterior evaluation. Thus all the classes in the resulting extension would lie in $V[x_S]$, contradicting the same $x_R$.
+
+Finally the inclusions are strict. Taking $R$ unbounded nonstationary and using page 5 with the empty support shows that a new class belongs to $\WW_{\II}$. The full branch $x$ is not in $\WW_{\II}$ because the complement of each allowed support is unbounded. This finishes Theorem A. \hfill$\square$
+
+\lab{Where the three hypotheses entered}
+The tree chain condition made the possible next witnesses a family of size $<\kk$. Bounded modifications let us choose a new witness on a tail of their combined support. Normality then put the full coded history in one intermediate class. No one of these steps provides a largest support for all classes.
+
+\page{9}{The criterion for arbitrary ideals}
+Return to an arbitrary ground ideal $\II$ containing the bounded subsets. Say that the ground family has property $D_\eta$ if
+\[
+ \forall(S_i:i<\eta)\in V\ \big[
+          (\forall i<\eta\ S_i\in\II)\ \Longrightarrow\
+          \exists S\in\II\ \forall i<\eta\ (S_i\sg S)\big].
+\]
+For $\eta=\kk$ this implies closure under actual unions of fewer than $\kk$ ground members. Indeed take a common bound modulo bounded sets and use regularity to bound the fewer than $\kk$ exceptional bounded pieces together.
+
+\prop{Theorem B.} For $\WW_{\II}$ the following are equivalent.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item the full Class Choice scheme,
+\item $D_\kk$ in $V$,
+\item the dependent Class Choice scheme of length $\Ord$.
+\end{enumerate}
+In this family of models, no implication for arbitrary models of $\KM$ is intended. The support family need not be closed under diagonal union for this equivalence.
+
+\lab{The necessary test}
+Fix a ground sequence $(S_i:i<\kk)$ from $\II$. The list of all projected trees $T_{S_i}$ is coded by one ground class, since all nodes with their heights, indices and relations are coded in $U$. Each tree individually has a branch in $\WW_{\II}$, namely the restriction of $x$. Use Class Choice to collect one branch through each, coding branches by their values at every height.
+
+The whole code belongs to some $V[x_S]$ with $S\in\II$. In $V[x]$ any branch through $T_{S_i}$ agrees with $x_{S_i}$ except at finitely many positions. Otherwise countably many errors would be bounded below $\kk$ and appear together in one node. Every finite correction is old. Hence $x_{S_i}\in V[x_S]$ for each $i$, which implies $S_i\sg S$ by page 5. A single sequence of all the corrections is not required.
+
+This proves (1) implies (2). The implication (3) to (1) is as on page 8. The remaining implication uses one ground tree of possible cutoffs.
+
+\page{10}{Selecting cutoffs after the names are built}
+Assume $D_\kk$. Page 7 applies unchanged because only $\kk$-completeness for ordinary unions was used there. Fix the serial rule, $p$ and $B_0$ as before. Instead of committing to one cutoff at each stage, perform the following recursion in $V$ on the tree $\kk^{<\kk}$.
+
+\lab{Before choosing a path}
+At node $s$ of length $\alpha$ we have the prior names along $s$, all supported by the union $B_s$ of the initial support and the retained pieces on this path. We have $B_s\in\II$, since the path to this node is short. Form the history, apply the witness lemma and obtain $D_s\in\II$. For each $\xi<\kk$ put on the edge from $s$ to $s^\frown\langle\xi\rangle$ a projected code for a valid next output on
+\[
+                     B_s\cup (D_s\setminus\xi).
+\]
+This set is the new support. At a limit node take the union of the earlier supports. The assignment of names is made over a tree of ground histories of cutoffs. The same condition $p$ forces validity at each step along each such history.
+
+\lab{After all the alternatives are present}
+Since $\kk$ is strongly inaccessible, $\kk^{<\kk}$ has cardinality $\kk$ in $V$. By $D_\kk$ there is one $S\in\II$ such that $D_s\sg S$ for every node $s$. Now, still in $V$, choose a path of length $\kk$ by always taking a cutoff $\xi$ high enough that $D_s\setminus\xi\subseteq S$.
+
+Every chosen code is literally supported on a subset of $B_0\cup S$. Evaluate the ground list in that single projected extension and take its coded sequence. Its value in the actual extension is a solution of the dependent rule. This proves (2) implies (3) and Theorem B. \hfill$\square$
+
+The order of construction matters. Bounding a list of already chosen supports only modulo bounded sets does not generally put the list of their values into one projected extension. The tree lets the witnesses be selected after a common bound for all possible next steps has been found.
+
+\page{11}{Shorter lengths and an exact failure point}
+For an infinite regular $\eta<\kk$ the analogous equivalence holds between $D_\eta$, choice of classes from formulas indexed by $\eta$, and dependent class choice of length $\eta$. The projected-tree argument on page 10 still gives necessity. For sufficiency there is a simpler proof at these shorter lengths.
+
+In $V[x]$, any sequence of length at most $\eta$ of members of $\YY_{\II}$ is coded by a member of $\YY_{\II}$. Indeed choose externally a support and code for each value. All codes belong to a fixed ground set, and $T$ adds no short sequences from such a set. Thus the list of supports and codes belongs to $V$. By $D_\eta$ and regularity of $\kk$, the actual union of the supports is in $\II$, including all the bounded exceptional parts. Evaluate all codes there.
+
+Now perform the recursion for any given instance externally in $V[x]$. At every proper stage the accumulated history belongs to $\YY_{\II}$ by this observation, so seriality applies. The final code belongs to $\YY_{\II}$ for the same reason. Independent choice follows by ignoring history.
+
+\lab{An example at each regular length}
+For a fixed infinite regular $\eta\le\kk$, partition $\kk$ in $V$ into $\eta$ unbounded sets $A_i$. Allow supports contained, modulo bounded sets, in a union of fewer than $\eta$ of the pieces. This is an ideal containing the bounded sets.
+
+For every shorter infinite length, regularity of $\eta$ supplies a common bound, by combining the lists of pieces. At length $\eta$ the sequence $(A_i)_{i<\eta}$ has no such bound. Hence the first failing well-ordered length of indexed class choice is exactly $\eta$, and the dependent version fails there as well. At $\eta=\kk$ the corresponding interior length is $\Ord$.
+
+Here the forcing and the two endpoints remain fixed as the ideal varies. Whether a collection of individually present branches has a simultaneous class code depends on the family of permitted supports.
+
+\page{12}{Inclusion, intersection and generation}
+For any two ground ideals containing all bounded sets, the following identities hold inside the same exterior extension:
+\[
+ \begin{aligned}
+ \YY_{\II}\subseteq\YY_{\JJ}&\ \Longleftrightarrow\ \II\subseteq\JJ,\\
+ \YY_{\II}\cap\YY_{\JJ}&=\YY_{\II\cap\JJ}.
+ \end{aligned}
+\]
+For inclusion apply the one-bit test to $x_R$ for each $R\in\II$, and absorb its bounded remainder into $\JJ$.
+
+\lab{A local argument for the intersection}
+Let a class have codes on $S\in\II$ and $D\in\JJ$. Take a condition $p$ in the generic forcing their equality. A finite flip off $(S\cap D)\cup\lh(p)$ splits into a flip off $S$ and a flip off $D$, each fixing $p$. Below $p$ either part preserves the common value, using the code on the side it fixes. So does the composition. Localization gives a code on $(S\cap D)\cup\lh(p)$. This support lies in both ideals, proving the assertion.
+
+The least class part closed under elementary comprehension and containing both families is $\YY_{\II\vee\JJ}$, where the join is the ideal generated by the two. One can join $x_S$ and $x_D$ into $x_{S\cup D}$, and from a restricted sequence evaluate any projected ground code by a first-order definition on $U$. Indeed the code is a ground class and membership is witnessed by an initial segment of the sequence. The reverse inclusion follows from page 6.
+
+\lab{Simplicity}
+The same argument shows that $\WW_{\II}$ is simple exactly when there exists $S\in\II$ with $R\sg S$ for every $R\in\II$. In the forward direction take the support of the proposed generator. In the other direction $x_S$ suffices. For a proper ground ideal with $D_\kk$ but no such largest support, the argument therefore yields the same failure as Theorem A. The nonstationary ideal gives this separation directly in ZFC at the chosen inaccessible.
+
+\page{13}{Scope and checks on the argument}
+\lab{What is varied}
+The preparation from $V_0$ to $V$ supplies the tree. The ground of the interior class forcing is $\MM$ built in $V$, and its forcing is $T$. The projected preparation need not have the $\kk$-chain condition. Only the subsequent tree forcing needs it. All uses of genericity, antichains, truth and names in the proof can be made in exterior models of ZFC.
+
+The intermediate class domain is a set in $V[x]$, with a ground name invariant in value. No assertion is made that the intermediate structure itself has a class listing all its classes. In particular the exterior well-orderings used to select names do not supply an internally definable well-order of classes. This distinction matters for the additional hypotheses of \src{1}{, Corollary 5.5}.
+
+\lab{Scope of the choice principles}
+Class Choice here allows second-order formulas and a class parameter. The dependent principle allows the next witness to depend on all earlier slices. It does not assert that every externally selected sequence of $\kk$ many intermediate classes is an intermediate class. For instance, a list of single-bit records can encode the omitted branch. The proof on page 8 constructs a suitable list by choosing witnesses again.
+
+\lab{Relation to earlier results}
+Antos, Friedman and Gitman obtain a non-simple intermediate model with Class Choice without imposing the $\Ord$-chain condition. They also give an $\Ord$-c.c.\ example for $\KM$ in which Class Choice fails, using a sequence of homogeneous Suslin trees \src{1}{, Theorems 5.6--5.7}. The point of the nonstationary supports here is to satisfy both requirements in one extension. Theorem A gives a negative answer to their Question 5.8 and an affirmative answer to the equivalent failure question in \src{2}{} under the stated consistency assumption.
+
+\lab{References}
+\small
+\hypertarget{ref1}{[1]} C. Antos, S.-D. Friedman and V. Gitman.
+\href{https://victoriagitman.github.io/files/BooleanCompletions.pdf\#page=25}{Boolean-valued class forcing}. See the linked version, pp.\ 3 and 7 for the schemes, p.\ 17 for simplicity, and pp.\ 24--25 for the $\Ord$-c.c.\ construction and Question 5.8.
+
+\hypertarget{ref2}{[2]} C. Antos and V. Gitman.
+\href{https://victoriagitman.github.io/files/ClassForcing.pdf\#page=13}{Modern class forcing}. See Section 5 on intermediate models and Question 8.6 on pp.\ 13--14.
+\end{document}
